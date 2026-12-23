@@ -98,7 +98,7 @@ export default function VaktScreen({ user, onChanged, onLogout }) {
           <View style={styles.frameBL} /><View style={styles.frameBR} />
         </View>
         <Button title="Avbryt" color="#fff" textColor={C.slate} fontSize={15} onPress={() => setScanner(false)}
-          style={{ height: 48, borderWidth: 1.5, borderColor: '#d3dae2' }} />
+          style={{ height: 48, borderWidth: 1, borderColor: C.line2 }} />
       </View>
     );
   }
@@ -123,7 +123,7 @@ export default function VaktScreen({ user, onChanged, onLogout }) {
         // skolen, så en reviewer kan ikke skanne seg til vakten – serveren gir
         // den i stedet. Sagt rett ut her, framfor en grønn «du har vakten» som
         // ikke stemmer med noen rad i vaktlista under.
-        <Card style={{ borderColor: '#bfe3ce', backgroundColor: C.greenBg }}>
+        <Card style={{ borderColor: C.greenLine, backgroundColor: C.greenBg }}>
           <Pill tone="green" text="App Review" />
           <Text style={styles.kortTittel}>Vakten er gitt uten skanning</Text>
           <Text style={styles.kortTekst}>
@@ -134,7 +134,7 @@ export default function VaktScreen({ user, onChanged, onLogout }) {
           </Text>
         </Card>
       ) : status?.active ? (
-        <Card style={{ borderColor: '#bfe3ce', backgroundColor: C.greenBg }}>
+        <Card style={{ borderColor: C.greenLine, backgroundColor: C.greenBg }}>
           <Pill tone="green" text={meg ? `Vakt fra kl. ${formatTime(meg.registeredAt)}` : 'Vakt i natt'} />
           <Text style={styles.kortTittel}>Du har vakten i natt</Text>
           <Text style={styles.kortTekst}>
@@ -162,7 +162,7 @@ export default function VaktScreen({ user, onChanged, onLogout }) {
 
       {andre.length ? (
         <View style={{ marginTop: 22 }}>
-          <Text style={styles.seksjon}>{status.active ? 'PÅ VAKT SAMMEN MED DEG' : 'HAR VAKTEN I NATT'}</Text>
+          <Text style={styles.seksjon}>{status.active ? 'På vakt sammen med deg' : 'Har vakten i natt'}</Text>
           {andre.map((w) => (
             <View key={w.id} style={styles.rad}>
               <View style={[styles.prikk, { backgroundColor: C.green }]} />
@@ -176,13 +176,13 @@ export default function VaktScreen({ user, onChanged, onLogout }) {
       {status?.active && !status?.bypass ? (
         <Button title="Gi fra deg vakten" onPress={giFraSeg} loading={busy}
           color="#fff" textColor={C.redInk} fontSize={15}
-          style={{ marginTop: 26, height: 48, borderWidth: 1.5, borderColor: '#e7c4c0' }} />
+          style={{ marginTop: 26, height: 48, borderWidth: 1, borderColor: C.redLine }} />
       ) : null}
 
       <View style={{ height: 14 }} />
       <Text style={styles.konto}>Innlogget som {user.fullName}</Text>
       <Button title="Logg ut" onPress={onLogout} color="#fff" textColor={C.slate} fontSize={15}
-        style={{ marginTop: 10, height: 46, borderWidth: 1.5, borderColor: '#d3dae2' }} />
+        style={{ marginTop: 10, height: 46, borderWidth: 1, borderColor: C.line2 }} />
 
       {/* Versjonen sto bare på elevenes hjemskjerm. En administrator ser aldri
           den skjermen, og hadde dermed ingen måte å svare på hvilken versjon
@@ -193,25 +193,25 @@ export default function VaktScreen({ user, onChanged, onLogout }) {
   );
 }
 
-const FR = { position: 'absolute', width: 34, height: 34, borderColor: '#7fe3ad' };
+const FR = { position: 'absolute', width: 34, height: 34, borderColor: '#fff' };
 const styles = StyleSheet.create({
   wrap: { flex: 1, padding: 22, backgroundColor: C.surface },
-  h1: { fontSize: 26, fontWeight: '800', color: C.ink, letterSpacing: -0.6 },
+  h1: { fontSize: 26, fontWeight: '600', color: C.ink, letterSpacing: -0.6 },
   date: { fontSize: 14, color: C.muted, marginTop: 5 },
   p: { fontSize: 14, color: C.muted, marginTop: 8, marginBottom: 12 },
-  scanBox: { flex: 1, backgroundColor: '#0f1a2b', borderRadius: 22, overflow: 'hidden', marginBottom: 16, position: 'relative' },
+  scanBox: { flex: 1, backgroundColor: C.plumDark, borderRadius: 10, overflow: 'hidden', marginBottom: 16, position: 'relative' },
   frameTL: { ...FR, top: 20, left: 20, borderTopWidth: 4, borderLeftWidth: 4, borderTopLeftRadius: 10 },
   frameTR: { ...FR, top: 20, right: 20, borderTopWidth: 4, borderRightWidth: 4, borderTopRightRadius: 10 },
   frameBL: { ...FR, bottom: 20, left: 20, borderBottomWidth: 4, borderLeftWidth: 4, borderBottomLeftRadius: 10 },
   frameBR: { ...FR, bottom: 20, right: 20, borderBottomWidth: 4, borderRightWidth: 4, borderBottomRightRadius: 10 },
-  kortTittel: { fontSize: 20, fontWeight: '800', color: C.ink, marginTop: 14, letterSpacing: -0.4 },
+  kortTittel: { fontSize: 20, fontWeight: '600', color: C.ink, marginTop: 14, letterSpacing: -0.4 },
   kortTekst: { fontSize: 14.5, color: C.slate, lineHeight: 21, marginTop: 8 },
   kortSmått: { fontSize: 13, color: C.muted, lineHeight: 19, marginTop: 12 },
-  feil: { color: C.redInk, fontSize: 14, fontWeight: '600', marginTop: 16 },
-  seksjon: { fontSize: 12, fontWeight: '800', color: C.muted2, letterSpacing: 0.4, marginBottom: 8 },
+  feil: { color: C.redInk, fontSize: 14, fontWeight: '500', marginTop: 16 },
+  seksjon: { fontSize: 16, fontWeight: '600', color: C.ink, marginBottom: 8 },
   rad: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 11, borderTopWidth: 1, borderTopColor: C.line },
   prikk: { width: 9, height: 9, borderRadius: 5 },
-  radNavn: { flex: 1, fontSize: 16, fontWeight: '700', color: C.ink },
-  radTid: { fontSize: 13, color: C.muted2, fontWeight: '600' },
+  radNavn: { flex: 1, fontSize: 16, fontWeight: '500', color: C.ink },
+  radTid: { fontSize: 13, color: C.muted2, fontWeight: '400' },
   konto: { fontSize: 13, color: C.muted2, textAlign: 'center' },
 });

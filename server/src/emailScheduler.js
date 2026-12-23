@@ -160,6 +160,10 @@ export async function runOnce(now = zonedNow(), log = console, grace = GRACE_MIN
 }
 
 export function startEmailSchedulers() {
+  if (config.isStaging) {
+    console.log('  ✉  Testserver: automatiske e-poster og varsler er slått av');
+    return;
+  }
   console.log(`  ✉  E-postplanlegger startet · tidssone ${config.school.timeZone} · klokka er nå ${zonedNow().hhmm} der`);
   setInterval(() => { runOnce().catch((ex) => console.error(`  ✉  E-postplanleggeren feilet: ${ex.message}`)); }, CHECK_INTERVAL_MS);
 }

@@ -1,7 +1,7 @@
 // Ukestjeneste-plan: denne uken i detalj, og hele rundgangen framover.
 //
 // Delt mellom «Middag» (kjøkkentjeneste) og «Internat» (internatvask). De to
-// oppfører seg likt, og bare tekstene, emojien og API-stien skiller dem –
+// oppfører seg likt, og bare tekstene og API-stien skiller dem –
 // serveren deler koden på samme måte (se server/src/duty.js).
 
 import React, { useState, useEffect, useCallback } from 'react';
@@ -16,7 +16,6 @@ export const DUTY_KINDS = {
     base: '/api/dinner/kitchen-duty',
     navn: 'Kjøkkentjeneste',
     liten: 'kjøkkentjeneste',
-    emoji: '🍽️',
     neste: 'Din neste tjeneste',
     tab: 'middag',
   },
@@ -24,7 +23,6 @@ export const DUTY_KINDS = {
     base: '/api/dorm-duty',
     navn: 'Internatvask',
     liten: 'internatvask',
-    emoji: '🧹',
     neste: 'Din neste vaskeuke',
     tab: 'internat',
     // Internatvasken har oppgaver med beskrivelse og signering (se dormTasks.js
@@ -107,7 +105,6 @@ export default function DutyPlan({ kind, user, style, showHeading = true }) {
             <Card key={s.dutyId} style={[styles.mineKort, s.done && { backgroundColor: C.greenBg, borderColor: C.greenBg }]}
               onPress={() => setÅpenOppgave({ duty: s, week: now, kanSignere: true })}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                <Text style={{ fontSize: 20 }}>{s.done ? '✅' : cfg.emoji}</Text>
                 <View style={{ flex: 1 }}>
                   <Text style={[styles.mineNavn, s.done && { color: C.green }]}>
                     {s.task ? s.task.title : 'Internatvask uten oppgave'}
@@ -124,7 +121,7 @@ export default function DutyPlan({ kind, user, style, showHeading = true }) {
 
       {mine ? (
         <View style={{ marginTop: 10 }}>
-          <Banner text={`🕑 ${cfg.neste}: uke ${mine.isoWeek} · ${formatWeekRange(mine.weekStart, mine.weekEnd)}`} />
+          <Banner text={`${cfg.neste}: uke ${mine.isoWeek} · ${formatWeekRange(mine.weekStart, mine.weekEnd)}`} />
         </View>
       ) : null}
 
@@ -134,12 +131,12 @@ export default function DutyPlan({ kind, user, style, showHeading = true }) {
             title={planOpen ? 'Vis mindre' : cfg.bareEgne ? 'Vis dine neste uker' : 'Vis hele planen'}
             color="#fff" textColor={C.slate} fontSize={14.5}
             onPress={() => setPlanOpen((o) => !o)}
-            style={{ height: 46, marginTop: 10, borderWidth: 1.5, borderColor: '#d3dae2' }}
+            style={{ height: 46, marginTop: 10, borderWidth: 1, borderColor: C.line2 }}
           />
           {planOpen ? upcoming.map((w) => {
             const isMine = w.students.some((s) => s.id === user?.id);
             return (
-              <Card key={w.weekStart} style={[styles.planCard, isMine && { backgroundColor: C.amberBg, borderColor: C.amber }]}>
+              <Card key={w.weekStart} style={[styles.planCard, isMine && { backgroundColor: C.amberBg, borderColor: C.amberLine }]}>
                 <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
                   <Text style={[styles.planWeek, isMine && { color: C.amberInk }]}>Uke {w.isoWeek}</Text>
                   <Text style={styles.planRange}>{formatWeekRange(w.weekStart, w.weekEnd)}</Text>
@@ -196,25 +193,25 @@ export default function DutyPlan({ kind, user, style, showHeading = true }) {
 }
 
 const styles = StyleSheet.create({
-  h1: { fontSize: 19, fontWeight: '800', color: C.ink, letterSpacing: -0.5 },
-  date: { fontSize: 13, fontWeight: '700', color: C.muted2, marginTop: 2 },
+  h1: { fontSize: 19, fontWeight: '600', color: C.ink, letterSpacing: -0.5 },
+  date: { fontSize: 13, fontWeight: '400', color: C.muted2, marginTop: 2 },
   tom: { fontSize: 14, color: C.muted, lineHeight: 20, paddingHorizontal: 18, paddingVertical: 10 },
   dutyRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', columnGap: 10, rowGap: 6, paddingHorizontal: 18, paddingVertical: 11 },
   dutyMain: { flexGrow: 1, flexShrink: 1, flexBasis: 'auto', minWidth: 150 },
   dutyMeta: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', justifyContent: 'flex-end', gap: 8, marginLeft: 'auto' },
-  dutyName: { fontSize: 15, fontWeight: '700', color: C.ink },
-  dutyClass: { fontSize: 13, fontWeight: '600', color: C.muted2 },
-  dutyTask: { fontSize: 12.5, fontWeight: '700', color: C.muted2, marginTop: 2 },
-  mineTittel: { fontSize: 14, fontWeight: '800', color: C.ink, marginBottom: 6 },
-  mineKort: { borderRadius: 14, padding: 14, marginTop: 8, backgroundColor: C.amberBg, borderColor: C.amber, borderWidth: 1 },
-  mineNavn: { fontSize: 15, fontWeight: '800', color: C.amberInk },
-  mineSub: { fontSize: 12.5, fontWeight: '600', color: C.amberInk, opacity: 0.85, marginTop: 2 },
-  planCard: { borderRadius: 14, padding: 14, marginTop: 8 },
-  planWeek: { fontSize: 14, fontWeight: '800', color: C.ink },
-  planRange: { fontSize: 12.5, fontWeight: '600', color: C.muted2 },
-  planNames: { fontSize: 14.5, fontWeight: '600', color: C.ink, marginTop: 3, lineHeight: 20 },
+  dutyName: { fontSize: 15, fontWeight: '500', color: C.ink },
+  dutyClass: { fontSize: 13, fontWeight: '400', color: C.muted2 },
+  dutyTask: { fontSize: 12.5, fontWeight: '400', color: C.muted2, marginTop: 2 },
+  mineTittel: { fontSize: 14, fontWeight: '600', color: C.ink, marginBottom: 6 },
+  mineKort: { borderRadius: 8, padding: 14, marginTop: 8, backgroundColor: C.amberBg, borderColor: C.amberLine, borderWidth: 1 },
+  mineNavn: { fontSize: 15, fontWeight: '600', color: C.amberInk },
+  mineSub: { fontSize: 12.5, fontWeight: '500', color: C.amberInk, opacity: 0.85, marginTop: 2 },
+  planCard: { borderRadius: 8, padding: 14, marginTop: 8 },
+  planWeek: { fontSize: 14, fontWeight: '600', color: C.ink },
+  planRange: { fontSize: 12.5, fontWeight: '400', color: C.muted2 },
+  planNames: { fontSize: 14.5, fontWeight: '500', color: C.ink, marginTop: 3, lineHeight: 20 },
   planRad: { flexDirection: 'row', alignItems: 'baseline', flexWrap: 'wrap', columnGap: 8, marginTop: 4 },
-  planNavn: { fontSize: 14.5, fontWeight: '700', color: C.ink, flexShrink: 1 },
-  planOppgave: { fontSize: 13, fontWeight: '600', color: C.muted2, flexShrink: 1 },
-  planLes: { fontSize: 12.5, fontWeight: '700', color: C.navy, marginTop: 2 },
+  planNavn: { fontSize: 14.5, fontWeight: '500', color: C.ink, flexShrink: 1 },
+  planOppgave: { fontSize: 13, fontWeight: '400', color: C.muted2, flexShrink: 1 },
+  planLes: { fontSize: 12.5, fontWeight: '500', color: C.plum, marginTop: 2 },
 });

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, StyleSheet, KeyboardAvoidingView } from 'react-native';
 import { api } from '../api';
 import { C } from '../theme';
-import { Button } from '../ui';
+import { Button, Logo } from '../ui';
 import { KeyboardScrollView, TextField } from '../keyboard';
 
 export default function ChangePasswordScreen({ onDone }) {
@@ -31,7 +31,7 @@ export default function ChangePasswordScreen({ onDone }) {
     // KeyboardScrollView ruller det fokuserte feltet til syne over tastaturet.
     <KeyboardAvoidingView behavior="padding" style={styles.wrap}>
       <KeyboardScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-      <View style={styles.icon}><Text style={{ fontSize: 26 }}>🔒</Text></View>
+      <Logo width={170} style={{ marginBottom: 40 }} />
       <Text style={styles.h1}>Velg ditt eget passord</Text>
       <Text style={styles.sub}>
         Du logget inn med et midlertidig passord fra skolen. Velg et nytt passord som bare du kjenner.
@@ -53,13 +53,12 @@ export default function ChangePasswordScreen({ onDone }) {
 const styles = StyleSheet.create({
   wrap: { flex: 1, backgroundColor: C.surface },
   scroll: { flexGrow: 1, justifyContent: 'center', padding: 26 },
-  icon: { width: 56, height: 56, borderRadius: 16, backgroundColor: C.navy, alignItems: 'center', justifyContent: 'center', marginBottom: 18 },
-  h1: { fontSize: 26, fontWeight: '800', color: C.ink, letterSpacing: -0.5 },
+  h1: { fontSize: 26, fontWeight: '600', color: C.ink, letterSpacing: -0.5 },
   sub: { fontSize: 15, color: C.muted, marginTop: 10, marginBottom: 22, lineHeight: 22 },
-  label: { fontSize: 13, fontWeight: '700', color: C.slate, marginBottom: 6 },
+  label: { fontSize: 13, fontWeight: '500', color: C.slate, marginBottom: 6 },
   input: {
-    height: 54, backgroundColor: '#fff', borderWidth: 1, borderColor: C.line2, borderRadius: 14,
+    height: 54, backgroundColor: '#fff', borderWidth: 1, borderColor: C.line2, borderRadius: 8,
     paddingHorizontal: 16, fontSize: 16, color: C.ink,
   },
-  err: { color: C.redInk, fontSize: 14, fontWeight: '600', marginTop: 14 },
+  err: { color: C.redInk, fontSize: 14, fontWeight: '500', marginTop: 14 },
 });

@@ -19,7 +19,6 @@ import { C, formatTime, formatNight } from '../../theme';
 // det skjermen åpnes, men de fetes fortsatt opp i denne visningen: hadde de
 // bleknet under fingeren, ville man mistet nettopp det man kom for å se.
 
-const IKON = { vakt: '🔥', beskjed: '📣' };
 
 export default function VarslerScreen({ onLest }) {
   const [d, setD] = useState(null);
@@ -104,7 +103,6 @@ function VarselKort({ v, dempet }) {
   return (
     <View style={[styles.kort, !v.read && !dempet && styles.kortUlest, dempet && styles.kortDempet]}>
       <View style={styles.kortTopp}>
-        <Text style={styles.ikon}>{IKON[v.kind] || '🔔'}</Text>
         <Text style={styles.merke}>{v.kindLabel}</Text>
         {!v.read && !dempet ? <View style={styles.ulestPrikk} /> : null}
         <View style={{ flex: 1 }} />
@@ -119,7 +117,6 @@ function VarselKort({ v, dempet }) {
 function Tomt({ harVakt }) {
   return (
     <View style={styles.tomt}>
-      <Text style={{ fontSize: 40, marginBottom: 14 }}>{harVakt ? '🔔' : '🛡️'}</Text>
       <Text style={styles.tomtTittel}>{harVakt ? 'Ingenting ennå i kveld' : 'Ingen vakt'}</Text>
       <Text style={styles.tomtTekst}>
         {harVakt
@@ -132,34 +129,33 @@ function Tomt({ harVakt }) {
 
 const styles = StyleSheet.create({
   midt: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 34, backgroundColor: C.surface },
-  h1: { fontSize: 26, fontWeight: '800', color: C.ink, letterSpacing: -0.6 },
+  h1: { fontSize: 26, fontWeight: '600', color: C.ink, letterSpacing: -0.6 },
   date: { fontSize: 14, color: C.muted, marginTop: 5, marginBottom: 18 },
-  feil: { color: C.redInk, fontSize: 14, fontWeight: '600', marginBottom: 14 },
-  seksjon: { fontSize: 12, fontWeight: '800', color: C.muted2, letterSpacing: 0.5, marginBottom: 9 },
+  feil: { color: C.redInk, fontSize: 14, fontWeight: '500', marginBottom: 14 },
+  seksjon: { fontSize: 16, fontWeight: '600', color: C.ink, marginBottom: 9 },
   kort: {
-    backgroundColor: C.card, borderWidth: 1, borderColor: C.line, borderRadius: 18,
+    backgroundColor: C.card, borderWidth: 1, borderColor: C.line, borderRadius: 10,
     padding: 16, marginBottom: 11,
   },
   // Uleste får en tydelig kant i venstre marg, ikke bare en annen farge – det
   // leses også i sollys og av den som ikke skiller fargenyanser.
-  kortUlest: { borderLeftWidth: 5, borderLeftColor: C.navy, backgroundColor: '#f7f9fc' },
+  kortUlest: { borderLeftWidth: 3, borderLeftColor: C.plum, backgroundColor: '#fff' },
   // Tidligere vakter er oppslag, ikke beskjeder. De skal ikke konkurrere med
   // kveldens om oppmerksomheten.
   kortDempet: { backgroundColor: 'transparent', borderColor: C.line2 },
   kortTopp: { flexDirection: 'row', alignItems: 'center', gap: 7, marginBottom: 9 },
-  ikon: { fontSize: 15 },
-  merke: { fontSize: 12, fontWeight: '800', color: C.muted2, letterSpacing: 0.4, textTransform: 'uppercase' },
-  ulestPrikk: { width: 7, height: 7, borderRadius: 4, backgroundColor: C.navy },
-  tid: { fontSize: 13, color: C.muted2, fontWeight: '600' },
-  tittel: { fontSize: 17.5, fontWeight: '800', color: C.ink, letterSpacing: -0.3 },
+  merke: { fontSize: 14, color: C.muted },
+  ulestPrikk: { width: 7, height: 7, borderRadius: 4, backgroundColor: C.plum },
+  tid: { fontSize: 13, color: C.muted2, fontWeight: '400' },
+  tittel: { fontSize: 17.5, fontWeight: '600', color: C.ink, letterSpacing: -0.3 },
   tekst: { fontSize: 15, color: C.slate, lineHeight: 22, marginTop: 6 },
   tomt: { alignItems: 'center', paddingVertical: 54, paddingHorizontal: 20 },
-  tomtTittel: { fontSize: 19, fontWeight: '800', color: C.ink },
+  tomtTittel: { fontSize: 19, fontWeight: '600', color: C.ink },
   tomtTekst: { fontSize: 14.5, color: C.muted, textAlign: 'center', lineHeight: 21, marginTop: 10 },
   tidligereKnapp: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
     paddingVertical: 15, borderTopWidth: 1, borderTopColor: C.line,
   },
-  tidligereTekst: { fontSize: 15, fontWeight: '700', color: C.slate },
+  tidligereTekst: { fontSize: 15, fontWeight: '500', color: C.slate },
   pil: { fontSize: 10, color: C.muted2 },
 });

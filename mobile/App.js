@@ -6,6 +6,7 @@ import { api, loadToken, setToken, refreshCampus } from './src/api';
 import { loadCachedCampus } from './src/campus';
 import { registerForPushNotifications, unregisterPushToken } from './src/push';
 import { C } from './src/theme';
+import { TabBar } from './src/ui';
 import LockScreen from './src/screens/LockScreen';
 import LoginScreen from './src/screens/LoginScreen';
 import ChangePasswordScreen from './src/screens/ChangePasswordScreen';
@@ -17,11 +18,11 @@ import InternatScreen from './src/screens/InternatScreen';
 import AdminApp from './src/AdminApp';
 
 const TABS = [
-  { key: 'home', label: 'Hjem', icon: '🏠' },
-  { key: 'brann', label: 'Brannliste', icon: '🔥' },
-  { key: 'andakt', label: 'Andakt', icon: '📖' },
-  { key: 'middag', label: 'Middag', icon: '🍽️' },
-  { key: 'internat', label: 'Internat', icon: '🧹' },
+  { key: 'home', label: 'Hjem', icon: 'home', farge: C.plum },
+  { key: 'brann', label: 'Brannliste', icon: 'flame', farge: C.dotCoral },
+  { key: 'andakt', label: 'Andakt', icon: 'book', farge: C.dotBlue },
+  { key: 'middag', label: 'Middag', icon: 'food', farge: C.dotYellow },
+  { key: 'internat', label: 'Internat', icon: 'broom', farge: C.dotGreen },
 ];
 
 // Sesjonen varer i ett år, så appen låses i stedet bak Face ID / telefonkode.
@@ -116,7 +117,7 @@ function AppInner() {
   if (booting) {
     return (
       <View style={[styles.center, { backgroundColor: C.surface }]}>
-        <ActivityIndicator color={C.navy} size="large" />
+        <ActivityIndicator color={C.plum} size="large" />
       </View>
     );
   }
@@ -184,19 +185,7 @@ function AppInner() {
         {tab === 'internat' && <InternatScreen user={user} />}
       </View>
 
-      <View style={[styles.tabbar, { paddingBottom: 8 + insets.bottom }]}>
-        {TABS.map((t) => {
-          const active = tab === t.key;
-          return (
-            <Pressable key={t.key} style={styles.tab} onPress={() => setTab(t.key)}>
-              <Text style={{ fontSize: 22, opacity: active ? 1 : 0.45 }}>{t.icon}</Text>
-              <Text numberOfLines={1} style={[styles.tabLabel, { color: active ? C.navy : C.muted2, fontWeight: active ? '700' : '600' }]}>
-                {t.label}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
+      <TabBar tabs={TABS} active={tab} onSelect={setTab} bottom={insets.bottom} />
     </View>
   );
 }
@@ -237,25 +226,16 @@ const styles = StyleSheet.create({
     backgroundColor: C.surface,
   },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  tabbar: {
-    // paddingTop fast; paddingBottom settes i render til 8 + navigasjonslinjen.
-    flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center',
-    backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: C.line, paddingTop: 8,
-  },
-  // Fem faner må få plass på de smaleste telefonene: hver fane deler bredden
-  // likt, og etiketten klippes framfor å presse naboene ut.
-  tab: { flex: 1, alignItems: 'center', gap: 3, paddingHorizontal: 4, paddingVertical: 4 },
-  tabLabel: { fontSize: 11 },
   reviewBar: {
     flexDirection: 'row', alignItems: 'center', gap: 8,
-    backgroundColor: C.navyDark, paddingHorizontal: 14, paddingVertical: 8,
+    backgroundColor: C.plumDark, paddingHorizontal: 14, paddingVertical: 8,
   },
-  reviewLabel: { flex: 1, color: '#9fb0c6', fontSize: 12, fontWeight: '700', letterSpacing: 0.3 },
+  reviewLabel: { flex: 1, color: '#d9ccd3', fontSize: 12, fontWeight: '500', letterSpacing: 0.3 },
   reviewKnapp: {
-    paddingHorizontal: 14, paddingVertical: 6, borderRadius: 999,
-    borderWidth: 1, borderColor: '#3c5273',
+    paddingHorizontal: 14, paddingVertical: 6, borderRadius: 8,
+    borderWidth: 1, borderColor: '#7a5169',
   },
   reviewKnappAktiv: { backgroundColor: '#fff', borderColor: '#fff' },
-  reviewKnappTekst: { color: '#cdd8e6', fontSize: 13, fontWeight: '700' },
-  reviewKnappTekstAktiv: { color: C.navyDark },
+  reviewKnappTekst: { color: '#d9ccd3', fontSize: 13, fontWeight: '500' },
+  reviewKnappTekstAktiv: { color: C.plumDark },
 });

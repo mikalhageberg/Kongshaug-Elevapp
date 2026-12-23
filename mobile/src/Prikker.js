@@ -8,7 +8,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { Modal, View, Text, Pressable, KeyboardAvoidingView, StyleSheet, Alert, RefreshControl, ScrollView } from 'react-native';
 import { api } from './api';
 import { C, formatDateLong, formatTime } from './theme';
-import { Button, useSheetInsets } from './ui';
+import { Button, useSheetInsets, Icon } from './ui';
 import { KeyboardScrollView, TextField } from './keyboard';
 
 // 1,5 – ikke 1.5. «1 prikk», ellers «prikker».
@@ -104,7 +104,7 @@ export function TildelPrikkerModal({ elev, onClose, onLagret }) {
               {steg === 1 ? 'Steg 1 av 2: Velg hendelser' : 'Steg 2 av 2: Begrunnelse'} · {elev?.fullName}
             </Text>
           </View>
-          <Pressable onPress={onClose} hitSlop={12}><Text style={{ fontSize: 22, color: C.muted2 }}>✕</Text></Pressable>
+          <Pressable onPress={onClose} hitSlop={12}><Icon name="x" size={26} color={C.slate} /></Pressable>
         </View>
 
         {steg === 1 ? (
@@ -122,7 +122,7 @@ export function TildelPrikkerModal({ elev, onClose, onLagret }) {
                       <Text style={styles.katTekst}>{c.label}</Text>
                       {c.note ? <Text style={styles.katNote}>{c.note}</Text> : null}
                     </View>
-                    <View style={[styles.poeng, c.custom && { backgroundColor: '#eef1f5' }]}>
+                    <View style={[styles.poeng, c.custom && { backgroundColor: C.tint }]}>
                       <Text style={[styles.poengTekst, c.custom && { color: C.slate }]}>
                         {c.custom ? 'Velg selv' : c.minPoints != null ? `${prikkTall(c.minPoints)} +` : prikkTall(c.points)}
                       </Text>
@@ -150,13 +150,13 @@ export function TildelPrikkerModal({ elev, onClose, onLagret }) {
           <KeyboardScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 16, paddingTop: 8 }} keyboardShouldPersistTaps="handled">
             <View style={styles.oversikt}>
               {valgte.map((c, i) => (
-                <View key={c.key} style={[styles.oversiktRad, i > 0 && { borderTopWidth: 1, borderTopColor: '#f2f4f6' }]}>
+                <View key={c.key} style={[styles.oversiktRad, i > 0 && { borderTopWidth: 1, borderTopColor: C.line }]}>
                   <View style={styles.poeng}><Text style={styles.poengTekst}>{prikkTall(poengFor(c))}</Text></View>
                   <Text style={[styles.katTekst, { flex: 1 }]}>{c.label}</Text>
                 </View>
               ))}
             </View>
-            <Text style={styles.grunnLabel}>Begrunnelse <Text style={{ fontWeight: '600', color: C.muted2 }}>(valgfritt)</Text></Text>
+            <Text style={styles.grunnLabel}>Begrunnelse <Text style={{ fontWeight: '400', color: C.muted2 }}>(valgfritt)</Text></Text>
             <TextField
               value={grunn}
               onChangeText={setGrunn}
@@ -177,7 +177,7 @@ export function TildelPrikkerModal({ elev, onClose, onLagret }) {
             <Button title="Neste" onPress={neste} disabled={!valgte.length} />
           ) : (
             <View style={{ flexDirection: 'row', gap: 10 }}>
-              <Button title="Tilbake" onPress={() => { setFeil(''); setSteg(1); }} disabled={busy} color="#fff" textColor={C.slate} style={{ flex: 1, borderWidth: 1.5, borderColor: C.line2 }} />
+              <Button title="Tilbake" onPress={() => { setFeil(''); setSteg(1); }} disabled={busy} color="#fff" textColor={C.slate} style={{ flex: 1, borderWidth: 1, borderColor: C.line2 }} />
               <Button title="Tildel" onPress={lagre} loading={busy} style={{ flex: 1.4 }} />
             </View>
           )}
@@ -205,7 +205,7 @@ export function MinePrikkerModal({ visible, onClose }) {
       <View style={[styles.wrap, sheetInsets]}>
         <View style={styles.head}>
           <Text style={styles.title}>Mine prikker</Text>
-          <Pressable onPress={onClose} hitSlop={12}><Text style={{ fontSize: 22, color: C.muted2 }}>✕</Text></Pressable>
+          <Pressable onPress={onClose} hitSlop={12}><Icon name="x" size={26} color={C.slate} /></Pressable>
         </View>
         <ScrollView
           style={{ flex: 1 }}
@@ -214,13 +214,13 @@ export function MinePrikkerModal({ visible, onClose }) {
         >
           {!d ? <Text style={styles.tom}>{feil || 'Laster …'}</Text> : (
             <>
-              <View style={[styles.sum, d.total > 0 && { backgroundColor: C.amberBg }]}>
+              <View style={styles.sum}>
                 <Text style={[styles.sumTall, d.total > 0 && { color: C.amberInk }]}>{prikkTall(d.total)}</Text>
-                <Text style={[styles.sumUnder, d.total > 0 && { color: C.amberInk }]}>{d.total === 1 ? 'prikk' : 'prikker'} totalt</Text>
+                <Text style={styles.sumUnder}>{d.total === 1 ? 'prikk' : 'prikker'} totalt</Text>
               </View>
               {d.items.length ? (
                 <>
-                  <Text style={styles.seksjon}>OVERSIKT</Text>
+                  <Text style={styles.seksjon}>Oversikt</Text>
                   {d.items.map((x) => (
                     <View key={x.id} style={styles.post}>
                       <View style={styles.poeng}><Text style={styles.poengTekst}>{prikkTall(x.points)}</Text></View>
@@ -236,7 +236,7 @@ export function MinePrikkerModal({ visible, onClose }) {
                   ))}
                 </>
               ) : (
-                <Text style={styles.tom}>Du har ingen prikker. Bra jobba!</Text>
+                <Text style={styles.tom}>Du har ingen prikker.</Text>
               )}
             </>
           )}
@@ -249,40 +249,39 @@ export function MinePrikkerModal({ visible, onClose }) {
 const styles = StyleSheet.create({
   wrap: { flex: 1, backgroundColor: C.surface },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: 20, paddingBottom: 8 },
-  title: { fontSize: 22, fontWeight: '800', color: C.ink },
-  under: { fontSize: 14, color: C.muted, fontWeight: '600', marginTop: 2 },
-  tom: { textAlign: 'center', color: C.muted2, fontSize: 15, fontWeight: '600', marginTop: 24 },
+  title: { fontSize: 22, fontWeight: '600', color: C.ink },
+  under: { fontSize: 14, color: C.muted, fontWeight: '400', marginTop: 2 },
+  tom: { color: C.muted2, fontSize: 15, fontWeight: '400', marginTop: 24 },
   hint: { fontSize: 13.5, color: C.muted, marginTop: 2, marginBottom: 2 },
-  kat: { marginTop: 8, backgroundColor: '#fff', borderWidth: 1.5, borderColor: C.line2, borderRadius: 14 },
-  katPå: { borderColor: C.navy, backgroundColor: '#f4f7fb' },
+  kat: { marginTop: 8, backgroundColor: '#fff', borderWidth: 1, borderColor: C.line2, borderRadius: 8 },
+  katPå: { borderColor: C.plum, backgroundColor: C.tint },
   katRad: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 },
   boks: { width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: C.line2, alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff' },
-  boksPå: { backgroundColor: C.navy, borderColor: C.navy },
-  boksTegn: { color: '#fff', fontSize: 14, fontWeight: '900', lineHeight: 16 },
+  boksPå: { backgroundColor: C.plum, borderColor: C.plum },
+  boksTegn: { color: '#fff', fontSize: 14, fontWeight: '500', lineHeight: 16 },
   antallRad: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingLeft: 48, paddingRight: 14, paddingBottom: 12 },
-  antallLabel: { fontSize: 13, fontWeight: '700', color: C.slate },
-  oversikt: { backgroundColor: '#fff', borderWidth: 1, borderColor: C.line, borderRadius: 14, overflow: 'hidden' },
+  antallLabel: { fontSize: 13, fontWeight: '500', color: C.slate },
+  oversikt: { backgroundColor: '#fff', borderWidth: 1, borderColor: C.line, borderRadius: 8, overflow: 'hidden' },
   oversiktRad: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 12 },
-  grunnLabel: { fontSize: 16, fontWeight: '800', color: C.ink, marginTop: 22, marginBottom: 8 },
-  oppsummert: { fontSize: 14, fontWeight: '700', color: C.slate, textAlign: 'center', marginBottom: 10 },
-  katTekst: { fontSize: 15.5, fontWeight: '700', color: C.ink, lineHeight: 21 },
-  katNote: { fontSize: 13, fontWeight: '700', color: C.redInk, marginTop: 2 },
-  poeng: { minWidth: 40, paddingHorizontal: 9, height: 28, borderRadius: 999, backgroundColor: C.amberBg, alignItems: 'center', justifyContent: 'center' },
-  poengTekst: { fontSize: 13.5, fontWeight: '800', color: C.amberInk },
-  label: { fontSize: 13, fontWeight: '700', color: C.slate, marginBottom: 6, marginTop: 18 },
-  input: { height: 52, backgroundColor: '#fff', borderWidth: 1, borderColor: C.line2, borderRadius: 14, paddingHorizontal: 16, fontSize: 16, color: C.ink },
+  grunnLabel: { fontSize: 16, fontWeight: '600', color: C.ink, marginTop: 22, marginBottom: 8 },
+  oppsummert: { fontSize: 14, fontWeight: '500', color: C.slate, textAlign: 'center', marginBottom: 10 },
+  katTekst: { fontSize: 15.5, fontWeight: '500', color: C.ink, lineHeight: 21 },
+  katNote: { fontSize: 13, fontWeight: '500', color: C.redInk, marginTop: 2 },
+  poeng: { minWidth: 40, paddingHorizontal: 9, height: 28, borderRadius: 8, backgroundColor: C.amberBg, alignItems: 'center', justifyContent: 'center' },
+  poengTekst: { fontSize: 13.5, fontWeight: '600', color: C.amberInk },
+  input: { height: 52, backgroundColor: '#fff', borderWidth: 1, borderColor: C.line2, borderRadius: 8, paddingHorizontal: 16, fontSize: 16, color: C.ink },
   footer: { padding: 16, borderTopWidth: 1, borderTopColor: C.line },
-  errorBox: { backgroundColor: C.redBg, borderWidth: 1, borderColor: C.red, borderRadius: 12, padding: 12, marginBottom: 10 },
-  errorText: { fontSize: 14, fontWeight: '700', color: C.redInk },
-  sum: { alignItems: 'center', paddingVertical: 22, borderRadius: 20, backgroundColor: '#eef1f5' },
-  sumTall: { fontSize: 44, fontWeight: '800', color: C.slate, letterSpacing: -1 },
-  sumUnder: { fontSize: 14, fontWeight: '700', color: C.slate, marginTop: 2 },
-  seksjon: { fontSize: 11, fontWeight: '800', color: C.muted2, letterSpacing: 0.5, marginTop: 24, marginBottom: 8 },
+  errorBox: { backgroundColor: C.redBg, borderWidth: 1, borderColor: C.red, borderRadius: 8, padding: 12, marginBottom: 10 },
+  errorText: { fontSize: 14, fontWeight: '500', color: C.redInk },
+  sum: { paddingHorizontal: 2, paddingTop: 6 },
+  sumTall: { fontSize: 44, fontWeight: '600', color: C.ink, letterSpacing: -1 },
+  sumUnder: { fontSize: 15, color: C.muted },
+  seksjon: { fontSize: 16, fontWeight: '600', color: C.ink, marginTop: 24, marginBottom: 8 },
   post: {
     flexDirection: 'row', alignItems: 'flex-start', gap: 12, padding: 14, marginBottom: 8,
-    backgroundColor: '#fff', borderWidth: 1, borderColor: C.line, borderRadius: 14,
+    backgroundColor: '#fff', borderWidth: 1, borderColor: C.line, borderRadius: 8,
   },
-  postTittel: { fontSize: 15.5, fontWeight: '700', color: C.ink, lineHeight: 21 },
+  postTittel: { fontSize: 15.5, fontWeight: '500', color: C.ink, lineHeight: 21 },
   postGrunn: { fontSize: 14, color: C.slate, marginTop: 4, lineHeight: 20 },
-  postDato: { fontSize: 12.5, color: C.muted2, fontWeight: '600', marginTop: 6 },
+  postDato: { fontSize: 12.5, color: C.muted2, fontWeight: '400', marginTop: 6 },
 });

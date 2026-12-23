@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { View, Text, ScrollView, Pressable, StyleSheet, RefreshControl, Alert, Modal, KeyboardAvoidingView } from 'react-native';
 import { api } from '../../api';
 import { C, formatTime, formatDateLong, shiftDate, senAnkomstTekst } from '../../theme';
-import { Button, Card } from '../../ui';
+import { Button, Card, Icon, Tilstand } from '../../ui';
 import { KeyboardScrollView, TextField } from '../../keyboard';
 import OppropScreen from './OppropScreen';
 import { TildelPrikkerModal } from '../../Prikker';
@@ -16,9 +16,9 @@ import { TildelPrikkerModal } from '../../Prikker';
 // sender vakten videre til QR-skanningen i stedet for å vise en feilmelding.
 
 const STATUSER = [
-  { key: 'present', tegn: '✓', farge: C.green, tittel: 'Til stede' },
-  { key: 'away', tegn: '⌂', farge: C.navy, tittel: 'Borte' },
-  { key: 'clear', tegn: '✕', farge: C.red, tittel: 'Fjern' },
+  { key: 'present', tegn: 'check', farge: C.green, tittel: 'Til stede' },
+  { key: 'away', tegn: 'home', farge: C.plum, tittel: 'Borte' },
+  { key: 'clear', tegn: 'x', farge: C.red, tittel: 'Fjern' },
 ];
 
 // Tellerne øverst er også filtre. Tekstene brukes i internatkortene og når
@@ -98,12 +98,12 @@ export default function BrannlisteAdminScreen({ onNeedWatch }) {
   if (feil === 'no-watch') {
     return (
       <View style={styles.midt}>
-        <Text style={{ fontSize: 46, marginBottom: 18 }}>🔒</Text>
-        <Text style={styles.h1c}>Du har ikke vakten</Text>
-        <Text style={styles.pc}>
-          Brannlisten er åpen for den som har tatt kveldens vakt. Skann vakt-koden
-          på adminsiden under Brannliste, så får du lista her.
-        </Text>
+        <Tilstand icon="lock" title="Du har ikke vakten">
+          <Text style={styles.pc}>
+            Brannlisten er åpen for den som har tatt kveldens vakt. Skann vakt-koden
+            på adminsiden under Brannliste, så får du lista her.
+          </Text>
+        </Tilstand>
         <View style={{ height: 22 }} />
         <Button title="Ta vakten" onPress={onNeedWatch} style={{ alignSelf: 'stretch' }} />
       </View>
@@ -149,11 +149,11 @@ export default function BrannlisteAdminScreen({ onNeedWatch }) {
         <Text style={styles.date}>Natt til {formatDateLong(shiftDate(d.nightDate, 1))}</Text>
 
         <View style={styles.tall}>
-          <Tall stor tekst={`${d.present} / ${d.total}`} under="til stede" bg={C.navy} fg="#fff" ring={C.green}
+          <Tall stor tekst={`${d.present} / ${d.total}`} under="til stede" fg={C.greenInk}
             aktiv={statusFilter === 'present'} dempet={statusFilter && statusFilter !== 'present'} onPress={() => velgStatus('present')} />
-          <Tall tekst={String(d.away)} under="borte" bg="#e7edf5" fg={C.navy}
+          <Tall tekst={String(d.away)} under="borte" fg={C.ink}
             aktiv={statusFilter === 'away'} dempet={statusFilter && statusFilter !== 'away'} onPress={() => velgStatus('away')} />
-          <Tall tekst={String(d.missing)} under="mangler" merk={d.lateCount ? `${d.lateCount} kommer sent` : ''} bg={d.missing ? C.redBg : '#e7edf5'} fg={d.missing ? C.redInk : C.navy}
+          <Tall tekst={String(d.missing)} under="mangler" merk={d.lateCount ? `${d.lateCount} kommer sent` : ''} fg={d.missing ? C.redInk : C.ink}
             aktiv={statusFilter === 'missing'} dempet={statusFilter && statusFilter !== 'missing'} onPress={() => velgStatus('missing')} />
         </View>
 
@@ -165,7 +165,7 @@ export default function BrannlisteAdminScreen({ onNeedWatch }) {
           value={sok}
           onChangeText={setSok}
           placeholder="Søk etter elev eller rom …"
-          placeholderTextColor="#aab1bd"
+          placeholderTextColor={C.muted2}
           autoCorrect={false}
           autoCapitalize="none"
           clearButtonMode="while-editing"
@@ -177,7 +177,7 @@ export default function BrannlisteAdminScreen({ onNeedWatch }) {
           contentContainerStyle={{ paddingHorizontal: 18, gap: 9 }}>
           {internater.map((f) => (
             <Pressable key={f} onPress={() => setFilter(f)}
-              style={[styles.chip, filter === f && { backgroundColor: C.navy, borderColor: C.navy }]}>
+              style={[styles.chip, filter === f && { backgroundColor: C.plum, borderColor: C.plum }]}>
               <Text style={[styles.chipTekst, filter === f && { color: '#fff' }]}>{f}</Text>
             </Pressable>
           ))}
@@ -226,8 +226,8 @@ export default function BrannlisteAdminScreen({ onNeedWatch }) {
 }
 
 function ElevRad({ elev, venter, onSett, onValg }) {
-  const farge = elev.status === 'present' ? C.green : elev.status === 'away' ? C.navy : C.red;
-  const bg = elev.status === 'missing' ? '#fdf5f4' : elev.status === 'away' ? '#f6f8fb' : '#fff';
+  const farge = elev.status === 'present' ? C.green : elev.status === 'away' ? C.plum : C.red;
+  const bg = elev.status === 'missing' ? C.redBg : elev.status === 'away' ? '#fff' : '#fff';
   // Knappen under rommet gir to valg: utvide fristen («kommer etter
   // fristen») eller tildele prikker. Den er ikke en fjerde statusknapp: tre
   // 52 px-knapper er alt raden tåler ved siden av et navn. Fristen gjelder bare
@@ -237,8 +237,8 @@ function ElevRad({ elev, venter, onSett, onValg }) {
   const la = elev.lateArrival;
   const kanSen = la || elev.status === 'missing';
   const knappTekst = la
-    ? `🕘 ${la.expectedAt ? `Kommer ca. kl. ${la.expectedAt}` : 'Kommer sent – tid ukjent'}`
-    : kanSen ? '🕘 Utvid frist / tildel prikker' : 'Tildel prikker';
+    ? `${la.expectedAt ? `Kommer ca. kl. ${la.expectedAt}` : 'Kommer sent – tid ukjent'}`
+    : kanSen ? 'Utvid frist / tildel prikker' : 'Tildel prikker';
   // Knappen ligger under hele raden, ikke inne i navnekolonnen – der fikk den
   // bare navnets bredde og ble til «Ko…».
   return (
@@ -261,10 +261,11 @@ function ElevRad({ elev, venter, onSett, onValg }) {
             <Pressable
               key={k.key}
               disabled={venter}
+              accessibilityLabel={k.tittel}
               onPress={() => onSett(elev.id, k.key)}
               style={[styles.knapp, aktiv ? { backgroundColor: k.farge, borderColor: k.farge } : null]}
             >
-              <Text style={[styles.knappTegn, aktiv && { color: '#fff' }]}>{k.tegn}</Text>
+              <Icon name={k.tegn} size={24} color={aktiv ? '#fff' : C.muted2} />
             </Pressable>
           );
         })}
@@ -279,7 +280,7 @@ function ElevRad({ elev, venter, onSett, onValg }) {
 
 function GjestRad({ gjest, sammeInternat }) {
   return (
-    <View style={[styles.rad, styles.radTopp, { backgroundColor: '#fbf6ee' }]}>
+    <View style={[styles.rad, styles.radTopp, { backgroundColor: C.amberBg }]}>
       <View style={[styles.prikk, { backgroundColor: C.amber }]} />
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text style={styles.navn} numberOfLines={2}>{gjest.name}</Text>
@@ -369,7 +370,7 @@ function SenAnkomstModal({ elev, alle, onClose, onLagret }) {
               onChangeText={(t) => { setTid(t); setModus('time'); }}
               onFocus={() => setModus('time')}
               placeholder="23:30"
-              placeholderTextColor="#aab1bd"
+              placeholderTextColor={C.muted2}
               keyboardType="numbers-and-punctuation"
               returnKeyType="done"
               onSubmitEditing={lagre}
@@ -393,9 +394,9 @@ function SenAnkomstModal({ elev, alle, onClose, onLagret }) {
           {ekstra.length ? (
             <Pressable onPress={() => setSide('velger')} style={styles.flereSammendrag}>
               <Text style={styles.flereSammendragTekst}>
-                <Text style={{ fontWeight: '800' }}>+ {ekstra.length} {ekstra.length === 1 ? 'elev' : 'elever'}: </Text>
+                <Text style={{ fontWeight: '600' }}>+ {ekstra.length} {ekstra.length === 1 ? 'elev' : 'elever'}: </Text>
                 {ekstraNavn.length <= 3 ? ekstraNavn.join(', ') : `${ekstraNavn.slice(0, 3).join(', ')} og ${ekstraNavn.length - 3} til`}
-                <Text style={{ fontWeight: '800', color: C.navy }}>  Endre</Text>
+                <Text style={{ fontWeight: '600', color: C.plum }}>  Endre</Text>
               </Text>
             </Pressable>
           ) : null}
@@ -405,9 +406,9 @@ function SenAnkomstModal({ elev, alle, onClose, onLagret }) {
           <Button title="Lagre" onPress={lagre} loading={busy} style={{ marginTop: 18 }} />
           <View style={{ flexDirection: 'row', gap: 10, marginTop: 10 }}>
             {har ? (
-              <Button title="Fjern merket" onPress={() => send(null)} disabled={busy} color="#fff" textColor={C.redInk} style={{ flex: 1, borderWidth: 1.5, borderColor: C.line2 }} />
+              <Button title="Fjern merket" onPress={() => send(null)} disabled={busy} color="#fff" textColor={C.redInk} style={{ flex: 1, borderWidth: 1, borderColor: C.line2 }} />
             ) : null}
-            <Button title="Avbryt" onPress={onClose} disabled={busy} color="#fff" textColor={C.slate} style={{ flex: 1, borderWidth: 1.5, borderColor: C.line2 }} />
+            <Button title="Avbryt" onPress={onClose} disabled={busy} color="#fff" textColor={C.slate} style={{ flex: 1, borderWidth: 1, borderColor: C.line2 }} />
           </View>
         </View>
         )}
@@ -478,10 +479,10 @@ function FlereVelger({ hoved, alle, startValg, onAvbryt, onFerdig }) {
       <Pressable
         disabled={!g.length}
         onPress={() => veksleGruppe(g)}
-        style={[styles.velgChip, på && { backgroundColor: C.navy, borderColor: C.navy }, !g.length && { opacity: 0.4 }]}
+        style={[styles.velgChip, på && { backgroundColor: C.plum, borderColor: C.plum }, !g.length && { opacity: 0.4 }]}
       >
         <Text style={[styles.velgChipTekst, på && { color: '#fff' }]}>
-          {navn} <Text style={{ fontWeight: '600', opacity: 0.7 }}>{g.length}</Text>
+          {navn} <Text style={{ fontWeight: '500', opacity: 0.7 }}>{g.length}</Text>
         </Text>
       </Pressable>
     );
@@ -497,23 +498,23 @@ function FlereVelger({ hoved, alle, startValg, onAvbryt, onFerdig }) {
         <View style={{ paddingHorizontal: 20 }}>
           {klasser.length ? (
             <>
-              <Text style={styles.velgSeksjon}>HELE KLASSER</Text>
+              <Text style={styles.velgSeksjon}>Hele klasser</Text>
               <View style={styles.velgChips}>{klasser.map((n) => <Chip key={n} type="klasse" navn={n} />)}</View>
             </>
           ) : null}
-          <Text style={styles.velgSeksjon}>HELE INTERNAT</Text>
+          <Text style={styles.velgSeksjon}>Hele internat</Text>
           <View style={styles.velgChips}>{internater.map((n) => <Chip key={n} type="internat" navn={n} />)}</View>
           <TextField
             value={sok}
             onChangeText={setSok}
             placeholder="Søk etter elev, klasse eller rom"
-            placeholderTextColor="#aab1bd"
+            placeholderTextColor={C.muted2}
             autoCorrect={false}
             style={[styles.sok, { marginTop: 14 }]}
           />
           <Pressable onPress={() => setBareValgte(!bareValgte)} style={styles.bareValgte}>
             <Sjekk på={bareValgte} />
-            <Text style={{ fontSize: 14, fontWeight: '600', color: C.slate }}>Vis bare valgte</Text>
+            <Text style={{ fontSize: 14, fontWeight: '400', color: C.slate }}>Vis bare valgte</Text>
           </Pressable>
         </View>
         {rader.length ? rader.map((e) => {
@@ -533,7 +534,7 @@ function FlereVelger({ hoved, alle, startValg, onAvbryt, onFerdig }) {
       </ScrollView>
       <View style={styles.velgerBunn}>
         <Text style={styles.velgAntall}>{valgt.size ? `${valgt.size} valgt` : 'Ingen valgt'}</Text>
-        <Button title="Avbryt" onPress={onAvbryt} color="#fff" textColor={C.slate} style={{ flex: 1, height: 48, borderWidth: 1.5, borderColor: C.line2 }} fontSize={15} />
+        <Button title="Avbryt" onPress={onAvbryt} color="#fff" textColor={C.slate} style={{ flex: 1, height: 48, borderWidth: 1, borderColor: C.line2 }} fontSize={15} />
         <Button title="Ferdig" onPress={() => onFerdig([...valgt])} style={{ flex: 1, height: 48 }} fontSize={15} />
       </View>
     </View>
@@ -545,8 +546,8 @@ function FlereVelger({ hoved, alle, startValg, onAvbryt, onFerdig }) {
 function Valg({ verdi, modus, onVelg, tittel, children }) {
   const valgt = modus === verdi;
   return (
-    <Pressable onPress={() => onVelg(verdi)} style={[styles.valg, valgt && { borderColor: C.navy, backgroundColor: '#f4f7fb' }]}>
-      <View style={[styles.radio, valgt && { borderColor: C.navy }]}>
+    <Pressable onPress={() => onVelg(verdi)} style={[styles.valg, valgt && { borderColor: C.plum, backgroundColor: C.tint }]}>
+      <View style={[styles.radio, valgt && { borderColor: C.plum }]}>
         {valgt ? <View style={styles.radioFyll} /> : null}
       </View>
       <View style={{ flex: 1 }}>
@@ -558,20 +559,19 @@ function Valg({ verdi, modus, onVelg, tittel, children }) {
 }
 
 // Trykk på en teller for å vise bare de elevene, trykk igjen for å vise alle.
-// Den aktive får en ring i sin egen farge (grønn på den mørkeblå, der
-// tekstfargen ikke ville synes), og de andre tones ned.
-function Tall({ tekst, under, merk, bg, fg, ring, stor, aktiv, dempet, onPress }) {
+// Den aktive får kant i sin egen farge, og de andre tones ned.
+function Tall({ tekst, under, merk, fg, stor, aktiv, dempet, onPress }) {
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
       accessibilityState={{ selected: !!aktiv }}
       accessibilityHint={aktiv ? 'Viser alle elever igjen' : `Viser bare de som er ${under}`}
-      style={[styles.tallBoks, { backgroundColor: bg, flex: stor ? 1.5 : 1, opacity: dempet ? 0.45 : 1 },
-        aktiv && { borderColor: ring || fg }]}
+      style={[styles.tallBoks, { flex: stor ? 1.5 : 1, opacity: dempet ? 0.45 : 1 },
+        aktiv && { borderColor: fg }]}
     >
       <Text style={[styles.tallStor, { color: fg }]} numberOfLines={1} adjustsFontSizeToFit>{tekst}</Text>
-      <Text style={[styles.tallUnder, { color: fg }]}>{under}</Text>
+      <Text style={styles.tallUnder}>{under}</Text>
       {merk ? <Text style={styles.tallMerk} numberOfLines={1} adjustsFontSizeToFit>{merk}</Text> : null}
     </Pressable>
   );
@@ -579,105 +579,102 @@ function Tall({ tekst, under, merk, bg, fg, ring, stor, aktiv, dempet, onPress }
 
 const styles = StyleSheet.create({
   midt: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 34, backgroundColor: C.surface },
-  h1: { fontSize: 26, fontWeight: '800', color: C.ink, letterSpacing: -0.6 },
-  h1c: { fontSize: 23, fontWeight: '800', color: C.ink, textAlign: 'center', letterSpacing: -0.5 },
-  pc: { fontSize: 15, color: C.muted, textAlign: 'center', lineHeight: 22, marginTop: 12 },
+  h1: { fontSize: 26, fontWeight: '600', color: C.ink, letterSpacing: -0.6 },
+  pc: { fontSize: 16, color: C.muted, lineHeight: 24, marginTop: 10 },
   date: { fontSize: 14, color: C.muted, marginTop: 5 },
-  feil: { color: C.redInk, fontSize: 14, fontWeight: '600', marginTop: 14 },
+  feil: { color: C.redInk, fontSize: 14, fontWeight: '500', marginTop: 14 },
   senKnapp: {
-    marginTop: 9, marginLeft: 20, height: 40, paddingHorizontal: 14, borderRadius: 11,
-    borderWidth: 1.5, borderColor: C.amber, backgroundColor: C.amberBg, justifyContent: 'center',
+    marginTop: 9, marginLeft: 20, height: 40, paddingHorizontal: 14, borderRadius: 8,
+    borderWidth: 1, borderColor: C.amberLine, backgroundColor: C.amberBg, justifyContent: 'center',
   },
   senKnappSatt: { backgroundColor: C.amberInk, borderColor: C.amberInk },
   // Rolig variant for elever som er gjort rede for: der er prikker det eneste
   // valget, og knappen skal ikke rope like høyt som «mangler».
   prikkKnapp: { alignSelf: 'flex-start', height: 36, borderColor: C.line2, backgroundColor: '#fff' },
-  senKnappTekst: { fontSize: 14.5, fontWeight: '800', color: C.amberInk },
+  senKnappTekst: { fontSize: 14.5, fontWeight: '600', color: C.amberInk },
   modalBg: { flex: 1, backgroundColor: 'rgba(15,23,42,0.55)', alignItems: 'center', justifyContent: 'center', padding: 22 },
-  modal: { width: '100%', maxWidth: 440, backgroundColor: '#fff', borderRadius: 22, padding: 22 },
-  modalH: { fontSize: 21, fontWeight: '800', color: C.ink, letterSpacing: -0.4 },
-  modalUnder: { fontSize: 14, color: C.muted, fontWeight: '600', marginTop: 3 },
+  modal: { width: '100%', maxWidth: 440, backgroundColor: '#fff', borderRadius: 10, padding: 22 },
+  modalH: { fontSize: 21, fontWeight: '600', color: C.ink, letterSpacing: -0.4 },
+  modalUnder: { fontSize: 14, color: C.muted, fontWeight: '400', marginTop: 3 },
   modalP: { fontSize: 14, color: C.muted, lineHeight: 20, marginTop: 12, marginBottom: 4 },
   valg: {
     flexDirection: 'row', alignItems: 'flex-start', gap: 12, padding: 14, marginTop: 10,
-    borderWidth: 1.5, borderColor: C.line2, borderRadius: 14, backgroundColor: '#fff',
+    borderWidth: 1, borderColor: C.line2, borderRadius: 8, backgroundColor: '#fff',
   },
   radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: C.line2, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
-  radioFyll: { width: 12, height: 12, borderRadius: 6, backgroundColor: C.navy },
-  valgTittel: { fontSize: 16, fontWeight: '700', color: C.ink },
+  radioFyll: { width: 12, height: 12, borderRadius: 6, backgroundColor: C.plum },
+  valgTittel: { fontSize: 16, fontWeight: '500', color: C.ink },
   tidFelt: {
-    marginTop: 8, height: 46, borderWidth: 1.5, borderColor: C.line2, borderRadius: 12, paddingHorizontal: 14,
-    fontSize: 18, fontWeight: '700', color: C.ink, backgroundColor: '#fff', maxWidth: 140,
+    marginTop: 8, height: 46, borderWidth: 1, borderColor: C.line2, borderRadius: 8, paddingHorizontal: 14,
+    fontSize: 18, fontWeight: '500', color: C.ink, backgroundColor: '#fff', maxWidth: 140,
   },
   sjekk: {
     width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: C.line2,
     alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff', marginTop: 1,
   },
-  sjekkPå: { backgroundColor: C.navy, borderColor: C.navy },
-  sjekkTegn: { color: '#fff', fontSize: 14, fontWeight: '900', lineHeight: 16 },
+  sjekkPå: { backgroundColor: C.plum, borderColor: C.plum },
+  sjekkTegn: { color: '#fff', fontSize: 14, fontWeight: '500', lineHeight: 16 },
   flereRad: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, marginTop: 16, paddingHorizontal: 2 },
   flereHint: { fontSize: 13, color: C.muted, marginTop: 2, lineHeight: 18 },
   flereSammendrag: {
-    marginTop: 10, marginLeft: 34, padding: 12, borderRadius: 12,
-    backgroundColor: '#f7f8fa', borderWidth: 1, borderColor: C.line,
+    marginTop: 10, marginLeft: 34, padding: 12, borderRadius: 8,
+    backgroundColor: C.tint, borderWidth: 1, borderColor: C.line,
   },
   flereSammendragTekst: { fontSize: 14, color: C.ink, lineHeight: 20 },
   velger: {
-    width: '100%', maxWidth: 520, height: '88%', backgroundColor: '#fff', borderRadius: 22, overflow: 'hidden',
+    width: '100%', maxWidth: 520, height: '88%', backgroundColor: '#fff', borderRadius: 10, overflow: 'hidden',
   },
   velgerTopp: { paddingHorizontal: 20, paddingTop: 20, paddingBottom: 14, borderBottomWidth: 1, borderBottomColor: C.line },
-  velgSeksjon: { fontSize: 12, fontWeight: '800', color: C.muted2, letterSpacing: 0.4, marginTop: 16, marginBottom: 8 },
+  velgSeksjon: { fontSize: 16, fontWeight: '600', color: C.ink, marginTop: 16, marginBottom: 8 },
   velgChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   velgChip: {
-    height: 40, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1.5, borderColor: C.line2,
+    height: 40, paddingHorizontal: 14, borderRadius: 8, borderWidth: 1, borderColor: C.line2,
     backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center',
   },
-  velgChipTekst: { fontSize: 14, fontWeight: '700', color: C.slate },
+  velgChipTekst: { fontSize: 14, fontWeight: '500', color: C.slate },
   bareValgte: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 12, marginBottom: 8 },
   velgRad: {
     flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 20, paddingVertical: 12,
-    borderTopWidth: 1, borderTopColor: '#f2f4f6',
+    borderTopWidth: 1, borderTopColor: C.line,
   },
-  velgNavn: { fontSize: 16, fontWeight: '700', color: C.ink },
-  velgMerk: { fontSize: 12.5, fontWeight: '700', color: C.muted2 },
+  velgNavn: { fontSize: 16, fontWeight: '500', color: C.ink },
+  velgMerk: { fontSize: 12.5, fontWeight: '400', color: C.muted2 },
   velgerBunn: {
     flexDirection: 'row', alignItems: 'center', gap: 10, padding: 16,
     borderTopWidth: 1, borderTopColor: C.line, backgroundColor: '#fff',
   },
-  velgAntall: { fontSize: 14, fontWeight: '800', color: C.ink, minWidth: 74 },
+  velgAntall: { fontSize: 14, fontWeight: '600', color: C.ink, minWidth: 74 },
   tall: { flexDirection: 'row', gap: 9, marginTop: 18 },
-  // Kanten er alltid der, gjennomsiktig, så boksen ikke hopper når den velges.
-  tallBoks: { borderRadius: 16, paddingVertical: 11, paddingHorizontal: 7, alignItems: 'center', borderWidth: 3, borderColor: 'transparent' },
-  tallStor: { fontSize: 22, fontWeight: '800', letterSpacing: -0.5 },
-  tallUnder: { fontSize: 12.5, fontWeight: '700', marginTop: 3, opacity: 0.85 },
-  tallMerk: { fontSize: 11, fontWeight: '700', color: C.amberInk, marginTop: 2 },
+  tallBoks: { backgroundColor: '#fff', borderRadius: 10, paddingVertical: 12, paddingHorizontal: 11, borderWidth: 1, borderColor: C.line },
+  tallStor: { fontSize: 22, fontWeight: '600', letterSpacing: -0.5 },
+  tallUnder: { fontSize: 13.5, color: C.muted, marginTop: 1 },
+  tallMerk: { fontSize: 11, fontWeight: '500', color: C.amberInk, marginTop: 2 },
   sok: {
-    marginTop: 18, height: 48, borderWidth: 1.5, borderColor: C.line2, borderRadius: 14, paddingHorizontal: 16,
+    marginTop: 18, height: 48, borderWidth: 1, borderColor: C.line2, borderRadius: 8, paddingHorizontal: 16,
     fontSize: 16, color: C.ink, backgroundColor: '#fff',
   },
-  ingenTreff: { marginTop: 22, textAlign: 'center', color: C.muted2, fontSize: 15, fontWeight: '600' },
+  ingenTreff: { marginTop: 22, textAlign: 'center', color: C.muted2, fontSize: 15, fontWeight: '400' },
   chip: {
-    height: 44, paddingHorizontal: 18, borderRadius: 999, borderWidth: 1.5, borderColor: C.line2,
+    height: 44, paddingHorizontal: 18, borderRadius: 8, borderWidth: 1, borderColor: C.line2,
     backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center',
   },
-  chipTekst: { fontSize: 14.5, fontWeight: '700', color: C.slate },
+  chipTekst: { fontSize: 14.5, fontWeight: '500', color: C.slate },
   dormTopp: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: 16, paddingVertical: 13, backgroundColor: '#f7f8fa', borderBottomWidth: 1, borderBottomColor: C.line,
+    paddingHorizontal: 16, paddingVertical: 13, backgroundColor: C.tint, borderBottomWidth: 1, borderBottomColor: C.line,
   },
-  dormNavn: { fontSize: 17, fontWeight: '800', color: C.ink },
-  dormTall: { fontSize: 13.5, fontWeight: '700', color: C.muted2 },
+  dormNavn: { fontSize: 17, fontWeight: '600', color: C.ink },
+  dormTall: { fontSize: 13.5, fontWeight: '400', color: C.muted2 },
   rad: {
-    paddingLeft: 15, paddingRight: 12, paddingVertical: 11, borderBottomWidth: 1, borderBottomColor: '#f2f4f6',
+    paddingLeft: 15, paddingRight: 12, paddingVertical: 11, borderBottomWidth: 1, borderBottomColor: C.line,
   },
   radTopp: { flexDirection: 'row', alignItems: 'center', gap: 11 },
   prikk: { width: 9, height: 9, borderRadius: 5 },
-  navn: { fontSize: 17, fontWeight: '700', color: C.ink, lineHeight: 22 },
-  under: { fontSize: 13, color: C.muted2, fontWeight: '600', marginTop: 2 },
+  navn: { fontSize: 17, fontWeight: '500', color: C.ink, lineHeight: 22 },
+  under: { fontSize: 13, color: C.muted2, fontWeight: '400', marginTop: 2 },
   knapper: { flexDirection: 'row', gap: 7 },
   knapp: {
-    width: 52, height: 52, borderRadius: 13, borderWidth: 1.5, borderColor: C.line2,
+    width: 52, height: 52, borderRadius: 13, borderWidth: 1, borderColor: C.line2,
     backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center',
   },
-  knappTegn: { fontSize: 20, fontWeight: '800', color: C.muted2 },
 });

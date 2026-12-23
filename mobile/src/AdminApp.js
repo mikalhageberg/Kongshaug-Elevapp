@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { View, Text, Pressable, StyleSheet, AppState } from 'react-native';
+import { View, AppState } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import { api } from './api';
 import { C } from './theme';
+import { TabBar } from './ui';
 import BrannlisteAdminScreen from './screens/admin/BrannlisteAdminScreen';
 import VarslerScreen from './screens/admin/VarslerScreen';
 import VaktScreen from './screens/admin/VaktScreen';
@@ -15,9 +16,9 @@ import VaktScreen from './screens/admin/VaktScreen';
 // De tre fanene henger sammen: uten vakt gir Brannliste ingenting, og knappen
 // der sender rett til Vakt.
 const TABS = [
-  { key: 'brann', label: 'Brannliste', icon: '🔥' },
-  { key: 'varsler', label: 'Varsler', icon: '🔔' },
-  { key: 'vakt', label: 'Vakt', icon: '🛡️' },
+  { key: 'brann', label: 'Brannliste', icon: 'flame', farge: C.dotCoral },
+  { key: 'varsler', label: 'Varsler', icon: 'bell', farge: C.dotYellow },
+  { key: 'vakt', label: 'Vakt', icon: 'shield', farge: C.dotGreen },
 ];
 
 // Hvor ofte telleren hentes mens appen står åpen. Vaktvarselet kommer på et
@@ -85,41 +86,7 @@ export default function AdminApp({ user, onLogout, insets }) {
         )}
       </View>
 
-      <View style={[styles.tabbar, { paddingBottom: 8 + insets.bottom }]}>
-        {TABS.map((t) => {
-          const active = tab === t.key;
-          const merke = t.key === 'varsler' && ulest > 0;
-          return (
-            <Pressable key={t.key} style={styles.tab} onPress={() => bytt(t.key)}>
-              <View>
-                <Text style={{ fontSize: 22, opacity: active ? 1 : 0.45 }}>{t.icon}</Text>
-                {merke ? (
-                  <View style={styles.badge}>
-                    <Text style={styles.badgeTekst}>{ulest > 9 ? '9+' : ulest}</Text>
-                  </View>
-                ) : null}
-              </View>
-              <Text numberOfLines={1} style={[styles.tabLabel, { color: active ? C.navy : C.muted2, fontWeight: active ? '700' : '600' }]}>
-                {t.label}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
+      <TabBar tabs={TABS} active={tab} onSelect={bytt} bottom={insets.bottom} badges={{ varsler: ulest }} />
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  tabbar: {
-    flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center',
-    backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: C.line, paddingTop: 8,
-  },
-  tab: { flex: 1, alignItems: 'center', gap: 3, paddingHorizontal: 4, paddingVertical: 4 },
-  tabLabel: { fontSize: 11 },
-  badge: {
-    position: 'absolute', top: -4, right: -11, minWidth: 18, height: 18, borderRadius: 9,
-    backgroundColor: C.red, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5,
-  },
-  badgeTekst: { color: '#fff', fontSize: 11, fontWeight: '800' },
-});

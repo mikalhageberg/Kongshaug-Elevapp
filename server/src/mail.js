@@ -72,14 +72,14 @@ export function buildFireEmailHtml(overview, link = fireListLink(overview.nightD
 
   return `<!DOCTYPE html><html><head>${MAIL_HEAD}</head><body style="margin:0;background:#eceef1;padding:24px">
     <div style="font-family:Arial,Helvetica,sans-serif;color:#1a2230;max-width:600px;margin:0 auto">
-      <div style="background:#1e3a5f;color:#fff;padding:20px 24px;border-radius:12px 12px 0 0">
+      <div style="background:#32021f;color:#fff;padding:20px 24px;border-radius:12px 12px 0 0">
         <div style="font-size:13px;opacity:.85">Kongshaug Musikkgymnas</div>
         <div style="font-size:21px;font-weight:bold;margin-top:4px">Brannliste — natt til ${esc(label)}</div>
       </div>
       <div style="background:#fff;border:1px solid #e6e8ec;border-top:none;padding:22px 24px;border-radius:0 0 12px 12px">
         <table width="100%" cellspacing="8" cellpadding="0" style="border-collapse:separate"><tr>
           ${stat(overview.present + ' / ' + overview.total, 'Til stede', '#1f8a5b')}
-          ${stat(overview.away, 'Borte', '#1e3a5f')}
+          ${stat(overview.away, 'Borte', '#32021f')}
           ${stat(overview.missing, 'Mangler', '#d64545', overview.lateCount ? `${overview.lateCount} kommer sent` : '')}
         </tr></table>
         ${missingBlock}
@@ -165,7 +165,7 @@ export function buildKitchenEmailHtml(report) {
 
   return `<!DOCTYPE html><html><head>${MAIL_HEAD}</head><body style="margin:0;background:#eceef1;padding:24px">
     <div style="font-family:Arial,Helvetica,sans-serif;color:#1a2230;max-width:600px;margin:0 auto">
-      <div style="background:#1e3a5f;color:#fff;padding:20px 24px;border-radius:12px 12px 0 0">
+      <div style="background:#32021f;color:#fff;padding:20px 24px;border-radius:12px 12px 0 0">
         <div style="font-size:13px;opacity:.85">Kongshaug Musikkgymnas · kjøkken</div>
         <div style="font-size:21px;font-weight:bold;margin-top:4px">Middag — ${esc(label)}</div>
       </div>
@@ -241,7 +241,7 @@ export function buildGuestEmailHtml(g) {
             ${row('Varighet', `${n.text} · reiser ${n.leaving}`)}
           </table>
           <div style="margin-top:24px">
-            <a href="${link}" style="display:inline-block;background:#1e3a5f;color:#fff;text-decoration:none;font-weight:bold;font-size:15px;padding:13px 24px;border-radius:10px">Åpne og godkjenn</a>
+            <a href="${link}" style="display:inline-block;background:#32021f;color:#fff;text-decoration:none;font-weight:bold;font-size:15px;padding:13px 24px;border-radius:10px">Åpne og godkjenn</a>
           </div>
           <p style="margin:16px 0 0;font-size:12.5px;color:#8a93a3;line-height:1.5">
             Du må tildele internat og rom når du godkjenner. Gjesten føres da automatisk på brannlisten for hver natt i perioden.

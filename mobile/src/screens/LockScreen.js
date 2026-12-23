@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { View, Text, Platform, StyleSheet } from 'react-native';
 import * as LocalAuthentication from 'expo-local-authentication';
 import { C } from '../theme';
-import { Button } from '../ui';
+import { Button, Logo } from '../ui';
 
 // Slipper eleven inn med Face ID / fingeravtrykk, med telefonens egen kode som
 // reservevalg. For eleven er dette innloggingen – kontoen er allerede pålogget,
@@ -68,8 +68,7 @@ export default function LockScreen({ onUnlocked, onLogout }) {
 
   return (
     <View style={styles.wrap}>
-      <View style={styles.badge}><Text style={{ fontSize: 44 }}>🏠</Text></View>
-      <Text style={styles.title}>Kongshaug Elevapp</Text>
+      <Logo width={230} style={{ marginBottom: 20 }} />
       <Text style={styles.sub}>
         {failed
           ? 'Innloggingen ble avbrutt. Prøv igjen for å fortsette.'
@@ -79,17 +78,12 @@ export default function LockScreen({ onUnlocked, onLogout }) {
       <Button title="Logg inn" onPress={tryUnlock} loading={busy} style={{ alignSelf: 'stretch' }} />
       <View style={{ height: 10 }} />
       <Button title="Logg ut" color="#fff" textColor={C.slate} fontSize={15} onPress={onLogout}
-        style={{ alignSelf: 'stretch', height: 46, borderWidth: 1.5, borderColor: '#d3dae2' }} />
+        style={{ alignSelf: 'stretch', height: 46, borderWidth: 1, borderColor: C.line2 }} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   wrap: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 34, backgroundColor: C.surface },
-  badge: {
-    width: 96, height: 96, borderRadius: 28, backgroundColor: '#e7edf5',
-    alignItems: 'center', justifyContent: 'center', marginBottom: 22,
-  },
-  title: { fontSize: 24, fontWeight: '800', color: C.ink, letterSpacing: -0.5 },
   sub: { fontSize: 15, color: C.muted, textAlign: 'center', lineHeight: 22, marginTop: 10 },
 });

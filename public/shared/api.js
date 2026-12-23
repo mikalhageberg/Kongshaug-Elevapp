@@ -113,17 +113,22 @@ export function visDatoPåNorsk(input, output) {
   return oppdater;
 }
 
-// Icon-hjelper (Feather-lignende SVG-er brukt i designet).
+// Ikonene, tegnet i samme strek hele veien. Mobilappen bruker de samme
+// figurene som PNG-er (mobile/assets/icons) – endres en her, må den eksporteres
+// på nytt dit.
+const SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">';
 export const icon = {
-  home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 11l8-6 8 6"/><path d="M6 10v9h12v-9"/></svg>',
-  flame: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2S6 7 6 13a6 6 0 0 0 12 0c0-2.2-1.2-3.8-2.3-5.2C14.7 6.6 14 5 14 3.5c-1 .8-1.6 2-2 3.2C11.4 5.2 11.8 3.4 12 2Z"/></svg>',
-  book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h6v16H6a2 2 0 0 0-2 2V5Z"/><path d="M20 5a2 2 0 0 0-2-2h-6v16h6a2 2 0 0 1 2 2V5Z"/></svg>',
-  clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>',
-  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>',
-  x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
-  pin: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg>',
-  warn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>',
-  back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>',
-  food: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2a2 2 0 0 0 2-2V2"/><path d="M5 2v20"/><path d="M17 2v20"/><path d="M17 8c0-3 1-6 3-6v20"/></svg>',
-  broom: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 3 12.75 11.25"/><path d="M10 8.5 15.5 14 9 20.5 3.5 15Z"/><path d="M6.75 11.75 12.25 17.25"/></svg>',
+  home: `${SVG}<path d="M4 10.5 12 4l8 6.5"/><path d="M6 9v10.5h12V9"/></svg>`,
+  flame: `${SVG}<path d="M12 3c.6 3.4 5.5 5.6 5.5 10.6a5.5 5.5 0 0 1-11 0c0-2 .9-3.4 2-4.6.3 1.5 1 2.3 1.9 2.7C10 8.8 10.3 5.6 12 3Z"/></svg>`,
+  book: `${SVG}<path d="M12 6.5C10.3 5.2 7.5 4.5 4 4.5v13.5c3.5 0 6.3.7 8 2 1.7-1.3 4.5-2 8-2V4.5c-3.5 0-6.3.7-8 2Z"/><path d="M12 6.5V20"/></svg>`,
+  clock: `${SVG}<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>`,
+  check: `${SVG}<path d="m5 12.5 4.5 4.5L19 7.5"/></svg>`,
+  x: `${SVG}<path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/></svg>`,
+  pin: `${SVG}<path d="M12 21s6.5-6.1 6.5-11.3A6.5 6.5 0 0 0 5.5 9.7C5.5 14.9 12 21 12 21Z"/><circle cx="12" cy="9.7" r="2.3"/></svg>`,
+  warn: `${SVG}<circle cx="12" cy="12" r="8.5"/><path d="M12 7.8v5"/><path d="M12 16h.01"/></svg>`,
+  back: `${SVG}<path d="m14.5 6-6 6 6 6"/></svg>`,
+  next: `${SVG}<path d="m9.5 6 6 6-6 6"/></svg>`,
+  food: `${SVG}<path d="M5 3v5a2.5 2.5 0 0 0 5 0V3"/><path d="M7.5 3v18"/><path d="M17 21V3c-2.2 1.2-3 3.7-3 7v3h3"/></svg>`,
+  broom: `${SVG}<path d="M19.5 4.5 13 11"/><path d="m10 8.5 5.5 5.5L9 20.5 3.5 15Z"/><path d="m6.75 11.75 5.5 5.5"/></svg>`,
+  lock: `${SVG}<rect x="5" y="10.5" width="14" height="9.5" rx="1.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>`,
 };

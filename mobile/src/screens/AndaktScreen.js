@@ -3,7 +3,7 @@ import { View, Text, StyleSheet } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { api, resolveCampusStatus, getFreshPosition } from '../api';
 import { C, formatTime, formatDateLong } from '../theme';
-import { Button, Banner, campusBanner } from '../ui';
+import { Button, Banner, campusBanner, Status, Tilstand } from '../ui';
 
 export default function AndaktScreen({ user }) {
   // status: loading | scanning | result
@@ -100,11 +100,9 @@ export default function AndaktScreen({ user }) {
   if (status === 'noandakt') {
     return (
       <View style={styles.center}>
-        <View style={[styles.ringBig, { backgroundColor: '#eef1f5' }]}>
-          <View style={[styles.ringInner, { backgroundColor: C.muted2 }]}><Text style={styles.tick}>📖</Text></View>
-        </View>
-        <Text style={styles.title}>Ingen andakt i dag</Text>
-        <Text style={styles.sub}>Det er andakt på ukedager (mandag–fredag).</Text>
+        <Tilstand icon="book" color={C.muted2} title="Ingen andakt i dag">
+          <Text style={styles.sub}>Det er andakt på ukedager (mandag–fredag).</Text>
+        </Tilstand>
       </View>
     );
   }
@@ -113,13 +111,11 @@ export default function AndaktScreen({ user }) {
     const before = win?.qrState === 'before';
     return (
       <View style={styles.center}>
-        <View style={[styles.ringBig, { backgroundColor: before ? C.amberBg : '#eef1f5' }]}>
-          <View style={[styles.ringInner, { backgroundColor: before ? C.amber : C.muted2 }]}><Text style={styles.tick}>🕘</Text></View>
-        </View>
-        <Text style={styles.title}>{before ? 'Registrering åpner snart' : 'Andakten er over'}</Text>
-        <Text style={styles.sub}>
-          {before ? `Du kan registrere oppmøte på andakt fra kl. ${win.opensAt}.` : `Registreringen stengte kl. ${win.closesAt}.`}
-        </Text>
+        <Tilstand icon="clock" color={C.muted2} title={before ? 'Registreringen åpner snart' : 'Andakten er over'}>
+          <Text style={styles.sub}>
+            {before ? `Du kan registrere oppmøte på andakt fra kl. ${win.opensAt}.` : `Registreringen stengte kl. ${win.closesAt}.`}
+          </Text>
+        </Tilstand>
       </View>
     );
   }
@@ -144,7 +140,7 @@ export default function AndaktScreen({ user }) {
           />
         ) : (
           <View style={styles.center}>
-            <Text style={{ color: '#9fb0c6', textAlign: 'center', padding: 20 }}>
+            <Text style={{ color: '#d9ccd3', textAlign: 'center', padding: 20 }}>
               Appen trenger tilgang til kamera for å skanne QR-koden.
             </Text>
             <Button title="Gi kameratilgang" onPress={requestPermission} style={{ marginTop: 12 }} />
@@ -154,14 +150,14 @@ export default function AndaktScreen({ user }) {
         <View style={styles.frameBL} /><View style={styles.frameBR} />
       </View>
 
-      <Banner tone={geoText.tone} text={geoText.text} />
+      <Status tone={geoText.tone} text={geoText.text} size={14} />
 
       {canSkipQr ? (
         <>
           <View style={{ height: 10 }} />
           <Button title="Registrer oppmøte uten QR (testkonto)" onPress={registerWithoutQr}
-            loading={bypassBusy} color="#fff" textColor={C.navy} fontSize={15}
-            style={{ height: 48, borderWidth: 1.5, borderColor: '#d3dae2' }} />
+            loading={bypassBusy} color="#fff" textColor={C.plum} fontSize={15}
+            style={{ height: 48, borderWidth: 1, borderColor: C.line2 }} />
         </>
       ) : null}
     </View>
@@ -173,24 +169,14 @@ function ResultView({ result, onAgain }) {
     const late = result.kind === 'late';
     return (
       <View style={styles.center}>
-        <View style={[styles.ringBig, { backgroundColor: late ? C.amberBg : C.greenBg }]}>
-          <View style={[styles.ringInner, { backgroundColor: late ? C.amber : C.green }]}>
-            <Text style={styles.tick}>{late ? '!' : '✓'}</Text>
-          </View>
-        </View>
-        <Text style={styles.title}>{late ? 'Registrert etter fristen' : 'Oppmøte registrert'}</Text>
-        {late ? (
-          <View style={[styles.warnBox]}>
-            <Text style={{ color: C.amberInk, fontWeight: '600', textAlign: 'center' }}>
-              Oppmøtet ditt kl. {formatTime(result.checkedAt)} er etter fristen og kan telle som fravær.
-            </Text>
-          </View>
-        ) : (
-          <>
-            <Text style={styles.sub}>Andakt · {formatDateLong(result.date)}</Text>
-            <View style={styles.timePill}><Text style={{ fontWeight: '700', color: C.ink }}>🕘 Registrert kl. {formatTime(result.checkedAt)}</Text></View>
-          </>
-        )}
+        <Tilstand icon={late ? 'warn' : 'check'} color={late ? C.amber : C.green}
+          title={late ? 'Registrert etter fristen' : 'Oppmøte registrert'}>
+          <Text style={styles.sub}>
+            {late
+              ? `Oppmøtet ditt kl. ${formatTime(result.checkedAt)} er etter fristen og kan telle som fravær.`
+              : `Andakt ${formatDateLong(result.date)}, kl. ${formatTime(result.checkedAt)}.`}
+          </Text>
+        </Tilstand>
         <View style={{ height: 24 }} />
         <Button title="Ferdig" onPress={onAgain} style={{ alignSelf: 'stretch' }} />
       </View>
@@ -205,40 +191,33 @@ function ResultView({ result, onAgain }) {
   const nett = result.code === 'network';
   return (
     <View style={styles.center}>
-      <View style={[styles.ringBig, { backgroundColor: closed ? C.amberBg : C.redBg }]}>
-        <View style={[styles.ringInner, { backgroundColor: closed ? C.amber : C.red }]}><Text style={styles.tick}>{closed ? '🕘' : nett ? '📶' : offsite || nogps ? '📍' : '✕'}</Text></View>
-      </View>
-      <Text style={styles.title}>
-        {offsite ? 'Du er ikke på skolens område'
+      <Tilstand
+        icon={closed ? 'clock' : nett ? 'signal' : offsite || nogps ? 'pin' : 'x'}
+        color={closed ? C.amber : C.red}
+        title={offsite ? 'Du er ikke på skolens område'
           : nett ? 'Fikk ikke kontakt med serveren'
-          : nogps ? 'Fikk ikke posisjonen din'
-          : closed ? 'Registreringen er stengt'
-          : expired ? 'QR-koden er ikke gyldig lenger'
-          : 'Ugyldig QR-kode'}
-      </Text>
-      <Text style={styles.sub}>{result.message}</Text>
+            : nogps ? 'Fikk ikke posisjonen din'
+              : closed ? 'Registreringen er stengt'
+                : expired ? 'QR-koden er ikke gyldig lenger'
+                  : 'Ugyldig QR-kode'}>
+        <Text style={styles.sub}>{result.message}</Text>
+      </Tilstand>
       <View style={{ height: 24 }} />
       <Button title={closed ? 'Tilbake' : offsite || nogps || nett ? 'Prøv igjen' : 'Skann på nytt'} onPress={onAgain} style={{ alignSelf: 'stretch' }} />
     </View>
   );
 }
 
-const FR = { position: 'absolute', width: 34, height: 34, borderColor: '#7fe3ad' };
+const FR = { position: 'absolute', width: 34, height: 34, borderColor: '#fff' };
 const styles = StyleSheet.create({
   wrap: { flex: 1, padding: 22, backgroundColor: C.surface },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 34, backgroundColor: C.surface },
-  h1: { fontSize: 22, fontWeight: '800', color: C.ink, letterSpacing: -0.5 },
+  h1: { fontSize: 22, fontWeight: '600', color: C.ink, letterSpacing: -0.5 },
   p: { fontSize: 14, color: C.muted, marginTop: 8, marginBottom: 12 },
-  scanBox: { flex: 1, backgroundColor: '#0f1a2b', borderRadius: 22, overflow: 'hidden', marginBottom: 16, position: 'relative' },
+  scanBox: { flex: 1, backgroundColor: C.plumDark, borderRadius: 10, overflow: 'hidden', marginBottom: 16, position: 'relative' },
   frameTL: { ...FR, top: 20, left: 20, borderTopWidth: 4, borderLeftWidth: 4, borderTopLeftRadius: 10 },
   frameTR: { ...FR, top: 20, right: 20, borderTopWidth: 4, borderRightWidth: 4, borderTopRightRadius: 10 },
   frameBL: { ...FR, bottom: 20, left: 20, borderBottomWidth: 4, borderLeftWidth: 4, borderBottomLeftRadius: 10 },
   frameBR: { ...FR, bottom: 20, right: 20, borderBottomWidth: 4, borderRightWidth: 4, borderBottomRightRadius: 10 },
-  ringBig: { width: 104, height: 104, borderRadius: 52, alignItems: 'center', justifyContent: 'center', marginBottom: 24 },
-  ringInner: { width: 74, height: 74, borderRadius: 37, alignItems: 'center', justifyContent: 'center' },
-  tick: { color: '#fff', fontSize: 34, fontWeight: '800' },
-  title: { fontSize: 24, fontWeight: '800', color: C.ink, textAlign: 'center', letterSpacing: -0.5 },
-  sub: { fontSize: 15, color: C.muted, textAlign: 'center', lineHeight: 22, marginTop: 12 },
-  timePill: { backgroundColor: '#fff', borderWidth: 1, borderColor: C.line2, borderRadius: 999, paddingHorizontal: 18, paddingVertical: 10, marginTop: 12 },
-  warnBox: { backgroundColor: C.amberBg, borderWidth: 1, borderColor: '#f0dca0', borderRadius: 14, padding: 14, marginTop: 16 },
+  sub: { fontSize: 16, color: C.muted, lineHeight: 24, marginTop: 10 },
 });

@@ -19,8 +19,8 @@ export default function InternatScreen({ user }) {
         title="Se mine prikker"
         onPress={() => setPrikker(true)}
         color="#fff"
-        textColor={C.navy}
-        style={{ marginTop: 18, height: 52, borderWidth: 1.5, borderColor: C.line2 }}
+        textColor={C.plum}
+        style={{ marginTop: 18, height: 52, borderWidth: 1, borderColor: C.line2 }}
         fontSize={16}
       />
       <DutyPlan kind="dorm" user={user} style={{ marginTop: 20 }} showHeading={false} />
@@ -30,6 +30,6 @@ export default function InternatScreen({ user }) {
 }
 
 const styles = StyleSheet.create({
-  h1: { fontSize: 24, fontWeight: '800', color: C.ink, letterSpacing: -0.5 },
-  date: { fontSize: 13, fontWeight: '700', color: C.muted2, marginTop: 2 },
+  h1: { fontSize: 24, fontWeight: '600', color: C.ink, letterSpacing: -0.5 },
+  date: { fontSize: 13, fontWeight: '400', color: C.muted2, marginTop: 2 },
 });

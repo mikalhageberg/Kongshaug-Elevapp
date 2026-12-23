@@ -82,10 +82,10 @@ export default function Versjon({ style }) {
 
 const styles = StyleSheet.create({
   wrap: { alignItems: 'center', paddingVertical: 18 },
-  linje: { fontSize: 12, fontWeight: '600', color: C.muted2, textAlign: 'center', lineHeight: 17 },
-  hint: { fontSize: 11.5, fontWeight: '600', color: C.muted2, opacity: 0.7, marginTop: 4 },
-  detaljer: { marginTop: 10, alignSelf: 'stretch', backgroundColor: '#fff', borderRadius: 12, padding: 12, gap: 8 },
+  linje: { fontSize: 12, fontWeight: '400', color: C.muted2, textAlign: 'center', lineHeight: 17 },
+  hint: { fontSize: 11.5, fontWeight: '400', color: C.muted2, opacity: 0.7, marginTop: 4 },
+  detaljer: { marginTop: 10, alignSelf: 'stretch', backgroundColor: '#fff', borderRadius: 8, padding: 12, gap: 8 },
   rad: { gap: 1 },
-  radNavn: { fontSize: 11, fontWeight: '800', color: C.muted2, textTransform: 'uppercase', letterSpacing: 0.4 },
-  radVerdi: { fontSize: 12.5, fontWeight: '600', color: C.slate },
+  radNavn: { fontSize: 14, color: C.muted },
+  radVerdi: { fontSize: 12.5, fontWeight: '400', color: C.slate },
 });

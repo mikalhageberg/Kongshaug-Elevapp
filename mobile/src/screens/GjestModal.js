@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { Modal, View, Text, Pressable, KeyboardAvoidingView, StyleSheet } from 'react-native';
 import { api } from '../api';
 import { C, ymd, todayStr, formatNightRange, countNights } from '../theme';
-import { Button, useSheetInsets } from '../ui';
+import { Button, useSheetInsets, Icon } from '../ui';
 import { KeyboardScrollView, TextField } from '../keyboard';
 
 const MONTHS = ['januar', 'februar', 'mars', 'april', 'mai', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'desember'];
@@ -69,8 +69,8 @@ export default function GjestModal({ visible, onClose, user }) {
   }
   function cellBg(d) {
     if (!d) return null;
-    if (d === start || d === end) return { backgroundColor: C.navy };
-    if (start && end && d > start && d < end) return { backgroundColor: '#dbe4ef' };
+    if (d === start || d === end) return { backgroundColor: C.plum };
+    if (start && end && d > start && d < end) return { backgroundColor: C.line };
     return null;
   }
 
@@ -103,7 +103,7 @@ export default function GjestModal({ visible, onClose, user }) {
       <KeyboardAvoidingView behavior="padding" style={[styles.wrap, sheetInsets]}>
         <View style={styles.head}>
           <Text style={styles.title}>Meld gjest</Text>
-          <Pressable onPress={onClose} hitSlop={12}><Text style={{ fontSize: 22, color: C.muted2 }}>✕</Text></Pressable>
+          <Pressable onPress={onClose} hitSlop={12}><Icon name="x" size={26} color={C.slate} /></Pressable>
         </View>
 
         {/* Hele innholdet – forklaring, skjema, kalender og listen – ligger i
@@ -113,10 +113,10 @@ export default function GjestModal({ visible, onClose, user }) {
           <Text style={styles.hint}>Send en forespørsel til administrasjonen. De tildeler internat og rom til gjesten. Trykk kvelden gjesten kommer, deretter den siste kvelden. Én natt = trykk samme dag to ganger.</Text>
           <View style={styles.nightNote}>
             <Text style={styles.nightNoteText}>
-              🌙 Besøket gjelder natten. Velger du <Text style={{ fontWeight: '800' }}>19. juli</Text>, betyr det gjesten er på internatet <Text style={{ fontWeight: '800' }}>natt til 20. juli</Text>.
+              Besøket gjelder natten. Velger du <Text style={{ fontWeight: '600' }}>19. juli</Text>, betyr det gjesten er på internatet <Text style={{ fontWeight: '600' }}>natt til 20. juli</Text>.
             </Text>
           </View>
-          <View style={styles.warnBox}><Text style={styles.warnText}>⚠ Du kan ikke ta imot gjesten før besøket er godkjent.</Text></View>
+          <View style={styles.warnBox}><Text style={styles.warnText}>Du kan ikke ta imot gjesten før besøket er godkjent.</Text></View>
 
           <Text style={styles.label}>Gjestens navn</Text>
           <TextField style={styles.input} value={name} onChangeText={setName} placeholder="Fullt navn" placeholderTextColor={C.muted2} />
@@ -141,7 +141,7 @@ export default function GjestModal({ visible, onClose, user }) {
                 return (
                   <Pressable key={i} disabled={disabled} onPress={() => tapDay(d)} style={styles.cell}>
                     <View style={[styles.cellInner, cellBg(d)]}>
-                      {d ? <Text style={[styles.cellText, disabled && { color: '#c8ced8' }, edge && { color: '#fff' }]} maxFontSizeMultiplier={1.4}>{Number(d.slice(8))}</Text> : null}
+                      {d ? <Text style={[styles.cellText, disabled && { color: C.line2 }, edge && { color: '#fff' }]} maxFontSizeMultiplier={1.4}>{Number(d.slice(8))}</Text> : null}
                     </View>
                   </Pressable>
                 );
@@ -155,19 +155,19 @@ export default function GjestModal({ visible, onClose, user }) {
               {guests.map((g) => (
                 <View key={g.id} style={styles.guestRow}>
                   <View style={{ flex: 1 }}>
-                    <Text style={{ fontWeight: '700', color: C.ink }}>{g.guestName}</Text>
-                    {g.note ? <Text style={{ fontSize: 12.5, color: C.slate, fontWeight: '700', marginTop: 1 }}>{g.note}</Text> : null}
+                    <Text style={{ fontWeight: '500', color: C.ink }}>{g.guestName}</Text>
+                    {g.note ? <Text style={{ fontSize: 12.5, color: C.slate, fontWeight: '500', marginTop: 1 }}>{g.note}</Text> : null}
                     <Text style={{ fontSize: 12.5, color: C.muted2, marginTop: 2 }}>
                       {g.status === 'approved' && g.dorm ? `${g.dorm}${g.room ? ' · rom ' + g.room : ''} · ` : ''}
                       {formatNightRange(g.startDate, g.endDate)}
                     </Text>
-                    <View style={{ marginTop: 6, alignSelf: 'flex-start', backgroundColor: g.status === 'approved' ? C.greenBg : C.amberBg, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3 }}>
-                      <Text style={{ fontSize: 12, fontWeight: '700', color: g.status === 'approved' ? C.greenInk : C.amberInk }}>
+                    <View style={{ marginTop: 6, alignSelf: 'flex-start', backgroundColor: g.status === 'approved' ? C.greenBg : C.amberBg, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 3 }}>
+                      <Text style={{ fontSize: 12, fontWeight: '500', color: g.status === 'approved' ? C.greenInk : C.amberInk }}>
                         {g.status === 'approved' ? 'Godkjent' : 'Venter på godkjenning'}
                       </Text>
                     </View>
                   </View>
-                  <Pressable onPress={() => del(g.id)} hitSlop={8}><Text style={{ color: C.redInk, fontWeight: '700' }}>Slett</Text></Pressable>
+                  <Pressable onPress={() => del(g.id)} hitSlop={8}><Text style={{ color: C.redInk, fontWeight: '500' }}>Slett</Text></Pressable>
                 </View>
               ))}
             </>
@@ -177,7 +177,7 @@ export default function GjestModal({ visible, onClose, user }) {
         <View style={styles.footer}>
           {confirmation ? (
             <View style={styles.confirm}>
-              <Text style={styles.confirmTitle}>✓ Sendt til godkjenning</Text>
+              <Text style={styles.confirmTitle}>Sendt til godkjenning</Text>
               <Text style={styles.confirmBody}>
                 {confirmation.guestName} er meldt inn for {confirmation.nights} {confirmation.nights === 1 ? 'natt' : 'netter'}: {confirmation.range}. Du kan ikke ta imot gjesten før administrasjonen har godkjent besøket.
               </Text>
@@ -195,32 +195,32 @@ export default function GjestModal({ visible, onClose, user }) {
 const styles = StyleSheet.create({
   wrap: { flex: 1, backgroundColor: C.surface },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 20, paddingBottom: 6 },
-  title: { fontSize: 22, fontWeight: '800', color: C.ink },
+  title: { fontSize: 22, fontWeight: '600', color: C.ink },
   // Ligger nå inne i ScrollView-ens contentContainerStyle (padding:16), så
   // ingen egen horisontal margin – ellers blir de mer innrykket enn feltene.
   hint: { fontSize: 14, color: C.muted, marginBottom: 6, lineHeight: 20 },
-  warnBox: { marginBottom: 16, backgroundColor: C.amberBg, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 11 },
-  warnText: { fontSize: 13.5, color: C.amberInk, fontWeight: '600', lineHeight: 19 },
-  nightNote: { marginBottom: 8, backgroundColor: '#e7edf5', borderRadius: 12, paddingHorizontal: 14, paddingVertical: 11 },
-  nightNoteText: { fontSize: 13.5, color: C.navy, fontWeight: '600', lineHeight: 19 },
-  confirm: { backgroundColor: C.amberBg, borderWidth: 1, borderColor: C.amber, borderRadius: 12, padding: 14, marginBottom: 12 },
-  confirmTitle: { fontSize: 15.5, fontWeight: '800', color: C.amberInk },
+  warnBox: { marginBottom: 16, backgroundColor: C.amberBg, borderRadius: 8, paddingHorizontal: 14, paddingVertical: 11 },
+  warnText: { fontSize: 13.5, color: C.amberInk, fontWeight: '500', lineHeight: 19 },
+  nightNote: { marginBottom: 8, backgroundColor: C.tint, borderRadius: 8, paddingHorizontal: 14, paddingVertical: 11 },
+  nightNoteText: { fontSize: 13.5, color: C.plum, fontWeight: '500', lineHeight: 19 },
+  confirm: { backgroundColor: C.amberBg, borderWidth: 1, borderColor: C.amber, borderRadius: 8, padding: 14, marginBottom: 12 },
+  confirmTitle: { fontSize: 15.5, fontWeight: '600', color: C.amberInk },
   confirmBody: { fontSize: 13.5, color: C.amberInk, marginTop: 3, lineHeight: 19 },
-  label: { fontSize: 13, fontWeight: '700', color: C.slate, marginBottom: 6 },
-  input: { height: 52, backgroundColor: '#fff', borderWidth: 1, borderColor: C.line2, borderRadius: 14, paddingHorizontal: 16, fontSize: 16, color: C.ink },
+  label: { fontSize: 13, fontWeight: '500', color: C.slate, marginBottom: 6 },
+  input: { height: 52, backgroundColor: '#fff', borderWidth: 1, borderColor: C.line2, borderRadius: 8, paddingHorizontal: 16, fontSize: 16, color: C.ink },
   monthNav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 },
-  monthLabel: { fontSize: 17, fontWeight: '800', color: C.ink, textTransform: 'capitalize' },
-  nav: { fontSize: 28, fontWeight: '700', color: C.navy, lineHeight: 30 },
+  monthLabel: { fontSize: 17, fontWeight: '600', color: C.ink, textTransform: 'capitalize' },
+  nav: { fontSize: 28, fontWeight: '500', color: C.plum, lineHeight: 30 },
   weekRow: { flexDirection: 'row', marginBottom: 4 },
-  wd: { flex: 1, textAlign: 'center', fontSize: 12, fontWeight: '700', color: C.muted2 },
+  wd: { flex: 1, textAlign: 'center', fontSize: 12, fontWeight: '400', color: C.muted2 },
   grid: { flexDirection: 'row' },
   cell: { flex: 1, aspectRatio: 1, padding: 3 },
   cellInner: { flex: 1, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
-  cellText: { fontSize: 15.5, fontWeight: '700', color: C.ink },
-  section: { fontSize: 11, fontWeight: '800', color: C.muted2, letterSpacing: 0.5, marginTop: 22, marginBottom: 8 },
-  guestRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#fff', borderWidth: 1, borderColor: C.line, borderRadius: 12, padding: 14, marginBottom: 8 },
+  cellText: { fontSize: 15.5, fontWeight: '500', color: C.ink },
+  section: { fontSize: 16, fontWeight: '600', color: C.ink, marginTop: 22, marginBottom: 8 },
+  guestRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#fff', borderWidth: 1, borderColor: C.line, borderRadius: 8, padding: 14, marginBottom: 8 },
   footer: { padding: 16, borderTopWidth: 1, borderTopColor: C.line },
-  summary: { fontSize: 14, fontWeight: '700', color: C.slate, textAlign: 'center', marginBottom: 10 },
-  errorBox: { backgroundColor: C.redBg, borderWidth: 1, borderColor: C.red, borderRadius: 12, padding: 12, marginBottom: 10 },
-  errorText: { fontSize: 14, fontWeight: '700', color: C.redInk },
+  summary: { fontSize: 14, fontWeight: '500', color: C.slate, textAlign: 'center', marginBottom: 10 },
+  errorBox: { backgroundColor: C.redBg, borderWidth: 1, borderColor: C.red, borderRadius: 8, padding: 12, marginBottom: 10 },
+  errorText: { fontSize: 14, fontWeight: '500', color: C.redInk },
 });

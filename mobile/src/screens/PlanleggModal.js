@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { Modal, View, Text, Pressable, ScrollView, StyleSheet, Switch } from 'react-native';
 import { api } from '../api';
 import { C, ymd, todayStr, formatNight, formatNightRange, countNights } from '../theme';
-import { Button, useSheetInsets } from '../ui';
+import { Button, useSheetInsets, Icon } from '../ui';
 
 const MONTHS = ['januar', 'februar', 'mars', 'april', 'mai', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'desember'];
 const WD = ['ma', 'ti', 'on', 'to', 'fr', 'lø', 'sø'];
@@ -67,8 +67,8 @@ export default function PlanleggModal({ visible, onClose }) {
 
   function cellBg(d) {
     if (!d) return null;
-    if (d === start || d === end) return { backgroundColor: C.navy };
-    if (start && end && d > start && d < end) return { backgroundColor: '#dbe4ef' };
+    if (d === start || d === end) return { backgroundColor: C.plum };
+    if (start && end && d > start && d < end) return { backgroundColor: C.line };
     return null;
   }
 
@@ -107,12 +107,12 @@ export default function PlanleggModal({ visible, onClose }) {
       <View style={[styles.wrap, sheetInsets]}>
         <View style={styles.head}>
           <Text style={styles.title}>Planlagt fravær</Text>
-          <Pressable onPress={onClose} hitSlop={12}><Text style={{ fontSize: 22, color: C.muted2 }}>✕</Text></Pressable>
+          <Pressable onPress={onClose} hitSlop={12}><Icon name="x" size={26} color={C.slate} /></Pressable>
         </View>
         <Text style={styles.hint}>Trykk kvelden du reiser, deretter den siste kvelden du er borte. Én natt = trykk samme dag to ganger.</Text>
         <View style={styles.nightNote}>
           <Text style={styles.nightNoteText}>
-            🌙 Fraværet gjelder natten. Velger du <Text style={{ fontWeight: '800' }}>19. juli</Text>, blir du meldt borte <Text style={{ fontWeight: '800' }}>natt til 20. juli</Text>.
+            Fraværet gjelder natten. Velger du <Text style={{ fontWeight: '600' }}>19. juli</Text>, blir du meldt borte <Text style={{ fontWeight: '600' }}>natt til 20. juli</Text>.
           </Text>
         </View>
 
@@ -137,7 +137,7 @@ export default function PlanleggModal({ visible, onClose }) {
                 return (
                   <Pressable key={i} disabled={disabled} onPress={() => tapDay(d)} style={styles.cell}>
                     <View style={[styles.cellInner, cellBg(d)]}>
-                      {d ? <Text style={[styles.cellText, disabled && { color: '#c8ced8' }, edge && { color: '#fff' }]} maxFontSizeMultiplier={1.4}>{Number(d.slice(8))}</Text> : null}
+                      {d ? <Text style={[styles.cellText, disabled && { color: C.line2 }, edge && { color: '#fff' }]} maxFontSizeMultiplier={1.4}>{Number(d.slice(8))}</Text> : null}
                     </View>
                   </Pressable>
                 );
@@ -151,13 +151,13 @@ export default function PlanleggModal({ visible, onClose }) {
               {periods.map((p) => (
                 <View key={p.id} style={styles.period}>
                   <View style={{ flex: 1 }}>
-                    <Text style={{ fontWeight: '700', color: C.ink }}>{formatNightRange(p.startDate, p.endDate)}</Text>
+                    <Text style={{ fontWeight: '500', color: C.ink }}>{formatNightRange(p.startDate, p.endDate)}</Text>
                     <Text style={{ fontSize: 12.5, color: C.muted2, marginTop: 2 }}>
                       {countNights(p.startDate, p.endDate)} {countNights(p.startDate, p.endDate) === 1 ? 'natt' : 'netter'}
-                      {p.noDinner ? ' · 🍽️ uten middag' : ''}
+                      {p.noDinner ? ' · uten middag' : ''}
                     </Text>
                   </View>
-                  <Pressable onPress={() => del(p.id)} hitSlop={8}><Text style={{ color: C.redInk, fontWeight: '700' }}>Slett</Text></Pressable>
+                  <Pressable onPress={() => del(p.id)} hitSlop={8}><Text style={{ color: C.redInk, fontWeight: '500' }}>Slett</Text></Pressable>
                 </View>
               ))}
             </>
@@ -167,7 +167,7 @@ export default function PlanleggModal({ visible, onClose }) {
         <View style={styles.footer}>
           {confirmation ? (
             <View style={styles.confirm}>
-              <Text style={styles.confirmTitle}>✓ Fraværet er lagret</Text>
+              <Text style={styles.confirmTitle}>Fraværet er lagret</Text>
               <Text style={styles.confirmBody}>
                 Du er meldt borte {confirmation.nights} {confirmation.nights === 1 ? 'natt' : 'netter'}: {confirmation.range}.
                 {confirmation.noDinner ? ' Du får ikke middag i perioden.' : ' Du får middag som vanlig.'}
@@ -179,8 +179,8 @@ export default function PlanleggModal({ visible, onClose }) {
           ) : null}
 
           <View style={styles.dinnerRow}>
-            <Text style={{ flex: 1, fontWeight: '700', color: C.ink }}>Jeg skal heller ikke ha middag i perioden</Text>
-            <Switch value={noDinner} onValueChange={setNoDinner} trackColor={{ true: C.navy }} />
+            <Text style={{ flex: 1, fontWeight: '500', color: C.ink }}>Jeg skal heller ikke ha middag i perioden</Text>
+            <Switch value={noDinner} onValueChange={setNoDinner} trackColor={{ true: C.plum }} />
           </View>
           <Text style={styles.summary}>{summary}</Text>
           <Button title="Legg til fravær" onPress={add} loading={busy} disabled={!start} />
@@ -193,27 +193,27 @@ export default function PlanleggModal({ visible, onClose }) {
 const styles = StyleSheet.create({
   wrap: { flex: 1, backgroundColor: C.surface },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 20, paddingBottom: 6 },
-  title: { fontSize: 22, fontWeight: '800', color: C.ink },
+  title: { fontSize: 22, fontWeight: '600', color: C.ink },
   hint: { fontSize: 14, color: C.muted, paddingHorizontal: 20, marginBottom: 6, lineHeight: 20 },
   monthNav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 },
-  monthLabel: { fontSize: 17, fontWeight: '800', color: C.ink, textTransform: 'capitalize' },
-  nav: { fontSize: 28, fontWeight: '700', color: C.navy, lineHeight: 30 },
+  monthLabel: { fontSize: 17, fontWeight: '600', color: C.ink, textTransform: 'capitalize' },
+  nav: { fontSize: 28, fontWeight: '500', color: C.plum, lineHeight: 30 },
   weekRow: { flexDirection: 'row', marginBottom: 4 },
-  wd: { flex: 1, textAlign: 'center', fontSize: 12, fontWeight: '700', color: C.muted2 },
+  wd: { flex: 1, textAlign: 'center', fontSize: 12, fontWeight: '400', color: C.muted2 },
   grid: { flexDirection: 'row' },
   cell: { flex: 1, aspectRatio: 1, padding: 3 },
   cellInner: { flex: 1, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
-  cellText: { fontSize: 15.5, fontWeight: '700', color: C.ink },
-  section: { fontSize: 11, fontWeight: '800', color: C.muted2, letterSpacing: 0.5, marginTop: 22, marginBottom: 8 },
-  period: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#fff', borderWidth: 1, borderColor: C.line, borderRadius: 12, padding: 14, marginBottom: 8 },
+  cellText: { fontSize: 15.5, fontWeight: '500', color: C.ink },
+  section: { fontSize: 16, fontWeight: '600', color: C.ink, marginTop: 22, marginBottom: 8 },
+  period: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#fff', borderWidth: 1, borderColor: C.line, borderRadius: 8, padding: 14, marginBottom: 8 },
   footer: { padding: 16, borderTopWidth: 1, borderTopColor: C.line },
-  summary: { fontSize: 14, fontWeight: '700', color: C.slate, textAlign: 'center', marginBottom: 10 },
-  dinnerRow: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#fff', borderWidth: 1, borderColor: C.line, borderRadius: 12, padding: 12, marginBottom: 12 },
-  nightNote: { marginHorizontal: 20, marginBottom: 8, backgroundColor: '#e7edf5', borderRadius: 12, paddingHorizontal: 14, paddingVertical: 11 },
-  nightNoteText: { fontSize: 13.5, color: C.navy, fontWeight: '600', lineHeight: 19 },
-  confirm: { backgroundColor: C.greenBg, borderWidth: 1, borderColor: C.green, borderRadius: 12, padding: 14, marginBottom: 12 },
-  confirmTitle: { fontSize: 15.5, fontWeight: '800', color: C.greenInk },
+  summary: { fontSize: 14, fontWeight: '500', color: C.slate, textAlign: 'center', marginBottom: 10 },
+  dinnerRow: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#fff', borderWidth: 1, borderColor: C.line, borderRadius: 8, padding: 12, marginBottom: 12 },
+  nightNote: { marginHorizontal: 20, marginBottom: 8, backgroundColor: C.tint, borderRadius: 8, paddingHorizontal: 14, paddingVertical: 11 },
+  nightNoteText: { fontSize: 13.5, color: C.plum, fontWeight: '500', lineHeight: 19 },
+  confirm: { backgroundColor: C.greenBg, borderWidth: 1, borderColor: C.green, borderRadius: 8, padding: 14, marginBottom: 12 },
+  confirmTitle: { fontSize: 15.5, fontWeight: '600', color: C.greenInk },
   confirmBody: { fontSize: 13.5, color: C.greenInk, marginTop: 3, lineHeight: 19 },
-  errorBox: { backgroundColor: C.redBg, borderWidth: 1, borderColor: C.red, borderRadius: 12, padding: 14, marginBottom: 12 },
-  errorText: { fontSize: 14, fontWeight: '700', color: C.redInk },
+  errorBox: { backgroundColor: C.redBg, borderWidth: 1, borderColor: C.red, borderRadius: 8, padding: 14, marginBottom: 12 },
+  errorText: { fontSize: 14, fontWeight: '500', color: C.redInk },
 });

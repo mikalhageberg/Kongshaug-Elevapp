@@ -47,24 +47,24 @@ export default function MiddagScreen({ user }) {
       <Text style={styles.date}>{formatDateLong(todayStr())}</Text>
 
       {dinner && (dinner.fromPeriod ? (
-        <Card style={{ marginTop: 16, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-          <View style={[styles.icon, { backgroundColor: '#e7edf5' }]}><Text style={{ fontSize: 24 }}>🏠</Text></View>
-          <View style={{ flex: 1 }}><Text style={styles.cardTitle}>Meldt av middag i dag</Text><Text style={styles.sub}>Del av et planlagt fravær. Endre det under «Brannliste → Planlegg fravær».</Text></View>
+        <Card style={{ marginTop: 16 }}>
+          <Text style={styles.cardTitle}>Meldt av middag i dag</Text>
+          <Text style={styles.sub}>Del av et planlagt fravær. Endre det under «Brannliste → Planlegg fravær».</Text>
         </Card>
       ) : (
         <Card style={{ marginTop: 16 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginBottom: 14 }}>
-            <View style={[styles.icon, { backgroundColor: dinner.optedOut ? C.redBg : C.greenBg }]}><Text style={{ fontSize: 24, color: dinner.optedOut ? C.red : C.green }}>{dinner.optedOut ? '✕' : '✓'}</Text></View>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.cardTitle}>{dinner.optedOut ? 'Du har meldt fra' : 'Du får middag i dag'}</Text>
-              <Text style={styles.sub}>{dinner.optedOut ? 'Du får ikke middag i dag.' : 'Meld fra hvis du ikke skal spise, så unngår vi matsvinn.'}</Text>
-            </View>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 9 }}>
+            <View style={[styles.statusPrikk, { backgroundColor: dinner.optedOut ? C.redInk : C.greenInk }]} />
+            <Text style={[styles.cardTitle, { color: dinner.optedOut ? C.redInk : C.greenInk }]}>
+              {dinner.optedOut ? 'Du er meldt av middag i dag' : 'Du får middag i dag'}
+            </Text>
           </View>
+          <Text style={styles.sub}>{dinner.optedOut ? 'Kjøkkenet lager ikke mat til deg.' : 'Meld fra hvis du ikke skal spise, så unngår vi matsvinn.'}</Text>
           <Button
-            title={dinner.optedOut ? 'Jeg spiser likevel middag' : 'Meld fra – jeg spiser ikke i dag'}
-            color={dinner.optedOut ? C.navy : '#fff'} textColor={dinner.optedOut ? '#fff' : C.slate}
+            title={dinner.optedOut ? 'Jeg spiser likevel middag' : 'Jeg spiser ikke i dag'}
+            color={dinner.optedOut ? C.plum : '#fff'} textColor={dinner.optedOut ? '#fff' : C.slate}
             loading={busy} onPress={toggleDinner} fontSize={15}
-            style={dinner.optedOut ? {} : { borderWidth: 1.5, borderColor: '#d3dae2' }}
+            style={{ height: 48, marginTop: 14 }}
           />
         </Card>
       ))}
@@ -81,12 +81,12 @@ export default function MiddagScreen({ user }) {
           <View key={m.id} style={styles.menuCard}>
             <View style={styles.menuHeader}>
               <View style={{ flex: 1 }}>
-                <Text style={{ fontSize: 16, fontWeight: '800', color: C.ink }}>{m.title}</Text>
+                <Text style={{ fontSize: 16, fontWeight: '600', color: C.ink }}>{m.title}</Text>
                 {m.parseStatus === 'pending' ? <Text style={{ fontSize: 12.5, color: C.muted2, marginTop: 2 }}>Tolker meny…</Text> : null}
               </View>
               {m.hasFile ? (
                 <Pressable onPress={() => Linking.openURL(fileUrl(`/api/menus/${m.id}/file`))} style={styles.pdfBtn}>
-                  <Text style={{ color: C.slate, fontWeight: '700', fontSize: 13 }}>Åpne PDF</Text>
+                  <Text style={{ color: C.slate, fontWeight: '500', fontSize: 13 }}>Åpne PDF</Text>
                 </Pressable>
               ) : null}
             </View>
@@ -127,28 +127,24 @@ function FristBoks({ kitchenEmailTimes, kitchenEmailAt }) {
   }
   return (
     <View style={styles.frist}>
-      <Text style={{ fontSize: 18, lineHeight: 22 }}>ℹ️</Text>
       <Text style={styles.fristTekst}>{tekst}</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  h1: { fontSize: 24, fontWeight: '800', color: C.ink, letterSpacing: -0.5 },
-  date: { fontSize: 13, fontWeight: '700', color: C.muted2, marginTop: 2 },
+  h1: { fontSize: 24, fontWeight: '600', color: C.ink, letterSpacing: -0.5 },
+  date: { fontSize: 13, fontWeight: '400', color: C.muted2, marginTop: 2 },
   sub: { fontSize: 14, color: C.muted, lineHeight: 20, marginTop: 6 },
-  icon: { width: 50, height: 50, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
-  cardTitle: { fontSize: 16, fontWeight: '800', color: C.ink },
-  frist: {
-    flexDirection: 'row', alignItems: 'flex-start', gap: 10, marginTop: 12,
-    backgroundColor: '#eef3fa', borderRadius: 14, paddingVertical: 12, paddingHorizontal: 14,
-  },
-  fristTekst: { flex: 1, fontSize: 13.5, lineHeight: 19, color: C.navy, fontWeight: '600' },
-  menuCard: { backgroundColor: '#fff', borderWidth: 1, borderColor: C.line, borderRadius: 16, marginTop: 12, overflow: 'hidden' },
+  statusPrikk: { width: 7, height: 7, borderRadius: 3.5 },
+  cardTitle: { fontSize: 16, fontWeight: '600', color: C.ink },
+  frist: { marginTop: 12 },
+  fristTekst: { fontSize: 14, lineHeight: 20, color: C.muted },
+  menuCard: { backgroundColor: '#fff', borderWidth: 1, borderColor: C.line, borderRadius: 10, marginTop: 12, overflow: 'hidden' },
   menuHeader: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 14 },
-  pdfBtn: { height: 38, paddingHorizontal: 14, borderRadius: 11, borderWidth: 1.5, borderColor: '#d3dae2', alignItems: 'center', justifyContent: 'center' },
+  pdfBtn: { height: 38, paddingHorizontal: 14, borderRadius: 8, borderWidth: 1, borderColor: C.line2, alignItems: 'center', justifyContent: 'center' },
   dayRow: { paddingVertical: 12, borderTopWidth: 1, borderTopColor: C.line },
-  dayName: { fontSize: 13, fontWeight: '800', color: C.red, letterSpacing: 0.4, textTransform: 'uppercase' },
-  dayDishes: { fontSize: 15, fontWeight: '600', color: C.navy, marginTop: 3, lineHeight: 21 },
+  dayName: { fontSize: 14, color: C.muted },
+  dayDishes: { fontSize: 16, color: C.ink, marginTop: 2, lineHeight: 22 },
   dayNote: { fontSize: 12.5, color: C.muted, marginTop: 3, lineHeight: 18 },
 });

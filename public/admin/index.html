@@ -3,59 +3,108 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#16293f" />
+  <meta name="theme-color" content="#ffffff" />
   <title>Kongshaug – Administrasjon</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/shared/styles.css" />
   <style>
-    body { background: var(--surface); }
+    body { background: var(--surface); font-size: 14px; }
     #root { min-height: 100dvh; }
     .layout { display: flex; min-height: 100dvh; }
-    aside.side { width: 236px; background: var(--navy-dark); color: #9fb0c6; display: flex; flex-direction: column;
-      flex: 0 0 auto; padding: 20px 14px; position: sticky; top: 0; height: 100dvh; }
-    .brand { display: flex; align-items: center; gap: 11px; padding: 6px 8px 22px; }
-    .brand svg { width: 20px; height: 20px; }
-    .navitem { display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 11px;
-      font-size: 14.5px; font-weight: 600; color: inherit; text-decoration: none; }
-    .navitem svg { width: 19px; height: 19px; }
-    .navitem.active { background: var(--navy-2); color: #fff; font-weight: 700; }
+
+    /* Sidemenyen er ren tekst. Valgt side merkes med en skråstilt prikk –
+       notehodet fra logoen – i fargen til den delen av systemet. */
+    aside.side { width: 224px; background: #fff; border-right: 1px solid var(--line); color: var(--slate);
+      display: flex; flex-direction: column; flex: 0 0 auto; padding: 24px 12px 14px;
+      position: sticky; top: 0; height: 100dvh; overflow-y: auto; }
+    .brand { display: block; padding: 0 12px 26px; }
+    .brand img { display: block; width: 142px; height: auto; }
+    .sidenav { display: flex; flex-direction: column; gap: 1px; }
+    .navgap { height: 14px; flex: 0 0 auto; }
+    .navitem { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 6px;
+      font-size: 14px; font-weight: 400; color: inherit; text-decoration: none; }
+    .navitem:hover { background: var(--tint); color: var(--ink); }
+    .navitem.active { color: var(--ink); font-weight: 600; }
+    .navitem.active::after { content: ''; width: 11px; height: 8px; border-radius: 50%; margin-left: auto;
+      transform: rotate(-24deg); background: var(--dot, var(--plum)); flex: 0 0 auto; }
+    .navcount { margin-left: auto; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px;
+      background: var(--red); color: #fff; font-size: 12px; font-weight: 600; align-items: center; justify-content: center; }
+    .navitem.active .navcount { margin-left: 0; }
     /* «Internat» som nedtrekksmeny (bare for superbrukere, se internatNavGroup). */
     .navgroup { width: 100%; background: none; border: none; font-family: inherit; cursor: pointer; text-align: left; }
-    .navgroup:hover, .navsub:hover { color: #fff; }
-    .navchev { margin-left: auto; display: flex; transition: transform .15s; }
-    .navchev svg { width: 16px; height: 16px; }
+    .navchev { margin-left: auto; display: flex; color: var(--muted-2); transition: transform .15s; }
+    .navchev svg { width: 15px; height: 15px; }
     .navgroup[aria-expanded="true"] .navchev { transform: rotate(180deg); }
-    .navsubs { display: flex; flex-direction: column; gap: 2px; }
+    .navsubs { display: flex; flex-direction: column; gap: 1px; }
     .navsubs[hidden] { display: none; }
-    .navsub { padding: 9px 12px 9px 43px; font-size: 14px; }
+    .navsub { padding-left: 26px; }
+    .sideuser { margin-top: auto; display: flex; align-items: center; gap: 8px; padding: 14px 4px 0 12px;
+      border-top: 1px solid var(--line); }
+
     main.content { flex: 1; background: var(--surface); display: flex; flex-direction: column; min-width: 0; }
     /* min-height, ikke height: på nettbrett brekker tittel og statuspiller til
        flere linjer, og med fast høyde ble innholdet klippet. */
-    .topbar { min-height: 70px; background: #fff; border-bottom: 1px solid var(--line);
-      display: flex; align-items: center; justify-content: space-between; gap: 14px;
-      flex-wrap: wrap; padding: 12px 32px; flex: 0 0 auto; }
-    .page { padding: 28px 32px; overflow: auto; }
-    .kpi { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 22px; }
-    .th { display: grid; padding: 14px 22px; background: #f7f8fa; border-bottom: 1px solid var(--line);
-      font-size: 12px; font-weight: 800; color: var(--muted-2); text-transform: uppercase; letter-spacing: .04em; }
-    .tr { display: grid; padding: 15px 22px; align-items: center; border-bottom: 1px solid #f0f2f4; }
+    .topbar { min-height: 84px; display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      flex-wrap: wrap; padding: 22px 36px 14px; flex: 0 0 auto; }
+    .topbar h1 { font-size: 24px; font-weight: 600; letter-spacing: -.015em; line-height: 1.2; margin: 0; }
+    .page-sub { font-size: 14px; color: var(--muted); margin-top: 3px; }
+    .page { padding: 10px 36px 48px; overflow: auto; }
+
+    .panel, .kpi { background: #fff; border: 1px solid var(--line); border-radius: 10px; }
+    .kpi { padding: 20px 22px; }
+    .th { display: grid; padding: 11px 20px; border-bottom: 1px solid var(--line);
+      font-size: 13px; font-weight: 500; color: var(--muted-2); }
+    .tr { display: grid; padding: 11px 20px; align-items: center; border-bottom: 1px solid var(--line); }
+    .tr:last-child { border-bottom: none; }
     /* Sorterbare kolonneoverskrifter */
     .th [data-sort] { cursor: pointer; user-select: none; display: flex; align-items: center; gap: 5px; }
-    .th [data-sort]:hover { color: var(--slate); }
+    .th [data-sort]:hover { color: var(--ink); }
     .th .sortarrow { font-size: 9px; line-height: 1; }
-    .modal-bg { position: fixed; inset: 0; background: rgba(15,26,43,.42); display: flex; align-items: center;
+
+    /* Dagens tall på oversikten: tre tall på samme linje, skilt av luft og en
+       tynn strek i stedet for hvert sitt kort. */
+    .tall { display: grid; grid-template-columns: repeat(3, 1fr); margin-bottom: 30px; }
+    .tall > div { padding: 4px 28px; border-left: 1px solid var(--line-2); }
+    .tall > div:first-child { padding-left: 0; border-left: none; }
+    .tall .navn { font-size: 14px; color: var(--muted); }
+    .tall .verdi { font-size: 34px; font-weight: 600; letter-spacing: -.02em; line-height: 1.25; margin: 2px 0 4px; }
+    .tall .verdi small { font-size: 16px; font-weight: 400; letter-spacing: 0; color: var(--muted); }
+    .tall .linje { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+    .manglerad { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 90px; gap: 12px;
+      padding: 11px 20px; border-top: 1px solid var(--line); font-size: 14px; }
+    .manglerad span:not(:first-child) { color: var(--muted); }
+
+    .modal-bg { position: fixed; inset: 0; background: rgba(36,1,22,.38); display: flex; align-items: center;
       justify-content: center; z-index: 40; }
     /* Maks-høyde er nødvendig, ikke pynt: uten den vokser et høyt vindu – en
        lang skjema eller et portrettbilde – rett ut av skjermen, og toppen og
        bunnen blir uleselige. Innholdet ruller i stedet inne i vinduet. */
-    .modal { width: 520px; max-width: calc(100vw - 32px); background: #fff; border-radius: 20px;
-      box-shadow: 0 30px 60px -20px rgba(15,26,43,.5);
+    .modal { width: 520px; max-width: calc(100vw - 32px); background: #fff; border-radius: 12px;
+      box-shadow: 0 16px 40px -12px rgba(36,1,22,.3);
       max-height: calc(100vh - 32px); overflow-x: hidden; overflow-y: auto; }
-    .field-sm { height: 46px; border-radius: 11px; font-size: 14.5px; }
-    @media (max-width: 720px) {
-      aside.side { display: none; }
+    .field-sm { height: 42px; border-radius: 8px; font-size: 14px; }
+
+    /* Smal skjerm: menyen legger seg som en rullbar linje øverst. */
+    @media (max-width: 820px) {
+      .layout { flex-direction: column; }
+      aside.side { width: 100%; height: auto; position: static; padding: 14px 12px 0; border-right: none;
+        border-bottom: 1px solid var(--line); overflow: visible; }
+      .brand { padding: 0 6px 10px; }
+      .brand img { width: 122px; }
+      .sidenav { flex-direction: row; overflow-x: auto; padding-bottom: 8px; scrollbar-width: none; }
+      .sidenav::-webkit-scrollbar, .navgap, .navchev { display: none; }
+      .navitem { white-space: nowrap; padding: 8px 10px; width: auto; }
+      .navsubs { flex-direction: row; }
+      .sideuser { position: absolute; top: 8px; right: 12px; border: none; padding: 0; margin: 0; }
+      .topbar { padding: 18px 18px 10px; min-height: 0; }
+      .page { padding: 8px 18px 40px; }
+      .tall { grid-template-columns: 1fr; gap: 18px; }
+      .tall > div, .tall > div:first-child { padding: 0 0 0 14px; border-left: 1px solid var(--line-2); }
+      .manglerad { grid-template-columns: minmax(0, 1fr) auto; }
+      .manglerad span:nth-child(3) { grid-column: 2; grid-row: 1; }
+      .manglerad span:nth-child(2) { grid-row: 2; }
     }
   </style>
 </head>

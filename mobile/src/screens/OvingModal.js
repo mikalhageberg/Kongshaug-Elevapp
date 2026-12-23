@@ -251,13 +251,13 @@ export default function OvingModal({ visible, onClose }) {
           {feil ? <View style={{ marginBottom: 16, alignSelf: 'stretch' }}><Banner tone="red" text={feil} /></View> : null}
           {!feil && comp?.frozen ? (
             <View style={{ marginBottom: 16, alignSelf: 'stretch' }}>
-              <Banner tone="amber" text={'🧊 Skolen har fryst konkurransen. Økten kan ikke registreres før den åpnes igjen.'} />
+              <Banner tone="amber" text={'Skolen har fryst konkurransen. Økten kan ikke registreres før den åpnes igjen.'} />
             </View>
           ) : null}
 
           <View style={styles.fullMidt}>
             <Text style={styles.fase}>
-              {iOppvarming ? 'OPPVARMING' : stoppet ? 'ØKTEN ER STOPPET' : pauset ? 'PÅ PAUSE' : 'ØVER NÅ'}
+              {iOppvarming ? 'Oppvarming' : stoppet ? 'Økten er stoppet' : pauset ? 'På pause' : 'Øver nå'}
             </Text>
 
             {iOppvarming ? (
@@ -286,7 +286,7 @@ export default function OvingModal({ visible, onClose }) {
           <View style={{ alignSelf: 'stretch' }}>
             {stoppet && måHaBilde ? (
               <>
-                <Banner tone="amber" text={'📷 Denne økten må dokumenteres med et bilde før den kan registreres.'} />
+                <Banner tone="amber" text={'Denne økten må dokumenteres med et bilde før den kan registreres.'} />
                 <Text style={styles.personvern}>
                   Ta bilde av instrumentet, notestativet eller rommet – helst ikke av deg selv eller andre.
                 </Text>
@@ -297,8 +297,8 @@ export default function OvingModal({ visible, onClose }) {
             ) : (
               <>
                 <Button title={pauset ? 'Fortsett' : 'Pause'} onPress={pauset ? fortsett : pause} loading={busy}
-                  color={pauset ? C.navy : '#fff'} textColor={pauset ? '#fff' : C.slate}
-                  style={pauset ? null : { borderWidth: 1.5, borderColor: '#d3dae2' }} />
+                  color={pauset ? C.plum : '#fff'} textColor={pauset ? '#fff' : C.slate}
+                  style={pauset ? null : { borderWidth: 1, borderColor: C.line2 }} />
                 {!iOppvarming ? (
                   <Button title="Stopp og registrer" onPress={stopp} loading={busy} style={{ marginTop: 10 }} />
                 ) : null}
@@ -306,7 +306,7 @@ export default function OvingModal({ visible, onClose }) {
             )}
 
             <Button title="Avbryt økten" color="#fff" textColor={C.slate} onPress={avbryt} loading={busy}
-              style={{ marginTop: 10, borderWidth: 1.5, borderColor: '#d3dae2' }} />
+              style={{ marginTop: 10, borderWidth: 1, borderColor: C.line2 }} />
 
             {/* Økten lever på serveren, så det er trygt å gå ut – men det må stå
                 her, ellers tør ingen trykke. */}
@@ -335,16 +335,16 @@ export default function OvingModal({ visible, onClose }) {
         </View>
 
         <ScrollView contentContainerStyle={{ padding: 22, paddingBottom: insets.bottom + 40 }}>
-          {status == null ? <ActivityIndicator color={C.navy} /> : null}
+          {status == null ? <ActivityIndicator color={C.plum} /> : null}
 
           {feil ? <View style={{ marginBottom: 14 }}><Banner tone="red" text={feil} /></View> : null}
 
           {status && !comp.active ? (
             <Banner text={comp.frozen
-              ? '🧊 Konkurransen er fryst av skolen. Du kan ikke øve før den åpnes igjen.'
+              ? 'Konkurransen er fryst av skolen. Du kan ikke øve før den åpnes igjen.'
               : comp.configured
-                ? '🎻 Konkurransen er ikke åpen akkurat nå.'
-                : '🎻 Ingen øvekonkurranse er satt opp for øyeblikket.'} />
+                ? 'Konkurransen er ikke åpen akkurat nå.'
+                : 'Ingen øvekonkurranse er satt opp for øyeblikket.'} />
           ) : null}
 
           {/* Bildet er tatt: vis det med stempel før det sendes. */}
@@ -363,7 +363,7 @@ export default function OvingModal({ visible, onClose }) {
                   <Text style={styles.kortSub}>Stempelet med dato og klokkeslett legges på automatisk.</Text>
                   <Button title="Bruk bildet" onPress={lastOppBilde} loading={busy} style={{ marginTop: 14 }} />
                   <Button title="Ta på nytt" color="#fff" textColor={C.slate} onPress={åpneKamera}
-                    style={{ marginTop: 10, borderWidth: 1.5, borderColor: '#d3dae2' }} />
+                    style={{ marginTop: 10, borderWidth: 1, borderColor: C.line2 }} />
                 </View>
               </View>
             </Card>
@@ -373,7 +373,7 @@ export default function OvingModal({ visible, onClose }) {
           {!bilde && status ? (
             <>
               <Card style={{ alignItems: 'center', paddingVertical: 26 }}>
-                <Text style={styles.fase}>DIN TOTALTID</Text>
+                <Text style={styles.fase}>Din totaltid</Text>
                 <Text style={styles.total}>{varighet(status.totalSeconds)}</Text>
                 <Text style={styles.hjelp}>
                   {status.sessions.length
@@ -401,7 +401,7 @@ export default function OvingModal({ visible, onClose }) {
                 <Card key={o.id} style={styles.øktRad}>
                   <View style={{ flex: 1 }}>
                     <Text style={styles.øktDato}>{formatDateLong(o.sessionDate)}</Text>
-                    {o.hasPhoto ? <Text style={styles.øktSub}>📷 Dokumentert</Text> : null}
+                    {o.hasPhoto ? <Text style={styles.øktSub}>Dokumentert med bilde</Text> : null}
                   </View>
                   <Text style={styles.øktTid}>{varighet(o.totalSeconds)}</Text>
                 </Card>
@@ -417,45 +417,45 @@ export default function OvingModal({ visible, onClose }) {
 const styles = StyleSheet.create({
   kvittering: { flex: 1, backgroundColor: C.surface, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 30 },
   animasjon: { width: 260, height: 260 },
-  kvitteringTittel: { fontSize: 26, fontWeight: '800', color: C.ink, letterSpacing: -0.5, marginTop: 6, textAlign: 'center' },
-  kvitteringTid: { fontSize: 16, fontWeight: '700', color: C.muted2, marginTop: 6, textAlign: 'center' },
+  kvitteringTittel: { fontSize: 26, fontWeight: '600', color: C.ink, letterSpacing: -0.5, marginTop: 6, textAlign: 'center' },
+  kvitteringTid: { fontSize: 16, fontWeight: '400', color: C.muted2, marginTop: 6, textAlign: 'center' },
   full: { flex: 1, backgroundColor: C.surface, paddingHorizontal: 26, justifyContent: 'space-between' },
   fullMidt: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  stoppeklokkeStor: { fontSize: 76, fontWeight: '800', color: C.ink, marginVertical: 14, fontVariant: ['tabular-nums'] },
-  skjul: { fontSize: 14, fontWeight: '700', color: C.muted2 },
+  stoppeklokkeStor: { fontSize: 76, fontWeight: '600', color: C.ink, marginVertical: 14, fontVariant: ['tabular-nums'] },
+  skjul: { fontSize: 14, fontWeight: '400', color: C.muted2 },
   topp: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 22, paddingTop: 18, paddingBottom: 12 },
-  h1: { fontSize: 22, fontWeight: '800', color: C.ink, letterSpacing: -0.5 },
-  h2: { fontSize: 17, fontWeight: '800', color: C.ink, marginBottom: 8 },
-  sub: { fontSize: 13, fontWeight: '700', color: C.muted2, marginTop: 2 },
-  lukk: { fontSize: 15, fontWeight: '700', color: C.navy },
-  fase: { fontSize: 12, fontWeight: '800', color: C.muted2, letterSpacing: 1.2 },
-  dialTall: { fontSize: 40, fontWeight: '800', color: C.ink, fontVariant: ['tabular-nums'] },
-  dialSub: { fontSize: 13, fontWeight: '700', color: C.muted2, marginTop: 2 },
-  total: { fontSize: 40, fontWeight: '800', color: C.ink, marginVertical: 8 },
+  h1: { fontSize: 22, fontWeight: '600', color: C.ink, letterSpacing: -0.5 },
+  h2: { fontSize: 17, fontWeight: '600', color: C.ink, marginBottom: 8 },
+  sub: { fontSize: 13, fontWeight: '400', color: C.muted2, marginTop: 2 },
+  lukk: { fontSize: 15, fontWeight: '500', color: C.plum },
+  fase: { fontSize: 14, color: C.muted },
+  dialTall: { fontSize: 40, fontWeight: '600', color: C.ink, fontVariant: ['tabular-nums'] },
+  dialSub: { fontSize: 13, fontWeight: '400', color: C.muted2, marginTop: 2 },
+  total: { fontSize: 40, fontWeight: '600', color: C.ink, marginVertical: 8 },
   hjelp: { fontSize: 13.5, color: C.muted, textAlign: 'center', lineHeight: 19, paddingHorizontal: 8 },
   hjelpUnder: { fontSize: 13, color: C.muted, textAlign: 'center', lineHeight: 19, marginTop: 14, paddingHorizontal: 10 },
   personvern: { fontSize: 12.5, color: C.muted, textAlign: 'center', lineHeight: 18, marginTop: 12, paddingHorizontal: 6 },
-  kortTittel: { fontSize: 16, fontWeight: '800', color: C.ink },
+  kortTittel: { fontSize: 16, fontWeight: '600', color: C.ink },
   kortSub: { fontSize: 13, color: C.muted, marginTop: 3 },
   bilderamme: { backgroundColor: '#0b0e13', position: 'relative' },
   bildeboks: { width: '100%', aspectRatio: 3 / 4 },
   stempel: {
     position: 'absolute', right: 14, bottom: 12,
-    fontFamily: 'Courier', fontWeight: '700', fontSize: 16, color: '#ffa22b',
+    fontFamily: 'Courier', fontWeight: '500', fontSize: 16, color: '#ffa22b',
     letterSpacing: 1.2, textShadowColor: 'rgba(255,120,0,0.7)', textShadowRadius: 6,
   },
   øktRad: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 8, paddingVertical: 14 },
-  øktDato: { fontSize: 14.5, fontWeight: '700', color: C.ink },
-  øktSub: { fontSize: 12.5, fontWeight: '600', color: C.muted2, marginTop: 2 },
-  øktTid: { fontSize: 15, fontWeight: '800', color: C.ink },
+  øktDato: { fontSize: 14.5, fontWeight: '500', color: C.ink },
+  øktSub: { fontSize: 12.5, fontWeight: '400', color: C.muted2, marginTop: 2 },
+  øktTid: { fontSize: 15, fontWeight: '600', color: C.ink },
   kameraTekst: { position: 'absolute', top: 60, left: 22, right: 22 },
-  kameraTittel: { color: '#fff', fontSize: 18, fontWeight: '800', textShadowColor: 'rgba(0,0,0,0.8)', textShadowRadius: 6 },
+  kameraTittel: { color: '#fff', fontSize: 18, fontWeight: '600', textShadowColor: 'rgba(0,0,0,0.8)', textShadowRadius: 6 },
   kameraHjelp: { color: '#fff', fontSize: 13.5, lineHeight: 19, marginTop: 6, textShadowColor: 'rgba(0,0,0,0.9)', textShadowRadius: 6 },
   kameraKnapper: {
     position: 'absolute', bottom: 44, left: 0, right: 0,
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 30,
   },
-  kameraAvbryt: { color: '#fff', fontSize: 16, fontWeight: '700', width: 62 },
+  kameraAvbryt: { color: '#fff', fontSize: 16, fontWeight: '500', width: 62 },
   utløser: { width: 74, height: 74, borderRadius: 37, borderWidth: 4, borderColor: '#fff', alignItems: 'center', justifyContent: 'center' },
   utløserKjerne: { width: 58, height: 58, borderRadius: 29, backgroundColor: '#fff' },
 });

@@ -9,10 +9,9 @@ const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 const go = (hash) => { location.hash = hash; };
 function toast(msg) {
   document.querySelector('.toast')?.remove();
-  const t = el(`<div class="toast" style="position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#1a2230;color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;z-index:60">${esc(msg)}</div>`);
+  const t = el(`<div class="toast" style="position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--plum);color:#fff;padding:12px 18px;border-radius:8px;font-weight:500;z-index:60">${esc(msg)}</div>`);
   document.body.appendChild(t); setTimeout(() => t.remove(), 3200);
 }
-const initials = (n) => n.split(' ').filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 
 // Lager brukernavn "fornavn.etternavn" fra fullt navn.
 // Normaliserer norske tegn (æ→ae, ø→oe, å→aa) og fjerner aksenter.
@@ -145,29 +144,25 @@ function renderLogin() {
   root.innerHTML = '';
   const wrap = el(`
     <div style="display:flex;min-height:100dvh">
-      <div style="width:46%;background:var(--navy-dark);display:none;flex-direction:column;justify-content:space-between;padding:44px;color:#fff;position:relative;overflow:hidden" class="loginside">
-        <img id="loginphoto" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center" />
-        <!-- Marineblå slør over bildet: uten det drukner den hvite logoen og
-             teksten i den lyse fasaden og himmelen. -->
-        <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(22,41,63,.82) 0%,rgba(22,41,63,.42) 42%,rgba(22,41,63,.88) 100%)"></div>
-        <div style="position:relative;display:flex;align-items:center;gap:12px"><div style="width:40px;height:40px;border-radius:12px;background:var(--navy-2);display:flex;align-items:center;justify-content:center"><div style="width:22px;height:22px">${icon.home}</div></div><div style="font-size:16px;font-weight:700">Kongshaug Elevapp</div></div>
-        <div style="position:relative;color:#cdd8e6;font-size:15px;line-height:1.6;max-width:340px;text-shadow:0 1px 8px rgba(11,20,32,.55)">Brannliste og andaktsregistrering for internatet. Kun for ansatte.</div>
+      <div style="width:46%;background:var(--tint);display:none" class="loginside">
+        <img id="loginphoto" alt="Villaen på Kongshaug" style="width:100%;height:100%;object-fit:cover;object-position:center;display:block" />
       </div>
       <div style="flex:1;display:flex;align-items:center;justify-content:center;padding:32px">
         <div style="max-width:360px;width:100%">
-          <div style="font-size:30px;font-weight:800;letter-spacing:-.02em">Logg inn</div>
-          <p style="font-size:15px;color:var(--muted);margin:8px 0 28px">Administrasjon · ansatte</p>
+          <img src="/shared/logo.svg" alt="Kongshaug" style="width:190px;height:auto;display:block;margin-bottom:44px" />
+          <h1 style="font-size:24px;font-weight:600;margin:0">Logg inn</h1>
+          <p style="font-size:15px;color:var(--muted);margin:6px 0 26px">Administrasjon av elevappen, for ansatte.</p>
           <div id="feideBox"></div>
           <form id="f">
             <label class="field-label">Brukernavn</label>
             <input class="field" name="username" autocapitalize="none" spellcheck="false" required />
             <label class="field-label" style="margin-top:16px">Passord</label>
             <input class="field" name="password" type="password" required />
-            <p id="err" style="color:var(--red-ink);font-size:14px;font-weight:600;margin:14px 0 0;display:none"></p>
+            <p id="err" style="color:var(--red-ink);font-size:14px;font-weight:500;margin:14px 0 0;display:none"></p>
             <button class="btn btn-primary" style="width:100%;height:54px;margin-top:24px;font-size:16px">Logg inn</button>
           </form>
           <p style="font-size:13px;color:var(--muted-2);text-align:center;margin:18px 0 0">Problemer med innlogging? Kontakt IT-ansvarlig.</p>
-          <p style="font-size:12.5px;text-align:center;margin:10px 0 0"><a href="/personvern/" target="_blank" style="color:var(--muted-2);font-weight:600">Personvernerklæring</a></p>
+          <p style="font-size:13px;text-align:center;margin:10px 0 0"><a href="/personvern/" target="_blank" style="color:var(--muted-2);font-weight:400">Personvernerklæring</a></p>
         </div>
       </div>
     </div>`);
@@ -186,7 +181,7 @@ function renderLogin() {
   api('/api/config').then((cfg) => {
     if (!cfg.feide) return;
     wrap.querySelector('#feideBox').innerHTML = `
-      <a href="/api/auth/feide/login" class="btn" style="width:100%;height:52px;font-size:16px;background:#1a1a2e;color:#fff;text-decoration:none;margin-bottom:6px">Logg inn med Feide</a>
+      <a href="/api/auth/feide/login" class="btn" style="width:100%;height:52px;font-size:16px;background:var(--plum);color:#fff;text-decoration:none;margin-bottom:6px">Logg inn med Feide</a>
       <div style="display:flex;align-items:center;gap:12px;color:var(--muted-2);font-size:13px;margin:14px 0 18px"><div style="flex:1;height:1px;background:var(--line-2)"></div>eller<div style="flex:1;height:1px;background:var(--line-2)"></div></div>`;
   }).catch(() => {});
   f.addEventListener('submit', async (e) => {
@@ -206,8 +201,8 @@ function renderChangePassword() {
   const wrap = el(`
     <div style="min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:32px">
       <div style="max-width:400px;width:100%">
-        <div style="width:56px;height:56px;border-radius:16px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;margin-bottom:18px"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
-        <div style="font-size:28px;font-weight:800;letter-spacing:-.02em">Velg ditt eget passord</div>
+        <img src="/shared/logo.svg" alt="Kongshaug" style="width:170px;height:auto;display:block;margin-bottom:36px" />
+        <div style="font-size:24px;font-weight:600">Velg ditt eget passord</div>
         <p style="font-size:15px;color:var(--muted);line-height:1.5;margin:10px 0 24px">Du logget inn med et midlertidig passord. Velg et nytt passord som bare du kjenner.</p>
         <form id="cpf">
           <label class="field-label">Nytt passord</label>
@@ -215,7 +210,7 @@ function renderChangePassword() {
           <label class="field-label" style="margin-top:16px">Gjenta nytt passord</label>
           <input class="field" name="p2" type="password" autocomplete="new-password" required />
           <p style="font-size:13px;color:var(--muted-2);margin:10px 2px 0">Minst 8 tegn.</p>
-          <p id="err" style="color:var(--red-ink);font-size:14px;font-weight:600;margin:14px 0 0;display:none"></p>
+          <p id="err" style="color:var(--red-ink);font-size:14px;font-weight:500;margin:14px 0 0;display:none"></p>
           <button class="btn btn-primary" style="width:100%;height:54px;font-size:16px;margin-top:22px">Lagre og fortsett</button>
         </form>
       </div>
@@ -236,39 +231,47 @@ function renderChangePassword() {
 
 // ── Layout med sidemeny ──────────────────────────────────────
 function page(active, renderMain) {
+  // Rekkefølgen følger bruken: det som skjer hver dag først, registeret og
+  // oppsettet sist. null er et mellomrom mellom gruppene.
   const items = [
-    ['dashboard', 'Dashboard', nav.dash, '/'],
-    ['brukere', 'Elever', nav.users, '/brukere'],
-    ['administratorer', 'Administratorer', nav.shield, '/administratorer'],
-    ['brannliste', 'Brannliste', nav.flame, '/brannliste'],
-    ['gjester', 'Gjester', nav.guest, '/gjester'],
-    ['andakt', 'Andakt / QR', nav.qr, '/andakt'],
-    ['middag', 'Kjøkken', nav.food, '/middag'],
-    ['internat', 'Internat', nav.broom, '/internat'],
-    ['ovekonkurranse', 'Øvekonkurranse', nav.timer, '/ovekonkurranse'],
-    ['varsler', 'Varsler', nav.bell, '/varsler'],
-    ['handboker', 'Håndbøker', nav.book, '/handboker'],
-    ['innstillinger', 'Innstillinger', nav.gear, '/innstillinger'],
-  ].filter(([id]) => user.superadmin || !SUPERADMIN_SIDER.has(id));
+    ['dashboard', 'Dashboard', '/'],
+    null,
+    ['brannliste', 'Brannliste', '/brannliste', 'coral'],
+    ['andakt', 'Andakt / QR', '/andakt', 'blue'],
+    ['middag', 'Kjøkken', '/middag', 'yellow'],
+    ['gjester', 'Gjester', '/gjester', 'coral'],
+    null,
+    ['internat', 'Internat', '/internat', 'green'],
+    ['ovekonkurranse', 'Øvekonkurranse', '/ovekonkurranse', 'blue'],
+    null,
+    ['brukere', 'Elever', '/brukere'],
+    ['administratorer', 'Administratorer', '/administratorer'],
+    ['varsler', 'Varsler', '/varsler'],
+    ['handboker', 'Håndbøker', '/handboker'],
+    ['innstillinger', 'Innstillinger', '/innstillinger'],
+  ].filter((i) => !i || user.superadmin || !SUPERADMIN_SIDER.has(i[0]));
   root.innerHTML = '';
   const layout = el(`
     <div class="layout">
       <aside class="side">
-        <div class="brand"><div style="width:38px;height:38px;border-radius:11px;background:var(--navy-2);color:#fff;display:flex;align-items:center;justify-content:center">${icon.home}</div>
-          <div><div style="font-size:15px;font-weight:800;color:#fff">Kongshaug</div><div style="font-size:12px">Elevapp</div></div></div>
-        <nav style="display:flex;flex-direction:column;gap:4px">
-          ${items.map(([id, label, ic, hash]) => (id === 'internat' && user.superadmin ? internatNavGroup(active, ic) : `<a class="navitem ${active === id ? 'active' : ''}" href="#${hash}">${ic}${label}${id === 'gjester' ? '<span id="gjesterBadge" style="display:none;margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--red);color:#fff;font-size:12px;font-weight:800;align-items:center;justify-content:center"></span>' : ''}</a>`)).join('')}
+        <a class="brand" href="#/"><img src="/shared/logo.svg" alt="Kongshaug" /></a>
+        <nav class="sidenav" aria-label="Hovedmeny">
+          ${items.map((i) => {
+            if (!i) return '<div class="navgap"></div>';
+            const [id, label, hash, farge] = i;
+            if (id === 'internat' && user.superadmin) return internatNavGroup(active);
+            return `<a class="navitem ${active === id ? 'active' : ''}" ${active === id ? 'aria-current="page"' : ''} href="#${hash}"${farge ? ` style="--dot:var(--dot-${farge})"` : ''}>${label}${id === 'gjester' ? '<span id="gjesterBadge" class="navcount" style="display:none"></span>' : ''}</a>`;
+          }).join('')}
         </nav>
-        <div style="margin-top:auto;display:flex;align-items:center;gap:10px;padding:12px;border-radius:12px;background:rgba(255,255,255,.06)">
-          <div style="width:38px;height:38px;border-radius:50%;background:#e5b769;color:#3a2c0a;display:flex;align-items:center;justify-content:center;font-weight:800">${initials(user.fullName)}</div>
-          <div style="flex:1;min-width:0"><div style="font-size:13.5px;font-weight:700;color:#fff">${esc(user.fullName)}</div><div style="font-size:12px">Administrator</div></div>
-          <button id="logout" title="Logg ut" style="background:none;border:none;color:#9fb0c6;padding:4px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg></button>
+        <div class="sideuser">
+          <div style="flex:1;min-width:0;font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(user.fullName)}">${esc(user.fullName)}</div>
+          <button id="logout" class="btn" style="background:none;color:var(--slate);font-size:13px;padding:6px 8px;white-space:nowrap">Logg ut</button>
         </div>
       </aside>
       <main class="content">
         ${user.superadmin && !user.superadminSetUp ? `
-        <div style="background:var(--amber-bg);border-bottom:1px solid #f0dca0;color:var(--amber-ink);padding:11px 26px;font-size:13.5px;font-weight:600;line-height:1.5">
-          ⚠ Ingen superbrukere er utpekt ennå, så <b>alle administratorer</b> har full tilgang til innstillinger og brukeradministrasjon.
+        <div style="background:var(--amber-bg);border-bottom:1px solid var(--amber-line);color:var(--amber-ink);padding:11px 26px;font-size:14px;font-weight:500;line-height:1.5">
+          Ingen superbrukere er utpekt ennå, så <b>alle administratorer</b> har full tilgang til innstillinger og brukeradministrasjon.
           Kryss av «Superbruker» på de kontoene som skal ha det, under <a href="#/administratorer" style="color:inherit">Administratorer</a>.
         </div>` : ''}
         <div id="main" style="flex:1;display:flex;flex-direction:column;min-height:0"></div>
@@ -292,12 +295,12 @@ function page(active, renderMain) {
 // «Internat» er en nedtrekksmeny for superbrukere: internattjenestene (vask)
 // og prikkesystemet. Vanlige administratorer har bare tjenestene, og får en
 // vanlig lenke uten meny. Menyen står åpen når en av sidene i den er valgt.
-function internatNavGroup(active, ic) {
+function internatNavGroup(active) {
   const åpen = active === 'internat' || active === 'prikker';
-  const sub = (id, label, hash) => `<a class="navitem navsub ${active === id ? 'active' : ''}" href="#${hash}">${label}</a>`;
+  const sub = (id, label, hash) => `<a class="navitem navsub ${active === id ? 'active' : ''}" ${active === id ? 'aria-current="page"' : ''} style="--dot:var(--dot-green)" href="#${hash}">${label}</a>`;
   return `
     <button type="button" id="internatToggle" class="navitem navgroup" aria-expanded="${åpen}" aria-controls="internatSub">
-      ${ic}Internat<span class="navchev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+      Internat<span class="navchev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
     </button>
     <div id="internatSub" class="navsubs" ${åpen ? '' : 'hidden'}>
       ${sub('internat', 'Internattjenester', '/internat')}
@@ -306,16 +309,16 @@ function internatNavGroup(active, ic) {
 }
 
 function header(main, title, subtitle, right = '') {
-  main.appendChild(el(`<div class="topbar"><div><div style="font-size:20px;font-weight:800;letter-spacing:-.02em">${title}</div><div class="page-sub" style="font-size:13px;color:var(--muted-2);font-weight:600">${subtitle}</div></div><div style="display:flex;gap:12px">${right}</div></div>`));
+  main.appendChild(el(`<div class="topbar"><div><h1>${title}</h1><div class="page-sub">${subtitle}</div></div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">${right}</div></div>`));
 }
 
 // ── 2.2 Dashboard ────────────────────────────────────────────
 async function renderDashboard(main) {
   header(main, 'Dashboard', formatDateLong(todayStr()),
-    `<button class="btn btn-primary" id="screen" style="height:44px;padding:0 20px;font-size:14.5px">${nav.qr}Vis QR på storskjerm</button>`);
+    `<button class="btn btn-primary" id="screen" style="height:44px;padding:0 20px;font-size:14px">Vis QR på storskjerm</button>`);
   main.querySelector('#screen').addEventListener('click', () => window.open('/admin/#/storskjerm', '_blank'));
 
-  const page = el(`<div class="page"><div id="guestNotice"></div><div id="kpis" style="display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:22px"></div><div id="missing"></div></div>`);
+  const page = el(`<div class="page"><div id="guestNotice"></div><div id="kpis" class="tall"></div><div id="missing"></div></div>`);
   main.appendChild(page);
 
   const [fire, andakt, users, guests] = await Promise.all([
@@ -329,40 +332,35 @@ async function renderDashboard(main) {
   const pend = guests.pending || [];
   if (pend.length) {
     page.querySelector('#guestNotice').innerHTML = `
-      <a href="#/gjester" style="display:flex;align-items:center;gap:14px;background:var(--amber-bg);border:1px solid var(--amber);border-radius:16px;padding:16px 20px;margin-bottom:22px;text-decoration:none;color:inherit">
-        <div style="width:40px;height:40px;border-radius:11px;background:var(--amber-ink);color:#fff;display:flex;align-items:center;justify-content:center;flex:0 0 auto">${nav.guest}</div>
-        <div style="flex:1;min-width:0"><div style="font-size:16px;font-weight:800;color:var(--amber-ink)">${pend.length} besøksforespørsel${pend.length > 1 ? 'er' : ''} venter på godkjenning</div>
-          <div style="font-size:13px;font-weight:600;color:var(--amber-ink);opacity:.85">${pend.map((g) => esc(g.guestName) + ' (hos ' + esc(g.hostName) + ')').join(', ')}</div></div>
-        <span class="pill" style="background:var(--amber-ink);color:#fff;flex:0 0 auto">Gå til Gjester →</span>
+      <a href="#/gjester" style="display:flex;align-items:center;gap:14px;background:var(--amber-bg);border:1px solid var(--amber-line);border-radius:10px;padding:13px 20px;margin-bottom:26px;text-decoration:none;color:var(--amber-ink)">
+        <div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:600">${pend.length} besøksforespørsel${pend.length > 1 ? 'er' : ''} venter på godkjenning</div>
+          <div style="font-size:14px;margin-top:1px">${pend.map((g) => esc(g.guestName) + ' (hos ' + esc(g.hostName) + ')').join(', ')}</div></div>
+        <span style="font-weight:500;text-decoration:underline;text-underline-offset:3px;flex:0 0 auto">Gå til Gjester</span>
       </a>`;
   }
   const activeStudents = users.users.filter((u) => u.role === 'student' && u.active).length;
   const deactivated = users.users.filter((u) => u.role === 'student' && !u.active).length;
 
   page.querySelector('#kpis').innerHTML = `
-    <div class="kpi"><div style="display:flex;align-items:center;gap:9px;font-size:14px;font-weight:700;color:var(--muted);margin-bottom:14px"><span style="width:18px;height:18px;color:var(--navy)">${icon.flame}</span>På skolen i natt</div>
-      <div style="display:flex;align-items:baseline;gap:8px"><span style="font-size:38px;font-weight:800">${fire?.present ?? '–'}</span><span style="font-size:17px;font-weight:700;color:var(--muted-2)">av ${fire?.total ?? '–'} elever</span></div>
-      <div style="height:8px;background:#eef1f5;border-radius:99px;margin:14px 0 8px;overflow:hidden"><div style="width:${fire && fire.total ? Math.round((fire.present / fire.total) * 100) : 0}%;height:100%;background:var(--green)"></div></div>
-      <div style="display:flex;gap:14px;font-size:13px;font-weight:700"><span style="color:var(--red-ink)">${fire?.missing ?? 0} mangler</span><span style="color:var(--navy)">${fire?.away ?? 0} borte</span></div></div>
-    <div class="kpi"><div style="display:flex;align-items:center;gap:9px;font-size:14px;font-weight:700;color:var(--muted);margin-bottom:14px"><span style="width:18px;height:18px;color:var(--navy)">${icon.book}</span>Andakt i dag</div>
-      <div style="display:flex;align-items:baseline;gap:6px"><span style="font-size:38px;font-weight:800;color:var(--green)">${andakt?.count ?? '–'}</span><span style="font-size:14px;font-weight:700;color:var(--muted-2)">til stede</span></div>
-      <div style="display:flex;gap:10px;margin-top:12px"><span class="pill pill-red">${andakt?.absent ?? 0} fravær</span><span class="pill pill-grey">av ${andakt?.totalStudents ?? 0}</span></div></div>
-    <div class="kpi"><div style="display:flex;align-items:center;gap:9px;font-size:14px;font-weight:700;color:var(--muted);margin-bottom:14px"><span style="width:18px;height:18px;color:var(--navy)">${nav.users}</span>Aktive brukere</div>
-      <div style="display:flex;align-items:baseline;gap:8px"><span style="font-size:38px;font-weight:800">${activeStudents}</span><span style="font-size:17px;font-weight:700;color:var(--muted-2)">elever</span></div>
-      <div style="font-size:13px;font-weight:600;color:var(--muted-2);margin-top:14px">${deactivated} deaktiverte kontoer</div></div>`;
+    <div><div class="navn">På skolen i natt</div>
+      <div class="verdi">${fire?.present ?? '–'} <small>av ${fire?.total ?? '–'} elever</small></div>
+      <div class="linje"><span class="status ${fire?.missing ? 'red' : 'green'}">${fire?.missing ?? 0} mangler</span><span class="status">${fire?.away ?? 0} borte</span></div></div>
+    <div><div class="navn">Andakt i dag</div>
+      <div class="verdi">${andakt?.count ?? '–'} <small>av ${andakt?.totalStudents ?? 0} til stede</small></div>
+      <div class="linje"><span class="status">${andakt?.absent ?? 0} fravær</span></div></div>
+    <div><div class="navn">Aktive brukere</div>
+      <div class="verdi">${activeStudents} <small>elever</small></div>
+      <div class="linje"><span class="status">${deactivated} deaktiverte kontoer</span></div></div>`;
 
   const missing = [];
   for (const d of fire?.dorms || []) for (const s of d.students) if (s.status === 'missing') missing.push({ ...s, dorm: d.dorm });
   page.querySelector('#missing').innerHTML = `
-    <div style="background:#fff;border:1px solid #f0c4c0;border-radius:18px;overflow:hidden">
-      <div style="display:flex;align-items:center;justify-content:space-between;padding:18px 22px;background:#fdf0ef;border-bottom:1px solid #f5d6d2">
-        <div style="display:flex;align-items:center;gap:11px"><div style="width:34px;height:34px;border-radius:9px;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center"><span style="width:19px;height:19px">${icon.warn}</span></div>
-          <div><div style="font-size:16px;font-weight:800;color:var(--red-ink)">Ikke registrert på brannlisten i kveld</div><div style="font-size:13px;color:#b0574d;font-weight:600">${missing.length} elever · viktig for brannsikkerheten</div></div></div>
+    <div class="panel" style="overflow:hidden">
+      <div style="padding:16px 20px 14px">
+        <div style="font-size:16px;font-weight:600">Ikke registrert på brannlisten i kveld</div>
+        <div style="margin-top:3px"><span class="status ${missing.length ? 'red' : 'green'}">${missing.length ? `${missing.length} ${missing.length === 1 ? 'elev' : 'elever'} er ikke gjort rede for` : 'Alle elever er registrert'}</span></div>
       </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr">
-        ${missing.length ? missing.map((s, i) => `<div style="display:flex;align-items:center;gap:12px;padding:14px 22px;border-bottom:1px solid #f2eeee;${i % 2 === 0 ? 'border-right:1px solid #f2eeee' : ''}"><span class="dot" style="background:var(--red)"></span><span style="font-size:15px;font-weight:700;flex:1">${esc(s.fullName)}</span><span style="font-size:13px;color:var(--muted-2);font-weight:600">${esc(s.dorm)} · rom ${esc(s.room ?? '–')}</span></div>`).join('')
-          : '<div style="padding:22px;color:var(--green-ink);font-weight:700">Alle elever er registrert 🎉</div>'}
-      </div>
+      ${missing.map((s) => `<div class="manglerad"><span style="font-weight:500">${esc(s.fullName)}</span><span>${esc(s.dorm)}</span><span>Rom ${esc(s.room ?? '–')}</span></div>`).join('')}
     </div>`;
 }
 
@@ -378,7 +376,7 @@ function renderIngenTilgang(main) {
   header(main, 'Ingen tilgang', 'Denne siden er forbeholdt superbrukere');
   main.appendChild(el(`<div class="page" style="max-width:560px">
     <div class="kpi" style="padding:26px">
-      <div style="font-size:16px;font-weight:800;margin-bottom:6px">Du har ikke tilgang til denne siden</div>
+      <div style="font-size:16px;font-weight:600;margin-bottom:6px">Du har ikke tilgang til denne siden</div>
       <div style="font-size:14px;color:var(--muted-2);line-height:1.55">Innstillinger, administratorkontoer og prikkesystemet styres av superbrukere. Ta kontakt med en av dem hvis du trenger noe her.</div>
     </div></div>`));
 }
@@ -398,25 +396,25 @@ async function renderUserList(main, cfg) {
   // med serveren.
   const kanOpprette = user.superadmin;
   header(main, cfg.title, 'Laster…', !kanOpprette ? '' :
-    `<button class="btn btn-primary" id="bulk" style="height:44px;padding:0 18px;font-size:14.5px"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 20v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 20v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Legg til flere</button>`);
+    `<button class="btn btn-primary" id="bulk" style="height:44px;padding:0 18px;font-size:14px"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 20v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 20v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Legg til flere</button>`);
   const searchBar = cfg.search
-    ? `<div style="margin-bottom:16px"><input id="search" class="field" placeholder="Søk navn eller brukernavn…" style="max-width:340px;height:42px;border-radius:12px" /></div>`
+    ? `<div style="margin-bottom:16px"><input id="search" class="field" placeholder="Søk navn eller brukernavn…" style="max-width:340px;height:42px;border-radius:8px" /></div>`
     : '';
   const page = el(`<div class="page">${searchBar}
-    <div id="bulkbar" style="display:none;align-items:center;gap:14px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 16px;margin-bottom:14px">
-      <span id="bulkcount" style="font-weight:700"></span>
+    <div id="bulkbar" style="display:none;align-items:center;gap:14px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:11px 16px;margin-bottom:14px">
+      <span id="bulkcount" style="font-weight:500"></span>
       <div style="flex:1"></div>
-      <button id="bulkclear" class="btn btn-ghost" style="height:38px;padding:0 14px;font-size:13.5px">Fjern valg</button>
-      ${kanOpprette ? '<button id="bulkdel" class="btn" style="height:38px;padding:0 16px;font-size:13.5px;background:var(--red);color:#fff">Slett valgte</button>' : ''}
+      <button id="bulkclear" class="btn btn-ghost" style="height:38px;padding:0 14px;font-size:14px">Fjern valg</button>
+      ${kanOpprette ? '<button id="bulkdel" class="btn" style="height:38px;padding:0 16px;font-size:14px;background:var(--red);color:#fff">Slett valgte</button>' : ''}
     </div>
-    <div id="table" style="background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden"></div>
+    <div id="table" style="background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden"></div>
     ${isStudent && kanOpprette ? `
-    <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 24px;margin-top:22px">
+    <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin-top:22px">
       <div style="flex:1;min-width:260px">
-        <div style="font-size:15px;font-weight:800">Nytt skoleår</div>
-        <div style="font-size:13.5px;color:var(--muted-2);line-height:1.5;margin-top:3px">Sletter elevene i VG3, flytter resten ett trinn opp og legger inn de nye VG1-elevene. Du får se og rette alt før noe skjer.</div>
+        <div style="font-size:15px;font-weight:600">Nytt skoleår</div>
+        <div style="font-size:14px;color:var(--muted-2);line-height:1.5;margin-top:3px">Sletter elevene i VG3, flytter resten ett trinn opp og legger inn de nye VG1-elevene. Du får se og rette alt før noe skjer.</div>
       </div>
-      <button id="nyttSkoleår" class="btn btn-ghost" style="height:44px;padding:0 18px;font-size:14.5px;white-space:nowrap">Gjør klar til nytt skoleår</button>
+      <button id="nyttSkoleår" class="btn btn-ghost" style="height:44px;padding:0 18px;font-size:14px;white-space:nowrap">Gjør klar til nytt skoleår</button>
     </div>` : ''}</div>`);
   main.appendChild(page);
   page.querySelector('#nyttSkoleår')?.addEventListener('click', () => nyttSkoleårModal(users, load));
@@ -485,18 +483,18 @@ async function renderUserList(main, cfg) {
     page.querySelector('#table').innerHTML = `
       <div class="th" style="grid-template-columns:${cols};gap:12px">${headCells}</div>
       ${rows.map((u) => `
-        <div class="tr" style="grid-template-columns:${cols};gap:12px;${u.active ? '' : 'opacity:.62'}${selected.has(u.id) ? ';background:#f4f6fa' : ''}">
+        <div class="tr" style="grid-template-columns:${cols};gap:12px;${u.active ? '' : 'opacity:.62'}${selected.has(u.id) ? ';background:var(--surface)' : ''}">
           <div><input type="checkbox" data-sel="${u.id}" ${selected.has(u.id) ? 'checked' : ''} ${u.id === user.id ? 'disabled' : ''} style="width:18px;height:18px;cursor:pointer" /></div>
-          <div style="font-size:14.5px;font-weight:700">${esc(u.fullName)}${u.id === user.id ? ' <span style="font-size:11px;font-weight:700;color:var(--muted-2)">(deg)</span>' : ''}</div>
+          <div style="font-size:14px;font-weight:500">${esc(u.fullName)}${u.id === user.id ? ' <span style="font-size:11px;font-weight:400;color:var(--muted-2)">(deg)</span>' : ''}</div>
           <div style="font-size:14px;color:var(--slate)">${esc(u.username)}</div>
           ${isStudent ? `<div style="font-size:14px;color:var(--slate)">${esc(u.className || '–')}</div>
           <div style="font-size:14px;color:var(--slate)">${u.homeDweller
-            ? '<span class="pill" style="background:#f2f4f6;color:var(--muted-2)">Hjemmeboer</span>'
+            ? '<span class="pill" style="background:var(--tint);color:var(--muted-2)">Hjemmeboer</span>'
             : esc((u.dorm || '–') + (u.room ? ' · ' + u.room : ''))}</div>`
           : `<div>${u.superadmin
-              ? '<span class="pill" style="background:#e7edf5;color:var(--navy)">Superbruker</span>'
-              : '<span style="font-size:13px;color:var(--muted-2);font-weight:600">Administrator</span>'}</div>`}
-          <div>${u.active ? '<span class="pill pill-green">Aktiv</span>' : '<span class="pill pill-grey">Deaktivert</span>'}</div>
+              ? '<span class="pill" style="background:var(--tint);color:var(--plum)">Superbruker</span>'
+              : '<span style="font-size:13px;color:var(--muted-2);font-weight:400">Administrator</span>'}</div>`}
+          <div>${u.active ? '<span class="status green">Aktiv</span>' : '<span class="status">Deaktivert</span>'}</div>
           <div style="text-align:right"><button data-edit="${u.id}" title="Rediger" style="background:none;border:none;color:var(--muted-2);cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4Z"/></svg></button></div>
         </div>`).join('') || '<div style="padding:26px;color:var(--muted-2)">Ingen treff.</div>'}`;
 
@@ -512,7 +510,7 @@ async function renderUserList(main, cfg) {
     page.querySelectorAll('[data-sel]').forEach((cb) => cb.addEventListener('change', () => {
       const id = Number(cb.dataset.sel);
       if (cb.checked) selected.add(id); else selected.delete(id);
-      cb.closest('.tr').style.background = cb.checked ? '#f4f6fa' : '';
+      cb.closest('.tr').style.background = cb.checked ? 'var(--surface)' : '';
       updateBulk();
     }));
     const selAll = page.querySelector('#selAll');
@@ -564,36 +562,36 @@ function userModal(existing, onSaved, cfg) {
   const instrumentOptions = optionsHTML(INSTRUMENTS, 'Velg instrument…', existing?.instrument);
   const studentFields = isStudent ? `
         <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-top:16px">
-          <div><label class="field-label">Klasse</label><select class="field field-sm" name="className" style="background:#f7f8fa">${classOptions}</select></div>
-          <div><label class="field-label">Internat</label><select class="field field-sm" name="dorm" style="background:#f7f8fa">${dormOptions}</select></div>
+          <div><label class="field-label">Klasse</label><select class="field field-sm" name="className" style="background:var(--surface)">${classOptions}</select></div>
+          <div><label class="field-label">Internat</label><select class="field field-sm" name="dorm" style="background:var(--surface)">${dormOptions}</select></div>
           <div><label class="field-label">Rom</label><input class="field field-sm" name="room" value="${existing?.room || ''}" placeholder="9" /></div>
         </div>
         <div style="margin-top:16px">
           <label class="field-label">Hovedinstrument</label>
-          <select class="field field-sm" name="instrument" style="background:#f7f8fa">${instrumentOptions}</select>
+          <select class="field field-sm" name="instrument" style="background:var(--surface)">${instrumentOptions}</select>
         </div>
-        <label style="display:flex;align-items:flex-start;gap:11px;margin-top:16px;padding:14px 16px;background:#f7f8fa;border-radius:12px;cursor:pointer">
+        <label style="display:flex;align-items:flex-start;gap:11px;margin-top:16px;padding:14px 16px;background:var(--surface);border-radius:8px;cursor:pointer">
           <input type="checkbox" name="homeDweller" ${existing?.homeDweller ? 'checked' : ''} style="width:18px;height:18px;margin-top:2px;flex:0 0 auto" />
           <span>
-            <span style="display:block;font-size:14.5px;font-weight:700;color:var(--slate)">Hjemmeboer</span>
+            <span style="display:block;font-size:14px;font-weight:500;color:var(--slate)">Hjemmeboer</span>
             <span style="display:block;font-size:13px;color:var(--muted-2);margin-top:2px;line-height:1.5">Bor hjemme og sover aldri på internatet. Eleven står permanent som «hjemme» og telles ikke med på brannlisten – verken som til stede eller savnet – står som at eleven ikke spiser middag på skolen, og får ingen påminnelser om å krysse av.</span>
           </span>
         </label>` : '';
   // Superbruker gjelder bare administratorer. Vises til superbrukere; en vanlig
   // administrator kommer uansett ikke inn på denne siden.
   const adminFields = !isStudent && user.superadmin ? `
-        <label style="display:flex;align-items:flex-start;gap:11px;margin-top:18px;padding:14px 16px;background:#f7f8fa;border-radius:12px;cursor:pointer">
+        <label style="display:flex;align-items:flex-start;gap:11px;margin-top:18px;padding:14px 16px;background:var(--surface);border-radius:8px;cursor:pointer">
           <input type="checkbox" name="superadmin" ${existing?.superadmin ? 'checked' : ''} style="width:18px;height:18px;margin-top:2px;flex:0 0 auto" />
           <span>
-            <span style="display:block;font-size:14.5px;font-weight:700;color:var(--slate)">Superbruker</span>
+            <span style="display:block;font-size:14px;font-weight:500;color:var(--slate)">Superbruker</span>
             <span style="display:block;font-size:13px;color:var(--muted-2);margin-top:2px;line-height:1.5">Kan endre innstillingene, og opprette, redigere og slette både elever og administratorer. Uten dette får kontoen de daglige sidene – brannliste, andakt, gjester, kjøkken, internat og øvekonkurransen.</span>
           </span>
         </label>` : '';
   const bg = el(`
     <div class="modal-bg"><div class="modal">
-      <div style="display:flex;align-items:center;justify-content:space-between;padding:22px 26px 18px;border-bottom:1px solid #eef0f3">
-        <div><div style="font-size:20px;font-weight:800;letter-spacing:-.02em">${isEdit ? 'Rediger ' + noun : 'Legg til ' + noun}</div>
-          <div style="font-size:13px;color:var(--muted-2);font-weight:600">${isStudent ? 'Kun admin oppretter kontoer – ingen selvregistrering.' : 'Administratorer har full tilgang til systemet.'}</div></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:22px 26px 18px;border-bottom:1px solid var(--line)">
+        <div><div style="font-size:20px;font-weight:600;">${isEdit ? 'Rediger ' + noun : 'Legg til ' + noun}</div>
+          <div style="font-size:13px;color:var(--muted-2);font-weight:400">${isStudent ? 'Kun admin oppretter kontoer – ingen selvregistrering.' : 'Administratorer har full tilgang til systemet.'}</div></div>
         <button id="close" style="background:none;border:none;cursor:pointer;color:var(--muted-2)"><span style="width:22px;height:22px;display:block">${icon.x}</span></button>
       </div>
       <form id="uf" style="padding:22px 26px">
@@ -605,14 +603,14 @@ function userModal(existing, onSaved, cfg) {
         </div>
         ${studentFields}
         ${adminFields}
-        ${isEdit ? `<label style="display:flex;align-items:center;gap:9px;margin-top:18px;font-size:14px;font-weight:600;color:var(--slate)"><input type="checkbox" name="active" ${existing.active ? 'checked' : ''} style="width:18px;height:18px" />Aktiv konto</label>` : ''}
-        <p id="uerr" style="color:var(--red-ink);font-size:14px;font-weight:600;margin:14px 0 0;display:none"></p>
+        ${isEdit ? `<label style="display:flex;align-items:center;gap:9px;margin-top:18px;font-size:14px;font-weight:500;color:var(--slate)"><input type="checkbox" name="active" ${existing.active ? 'checked' : ''} style="width:18px;height:18px" />Aktiv konto</label>` : ''}
+        <p id="uerr" style="color:var(--red-ink);font-size:14px;font-weight:500;margin:14px 0 0;display:none"></p>
       </form>
-      <div style="display:flex;align-items:center;gap:12px;padding:16px 26px 22px;border-top:1px solid #eef0f3">
-        ${canDelete ? `<button id="delete" class="btn" style="height:46px;padding:0 18px;font-size:14.5px;background:#fff;color:var(--red-ink);border:1.5px solid #f0c4c0">${nav.trash}Slett</button>` : ''}
+      <div style="display:flex;align-items:center;gap:12px;padding:16px 26px 22px;border-top:1px solid var(--line)">
+        ${canDelete ? `<button id="delete" class="btn" style="height:46px;padding:0 18px;font-size:14px;background:#fff;color:var(--red-ink);border:1px solid var(--red-line)">${nav.trash}Slett</button>` : ''}
         <div style="flex:1"></div>
-        <button id="cancel" class="btn btn-ghost" style="height:46px;padding:0 22px;font-size:14.5px">Avbryt</button>
-        <button id="save" class="btn btn-primary" style="height:46px;padding:0 22px;font-size:14.5px">${isEdit ? 'Lagre' : 'Opprett ' + noun}</button>
+        <button id="cancel" class="btn btn-ghost" style="height:46px;padding:0 22px;font-size:14px">Avbryt</button>
+        <button id="save" class="btn btn-primary" style="height:46px;padding:0 22px;font-size:14px">${isEdit ? 'Lagre' : 'Opprett ' + noun}</button>
       </div>
     </div></div>`);
   document.body.appendChild(bg);
@@ -685,17 +683,17 @@ const bulkCols = (isStudent) => (isStudent ? BULK_COLS_STUDENT : BULK_COLS_ADMIN
 function bulkRowHTML(isStudent, classes = CLASSES) {
   const rmBtn = `<button type="button" class="rm-row" title="Fjern rad" style="background:none;border:none;cursor:pointer;color:var(--muted-2)"><span style="width:18px;height:18px;display:block">${icon.x}</span></button>`;
   const studentFields = isStudent ? `
-      <select class="field field-sm" name="className" style="background:#f7f8fa">${optionsHTML(classes, 'Klasse', '')}</select>
-      <select class="field field-sm" name="dorm" style="background:#f7f8fa">${optionsHTML(DORMS, 'Internat', '')}</select>
+      <select class="field field-sm" name="className" style="background:var(--surface)">${optionsHTML(classes, 'Klasse', '')}</select>
+      <select class="field field-sm" name="dorm" style="background:var(--surface)">${optionsHTML(DORMS, 'Internat', '')}</select>
       <input class="field field-sm" name="room" placeholder="Rom" />
-      <select class="field field-sm" name="instrument" style="background:#f7f8fa">${optionsHTML(INSTRUMENTS, 'Instrument', '')}</select>
+      <select class="field field-sm" name="instrument" style="background:var(--surface)">${optionsHTML(INSTRUMENTS, 'Instrument', '')}</select>
       <label title="Bor hjemme – står ikke på brannlisten" style="display:flex;align-items:center;justify-content:center;cursor:pointer">
         <input type="checkbox" name="homeDweller" style="width:18px;height:18px" />
       </label>` : '';
   // Administratorer velges som superbruker allerede ved opprettelsen, så man
   // slipper å opprette først og gi tilgang etterpå.
   const adminFields = isStudent ? '' : `
-      <label style="display:flex;align-items:center;gap:9px;font-size:13.5px;font-weight:600;color:var(--slate);cursor:pointer">
+      <label style="display:flex;align-items:center;gap:9px;font-size:14px;font-weight:500;color:var(--slate);cursor:pointer">
         <input type="checkbox" name="superadmin" style="width:18px;height:18px;flex:0 0 auto" />Superbruker
       </label>`;
   return `
@@ -728,21 +726,21 @@ function parseBulkRows(rowsEl, isStudent) {
 // VG1 når det er neste skoleårs elever som leses inn.
 function importBoxHTML(classes) {
   return `
-        <div style="background:#eef4fb;border:1px solid #d7e4f4;border-radius:10px;padding:12px 14px;margin-bottom:18px">
-          <div style="font-size:13.5px;font-weight:800;margin-bottom:2px">Importer fra Excel</div>
-          <div style="font-size:12.5px;color:var(--muted-2);line-height:1.5;margin-bottom:10px">Last opp elevlista, så fylles radene under ut. Du kan rette dem før du oppretter.</div>
+        <div style="background:var(--tint);border:1px solid var(--line-2);border-radius:8px;padding:12px 14px;margin-bottom:18px">
+          <div style="font-size:14px;font-weight:600;margin-bottom:2px">Importer fra Excel</div>
+          <div style="font-size:13px;color:var(--muted-2);line-height:1.5;margin-bottom:10px">Last opp elevlista, så fylles radene under ut. Du kan rette dem før du oppretter.</div>
           <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px">
-            <label style="display:flex;gap:8px;align-items:flex-start;font-size:12.5px;line-height:1.45;cursor:pointer">
+            <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.45;cursor:pointer">
               <input type="radio" name="bxmode" value="mal" checked style="margin-top:2px" />
               <span><b>Arket følger malen</b> – leses på skolens egen server. Ingenting sendes til OpenAI.</span>
             </label>
-            <label style="display:flex;gap:8px;align-items:flex-start;font-size:12.5px;line-height:1.45;cursor:pointer">
+            <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.45;cursor:pointer">
               <input type="radio" name="bxmode" value="ai" style="margin-top:2px" />
               <span><b>Tolk arket med OpenAI</b> – for ark som ikke følger malen. Bare de første radene sendes til OpenAI, som svarer med hvilken kolonne som er hva. Elevopplysningene i resten av arket sendes ikke ut.</span>
             </label>
           </div>
-          <details style="font-size:12.5px;line-height:1.55;background:#fff;border:1px solid #d7e4f4;border-radius:8px;padding:8px 12px;margin-bottom:10px">
-            <summary style="cursor:pointer;font-weight:800">Slik skal Excel-malen se ut</summary>
+          <details style="font-size:13px;line-height:1.55;background:#fff;border:1px solid var(--line-2);border-radius:6px;padding:8px 12px;margin-bottom:10px">
+            <summary style="cursor:pointer;font-weight:600">Slik skal Excel-malen se ut</summary>
             <ol style="margin:8px 0 0;padding-left:18px">
               <li><b>Rad 1 er overskriftsraden</b>, og skal inneholde postene – skriv dem nøyaktig slik:
                   <b>Navn</b>, <b>Klasse</b>, <b>Internat</b>, <b>Rom</b>, <b>Hovedinstrument</b>, <b>Hjemmeboer</b>.</li>
@@ -763,10 +761,10 @@ function importBoxHTML(classes) {
           </details>
           <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
             <input type="file" id="bxlsx" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="font-size:13px" />
-            <button type="button" class="btn btn-ghost" id="bxlsxRead" style="height:38px;padding:0 16px;font-size:13.5px">Les inn fra Excel</button>
-            <button type="button" class="btn btn-ghost" id="bxlsxMal" style="height:38px;padding:0 16px;font-size:13.5px">Last ned mal</button>
+            <button type="button" class="btn btn-ghost" id="bxlsxRead" style="height:38px;padding:0 16px;font-size:14px">Les inn fra Excel</button>
+            <button type="button" class="btn btn-ghost" id="bxlsxMal" style="height:38px;padding:0 16px;font-size:14px">Last ned mal</button>
           </div>
-          <div id="bximport" style="font-size:12.5px;margin-top:9px;display:none"></div>
+          <div id="bximport" style="font-size:13px;margin-top:9px;display:none"></div>
         </div>`;
 }
 
@@ -836,7 +834,7 @@ function bindStudentImport(bg, { rowsEl, addRow, updateCount, classes }) {
       const n = d.students.length;
       let html = `<b>Fant ${n} ${n === 1 ? 'ny elev' : 'nye elever'}.</b> Sjekk radene under før du oppretter.`;
       if (d.existing.length) html += `<br>${d.existing.length} fantes allerede og ble utelatt: ${d.existing.map(esc).join(', ')}.`;
-      showNote(html, 'var(--navy)');
+      showNote(html, 'var(--plum)');
     } catch (ex) { showNote(esc(ex.message), 'var(--red-ink)'); }
     finally { btn.disabled = false; btn.textContent = old; }
   });
@@ -862,23 +860,23 @@ function bulkAddModal(cfg, onSaved) {
        <span></span>`;
   const bg = el(`
     <div class="modal-bg"><div class="modal" style="width:${isStudent ? 780 : 520}px">
-      <div style="display:flex;align-items:center;justify-content:space-between;padding:22px 26px 18px;border-bottom:1px solid #eef0f3">
-        <div><div style="font-size:20px;font-weight:800;letter-spacing:-.02em">Legg til flere ${unit}</div>
-          <div style="font-size:13px;color:var(--muted-2);font-weight:600">Én rad per ${isStudent ? 'elev' : 'administrator'}. Brukernavn og passord lages automatisk.</div></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:22px 26px 18px;border-bottom:1px solid var(--line)">
+        <div><div style="font-size:20px;font-weight:600;">Legg til flere ${unit}</div>
+          <div style="font-size:13px;color:var(--muted-2);font-weight:400">Én rad per ${isStudent ? 'elev' : 'administrator'}. Brukernavn og passord lages automatisk.</div></div>
         <button id="close" style="background:none;border:none;cursor:pointer;color:var(--muted-2)"><span style="width:22px;height:22px;display:block">${icon.x}</span></button>
       </div>
       <div id="body" style="padding:22px 26px">
         ${isStudent ? importBoxHTML(CLASSES) : ''}
         <div style="display:grid;grid-template-columns:${bulkCols(isStudent)};gap:8px;margin-bottom:6px">${headLabels}</div>
         <div id="rows" style="max-height:340px;overflow-y:auto;padding-right:2px"></div>
-        <button type="button" id="addrow" class="btn btn-ghost" style="height:38px;padding:0 16px;font-size:13.5px;margin-top:4px">+ Legg til rad</button>
-        <p id="berr" style="color:var(--red-ink);font-size:14px;font-weight:600;margin:14px 0 0;display:none"></p>
+        <button type="button" id="addrow" class="btn btn-ghost" style="height:38px;padding:0 16px;font-size:14px;margin-top:4px">+ Legg til rad</button>
+        <p id="berr" style="color:var(--red-ink);font-size:14px;font-weight:500;margin:14px 0 0;display:none"></p>
       </div>
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 26px 22px;border-top:1px solid #eef0f3">
-        <span id="cnt" style="font-size:14px;color:var(--muted-2);font-weight:600">${antall(0)}</span>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 26px 22px;border-top:1px solid var(--line)">
+        <span id="cnt" style="font-size:14px;color:var(--muted-2);font-weight:400">${antall(0)}</span>
         <div style="display:flex;gap:12px">
-          <button id="cancel" class="btn btn-ghost" style="height:46px;padding:0 22px;font-size:14.5px">Avbryt</button>
-          <button id="create" class="btn btn-primary" style="height:46px;padding:0 22px;font-size:14.5px">Opprett ${nounCap}</button>
+          <button id="cancel" class="btn btn-ghost" style="height:46px;padding:0 22px;font-size:14px">Avbryt</button>
+          <button id="create" class="btn btn-primary" style="height:46px;padding:0 22px;font-size:14px">Opprett ${nounCap}</button>
         </div>
       </div>
     </div></div>`);
@@ -922,19 +920,18 @@ function bulkResultView(bg, result, antall, onSaved, opts = {}) {
   bg.dataset.lukkSperre = '1';
   bg.querySelector('#body').innerHTML = `
     <div style="text-align:center;padding:6px 0 4px">
-      <div style="width:64px;height:64px;border-radius:50%;background:var(--green-bg);color:var(--green);display:flex;align-items:center;justify-content:center;margin:0 auto 12px"><span style="width:34px;height:34px">${icon.check}</span></div>
-      <div style="font-size:20px;font-weight:800">${opts.tittel || `${antall(created.length)} opprettet`}</div>
-      ${opts.ekstra ? `<p style="font-size:14px;color:var(--slate);font-weight:600;line-height:1.5;margin:8px 0 0">${opts.ekstra}</p>` : ''}
+      <div style="font-size:20px;font-weight:600">${opts.tittel || `${antall(created.length)} opprettet`}</div>
+      ${opts.ekstra ? `<p style="font-size:14px;color:var(--slate);font-weight:500;line-height:1.5;margin:8px 0 0">${opts.ekstra}</p>` : ''}
       ${created.length ? `<p style="font-size:14px;color:var(--muted);line-height:1.5;margin:8px 0 0">Passordene ${created.length === 1 ? 'til den nye eleven vises' : 'vises'} <b>kun nå</b>. Last ned brukerkortene og del dem ut.</p>` : ''}
     </div>
-    ${errors.length ? `<div style="background:var(--amber-bg);color:var(--amber-ink);border:1px solid #f0dca0;border-radius:10px;padding:10px 14px;font-size:13px;font-weight:600;margin:16px 0 0">${errors.length} linjer ble hoppet over: ${errors.map((e) => 'linje ' + e.line + (e.fullName ? ' (' + e.fullName + ')' : '')).join(', ')}</div>` : ''}`;
+    ${errors.length ? `<div style="background:var(--amber-bg);color:var(--amber-ink);border:1px solid var(--amber-line);border-radius:8px;padding:10px 14px;font-size:13px;font-weight:500;margin:16px 0 0">${errors.length} linjer ble hoppet over: ${errors.map((e) => 'linje ' + e.line + (e.fullName ? ' (' + e.fullName + ')' : '')).join(', ')}</div>` : ''}`;
   // Bytt ut bunnknappene
   const footer = bg.querySelector('#body').nextElementSibling;
   footer.innerHTML = `
     <div></div>
     <div style="display:flex;gap:12px">
-      <button id="done" class="btn btn-ghost" style="height:46px;padding:0 22px;font-size:14.5px">Lukk</button>
-      ${created.length ? `<button id="cards" class="btn btn-primary" style="height:46px;padding:0 22px;font-size:14.5px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:2px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>Skriv ut brukerkort</button>` : ''}
+      <button id="done" class="btn btn-ghost" style="height:46px;padding:0 22px;font-size:14px">Lukk</button>
+      ${created.length ? `<button id="cards" class="btn btn-primary" style="height:46px;padding:0 22px;font-size:14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:2px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>Skriv ut brukerkort</button>` : ''}
     </div>`;
   const lukk = () => { bg.remove(); onSaved(); };
   footer.querySelector('#done').addEventListener('click', lukk);
@@ -985,46 +982,46 @@ function nyttSkoleårModal(alleBrukere, onSaved) {
        <span></span>`;
   const bg = el(`
     <div class="modal-bg"><div class="modal" style="width:860px">
-      <div style="display:flex;align-items:center;justify-content:space-between;padding:22px 26px 18px;border-bottom:1px solid #eef0f3">
-        <div><div style="font-size:20px;font-weight:800;letter-spacing:-.02em">Gjør klar til nytt skoleår</div>
-          <div id="sub" style="font-size:13px;color:var(--muted-2);font-weight:600">Steg 1 av 2 · Nye elever i VG1</div></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:22px 26px 18px;border-bottom:1px solid var(--line)">
+        <div><div style="font-size:20px;font-weight:600;">Gjør klar til nytt skoleår</div>
+          <div id="sub" style="font-size:13px;color:var(--muted-2);font-weight:400">Steg 1 av 2 · Nye elever i VG1</div></div>
         <button id="close" style="background:none;border:none;cursor:pointer;color:var(--muted-2)"><span style="width:22px;height:22px;display:block">${icon.x}</span></button>
       </div>
       <div id="body" style="padding:22px 26px;max-height:calc(100vh - 230px);overflow-y:auto">
         <div id="steg1">
-          <div style="background:var(--amber-bg);border:1px solid #f0dca0;border-radius:10px;padding:12px 14px;margin-bottom:18px;font-size:13.5px;line-height:1.55">
-            <div style="font-weight:800;margin-bottom:4px">Dette skjer når du godkjenner</div>
+          <div style="background:var(--amber-bg);border:1px solid var(--amber-line);border-radius:8px;padding:12px 14px;margin-bottom:18px;font-size:14px;line-height:1.55">
+            <div style="font-weight:600;margin-bottom:4px">Dette skjer når du godkjenner</div>
             <ul style="margin:0;padding-left:18px">
               <li><b>${antall(nFerdig)} i VG3</b> slettes, med alle registreringer (brannliste, andakt, øving).</li>
               <li><b>${antall(nOpp)}</b> flyttes ett trinn opp: VG1 → VG2 og VG2 → VG3.</li>
               ${ukjente.length ? `<li><b>${antall(ukjente.length)}</b> har ingen kjent klasse og blir stående som nå: ${ukjente.map((u) => esc(u.fullName)).join(', ')}.</li>` : ''}
               <li>De nye VG1-elevene under opprettes med brukernavn og passord.</li>
             </ul>
-            <div style="margin-top:6px;color:var(--amber-ink);font-weight:700">Ingenting skjer før du har sett og godkjent forhåndsvisningen i neste steg.</div>
+            <div style="margin-top:6px;color:var(--amber-ink);font-weight:500">Ingenting skjer før du har sett og godkjent forhåndsvisningen i neste steg.</div>
           </div>
-          <div style="font-size:15px;font-weight:800;margin-bottom:8px">Nye elever i VG1</div>
+          <div style="font-size:15px;font-weight:600;margin-bottom:8px">Nye elever i VG1</div>
           ${importBoxHTML(VG1_CLASSES)}
         </div>
         <div id="steg2" style="display:none">
-          <div id="planSum" style="font-size:14px;font-weight:700;color:var(--navy);margin-bottom:12px"></div>
-          <div style="font-size:15px;font-weight:800;margin-bottom:8px">Elever som finnes i dag</div>
-          <div id="planTable" style="border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:22px"></div>
-          <div style="font-size:15px;font-weight:800;margin-bottom:8px">Nye elever i VG1</div>
+          <div id="planSum" style="font-size:14px;font-weight:500;color:var(--plum);margin-bottom:12px"></div>
+          <div style="font-size:15px;font-weight:600;margin-bottom:8px">Elever som finnes i dag</div>
+          <div id="planTable" style="border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:22px"></div>
+          <div style="font-size:15px;font-weight:600;margin-bottom:8px">Nye elever i VG1</div>
         </div>
         <div id="nyeElever">
           <div style="display:grid;grid-template-columns:${BULK_COLS_STUDENT};gap:8px;margin-bottom:6px">${headLabels}</div>
           <div id="rows" style="max-height:340px;overflow-y:auto;padding-right:2px"></div>
-          <button type="button" id="addrow" class="btn btn-ghost" style="height:38px;padding:0 16px;font-size:13.5px;margin-top:4px">+ Legg til rad</button>
+          <button type="button" id="addrow" class="btn btn-ghost" style="height:38px;padding:0 16px;font-size:14px;margin-top:4px">+ Legg til rad</button>
         </div>
-        <p id="berr" style="color:var(--red-ink);font-size:14px;font-weight:600;margin:14px 0 0;display:none"></p>
+        <p id="berr" style="color:var(--red-ink);font-size:14px;font-weight:500;margin:14px 0 0;display:none"></p>
       </div>
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 26px 22px;border-top:1px solid #eef0f3">
-        <span id="cnt" style="font-size:14px;color:var(--muted-2);font-weight:600"></span>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 26px 22px;border-top:1px solid var(--line)">
+        <span id="cnt" style="font-size:14px;color:var(--muted-2);font-weight:400"></span>
         <div style="display:flex;gap:12px">
-          <button id="cancel" class="btn btn-ghost" style="height:46px;padding:0 22px;font-size:14.5px">Avbryt</button>
-          <button id="back" class="btn btn-ghost" style="height:46px;padding:0 22px;font-size:14.5px;display:none">Tilbake</button>
-          <button id="next" class="btn btn-primary" style="height:46px;padding:0 22px;font-size:14.5px">Vis forhåndsvisning</button>
-          <button id="apply" class="btn" style="height:46px;padding:0 22px;font-size:14.5px;background:var(--red);color:#fff;display:none">Godkjenn og gjennomfør</button>
+          <button id="cancel" class="btn btn-ghost" style="height:46px;padding:0 22px;font-size:14px">Avbryt</button>
+          <button id="back" class="btn btn-ghost" style="height:46px;padding:0 22px;font-size:14px;display:none">Tilbake</button>
+          <button id="next" class="btn btn-primary" style="height:46px;padding:0 22px;font-size:14px">Vis forhåndsvisning</button>
+          <button id="apply" class="btn" style="height:46px;padding:0 22px;font-size:14px;background:var(--red);color:#fff;display:none">Godkjenn og gjennomfør</button>
         </div>
       </div>
     </div></div>`);
@@ -1070,7 +1067,7 @@ function nyttSkoleårModal(alleBrukere, onSaved) {
     const valg = (u) => {
       const v = plan.get(u.id);
       const opt = (val, label) => `<option value="${val}" ${v === val ? 'selected' : ''}>${label}</option>`;
-      return `<select class="field field-sm" data-plan="${u.id}" style="background:${v === SLETT ? 'var(--red-bg)' : '#f7f8fa'};font-weight:600">
+      return `<select class="field field-sm" data-plan="${u.id}" style="background:${v === SLETT ? 'var(--red-bg)' : 'var(--surface)'};font-weight:500">
         ${opt(SLETT, 'Slett elev')}${CLASSES.map((c) => opt(c, c)).join('')}${opt('', 'Uten klasse')}
       </select>`;
     };
@@ -1078,14 +1075,14 @@ function nyttSkoleårModal(alleBrukere, onSaved) {
       <div class="th" style="grid-template-columns:${cols};gap:12px;padding:12px 18px"><div>Navn</div><div>Klasse nå</div><div>Status</div><div>Etter skoleårsskiftet</div></div>
       ${sortert.map((u) => `
         <div class="tr" data-rad="${u.id}" style="grid-template-columns:${cols};gap:12px;padding:9px 18px;${u.active ? '' : 'opacity:.62'}">
-          <div style="font-size:14px;font-weight:700">${esc(u.fullName)}</div>
+          <div style="font-size:14px;font-weight:500">${esc(u.fullName)}</div>
           <div style="font-size:14px;color:var(--slate)">${esc(u.className || '–')}</div>
-          <div>${u.active ? '<span class="pill pill-green">Aktiv</span>' : '<span class="pill pill-grey">Deaktivert</span>'}</div>
+          <div>${u.active ? '<span class="status green">Aktiv</span>' : '<span class="status">Deaktivert</span>'}</div>
           <div>${valg(u)}</div>
         </div>`).join('') || '<div style="padding:18px;color:var(--muted-2)">Ingen elever finnes fra før.</div>'}`;
     bg.querySelectorAll('[data-plan]').forEach((sel) => sel.addEventListener('change', () => {
       plan.set(Number(sel.dataset.plan), sel.value);
-      sel.style.background = sel.value === SLETT ? 'var(--red-bg)' : '#f7f8fa';
+      sel.style.background = sel.value === SLETT ? 'var(--red-bg)' : 'var(--surface)';
       oppsummer();
     }));
     oppsummer();
@@ -1195,23 +1192,23 @@ async function renderAndakt(main) {
      <button class="btn btn-ghost" id="exportAbsent" style="height:44px;padding:0 18px;font-size:14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>Eksporter ukens fravær (Excel)</button>`);
   const page = el(`
     <div class="page" style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap">
-      <div style="flex:0 0 380px;max-width:100%;background:#fff;border:1px solid var(--line);border-radius:20px;padding:28px;display:flex;flex-direction:column;align-items:center;text-align:center">
+      <div style="flex:0 0 380px;max-width:100%;background:#fff;border:1px solid var(--line);border-radius:10px;padding:28px;display:flex;flex-direction:column;align-items:center;text-align:center">
         <span class="pill pill-green" id="qrPill" style="margin-bottom:6px"><span class="dot" id="qrDot" style="background:var(--green)"></span><span id="qrPillText">Gyldig i dag</span></span>
-        <div style="font-size:16px;font-weight:700;color:var(--slate);margin:8px 0 18px">${formatDateLong(todayStr())}</div>
+        <div style="font-size:16px;font-weight:500;color:var(--slate);margin:8px 0 18px">${formatDateLong(todayStr())}</div>
         <div id="qrLive" style="display:flex;flex-direction:column;align-items:center">
-          <div style="width:244px;height:244px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;box-sizing:border-box"><img id="qr" alt="QR" style="width:100%;height:100%;image-rendering:pixelated" /></div>
+          <div style="width:244px;height:244px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;box-sizing:border-box"><img id="qr" alt="QR" style="width:100%;height:100%;image-rendering:pixelated" /></div>
           <p style="font-size:13px;color:var(--muted-2);line-height:1.5;margin:18px 0 20px;text-align:center">Koden roterer automatisk. Et avfotografert bilde slutter å virke etter noen sekunder.</p>
         </div>
-        <div id="qrClosed" style="display:none;width:244px;min-height:244px;background:var(--soft,#f5f7f9);border:1px dashed var(--line-2);border-radius:16px;padding:20px;box-sizing:border-box;flex-direction:column;align-items:center;justify-content:center;gap:10px;margin-bottom:8px"></div>
+        <div id="qrClosed" style="display:none;width:244px;min-height:244px;background:var(--soft,var(--surface));border:1px dashed var(--line-2);border-radius:10px;padding:20px;box-sizing:border-box;flex-direction:column;align-items:center;justify-content:center;gap:10px;margin-bottom:8px"></div>
         <div style="display:flex;flex-direction:column;gap:10px;width:100%">
           <button class="btn btn-primary" id="screen" style="height:48px">${nav.qr}Åpne storskjerm</button>
           <button class="btn btn-ghost" id="rotate" style="height:48px"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6"/><path d="M20.5 15a9 9 0 1 1-2.1-9.4L23 10"/></svg>Ugyldiggjør koder nå</button>
         </div>
       </div>
-      <div style="flex:1;min-width:320px;background:#fff;border:1px solid var(--line);border-radius:20px;display:flex;flex-direction:column;overflow:hidden">
-        <div style="display:flex;gap:8px;padding:14px 16px;border-bottom:1px solid #eef0f3">
-          <button id="tabPresent" data-view="present" style="flex:1;height:44px;border:none;border-radius:11px;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px">Til stede <span id="countPresent" style="font-weight:800">0</span></button>
-          <button id="tabAbsent" data-view="absent" style="flex:1;height:44px;border:none;border-radius:11px;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px">Ikke møtt <span id="countAbsent" style="font-weight:800">0</span></button>
+      <div style="flex:1;min-width:320px;background:#fff;border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;overflow:hidden">
+        <div style="display:flex;gap:8px;padding:14px 16px;border-bottom:1px solid var(--line)">
+          <button id="tabPresent" data-view="present" style="flex:1;height:44px;border:none;border-radius:8px;font-size:14px;font-weight:500;font-family:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px">Til stede <span id="countPresent" style="font-weight:600">0</span></button>
+          <button id="tabAbsent" data-view="absent" style="flex:1;height:44px;border:none;border-radius:8px;font-size:14px;font-weight:500;font-family:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px">Ikke møtt <span id="countAbsent" style="font-weight:600">0</span></button>
         </div>
         <div id="list" style="overflow:auto;max-height:520px"></div>
       </div>
@@ -1240,7 +1237,7 @@ async function renderAndakt(main) {
             ? { pill: 'Andakten er over', big: 'Andakten er over for i dag', sub: `Registrering var åpen til kl. ${d.closesAt}.` }
             : { pill: 'Ingen andakt', big: 'Ingen andakt i dag', sub: 'Andakt holdes kun på ukedager.' };
         pillText.textContent = m.pill;
-        closed.innerHTML = `<div style="font-size:15px;font-weight:800;color:var(--slate)">${m.big}</div><div style="font-size:13px;color:var(--muted-2);line-height:1.5">${m.sub}</div>`;
+        closed.innerHTML = `<div style="font-size:15px;font-weight:600;color:var(--slate)">${m.big}</div><div style="font-size:13px;color:var(--muted-2);line-height:1.5">${m.sub}</div>`;
       }
     } catch {}
   }
@@ -1256,16 +1253,16 @@ async function renderAndakt(main) {
     const btn = main.querySelector('#exportAbsent'); btn.disabled = true;
     try {
       const week = await api('/api/andakt/week');
-      if (!lastNedAndaktUke(week)) toast('Ingen fravær eller for sent denne uken 🎉');
+      if (!lastNedAndaktUke(week)) toast('Ingen fravær eller for sent denne uken');
     } catch (ex) { toast(ex.message); }
     finally { btn.disabled = false; }
   });
 
   function styleTabs() {
-    tabPresent.style.background = view === 'present' ? 'var(--navy)' : '#f4f5f7';
+    tabPresent.style.background = view === 'present' ? 'var(--plum)' : 'var(--surface)';
     tabPresent.style.color = view === 'present' ? '#fff' : 'var(--slate)';
     // Fremhev "Ikke møtt" i rødt når det er valgt.
-    tabAbsent.style.background = view === 'absent' ? 'var(--red)' : '#f4f5f7';
+    tabAbsent.style.background = view === 'absent' ? 'var(--red)' : 'var(--surface)';
     tabAbsent.style.color = view === 'absent' ? '#fff' : 'var(--slate)';
     page.querySelector('#countPresent').style.color = view === 'present' ? '#fff' : 'var(--green-ink)';
     page.querySelector('#countAbsent').style.color = view === 'absent' ? '#fff' : 'var(--red-ink)';
@@ -1273,7 +1270,7 @@ async function renderAndakt(main) {
 
   // 48×48 – samme trykkflate som statusknappene på brannlisten (Apple HIG: 44pt).
   const andBtn = (uid, set, ic, activeColor, active, title) =>
-    `<button data-uid="${uid}" data-andset="${set}" title="${title}" style="width:48px;height:48px;border-radius:12px;border:1.5px solid ${active ? activeColor : 'var(--line-2)'};background:${active ? activeColor : '#fff'};color:${active ? '#fff' : 'var(--muted-2)'};cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;touch-action:manipulation"><span style="width:22px;height:22px;display:block">${ic}</span></button>`;
+    `<button data-uid="${uid}" data-andset="${set}" title="${title}" style="width:48px;height:48px;border-radius:8px;border:1px solid ${active ? activeColor : 'var(--line-2)'};background:${active ? activeColor : '#fff'};color:${active ? '#fff' : 'var(--muted-2)'};cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;touch-action:manipulation"><span style="width:22px;height:22px;display:block">${ic}</span></button>`;
   const andCtrl = (uid, cur) => `<div style="display:flex;gap:8px;flex:0 0 auto">
     ${andBtn(uid, 'present', icon.check, 'var(--green)', cur === 'present', 'Sett til stede')}
     ${andBtn(uid, 'late', icon.warn, 'var(--amber)', cur === 'late', 'Sett for sent')}
@@ -1296,20 +1293,20 @@ async function renderAndakt(main) {
     }
     if (view === 'present') {
       list.innerHTML = (data.checkins || []).map((c) => `
-        <div style="display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid #f2f4f6">
-          <span style="width:30px;height:30px;border-radius:50%;background:${c.status === 'late' ? 'var(--amber-bg)' : 'var(--green-bg)'};color:${c.status === 'late' ? 'var(--amber)' : 'var(--green)'};display:flex;align-items:center;justify-content:center;flex:0 0 auto"><span style="width:15px;height:15px">${c.status === 'late' ? icon.warn : icon.check}</span></span>
-          <span style="flex:1;min-width:0;font-size:14.5px;font-weight:700">${esc(c.fullName)}</span>
-          <span style="font-size:12.5px;color:var(--muted-2);font-weight:700">${c.status === 'late' ? 'For sent · ' : ''}${formatTime(c.checkedAt)}</span>
+        <div style="display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid var(--line)">
+          <span class="dot" style="background:${c.status === 'late' ? 'var(--amber)' : 'var(--green)'}"></span>
+          <span style="flex:1;min-width:0;font-size:14px;font-weight:500">${esc(c.fullName)}</span>
+          <span style="font-size:13px;color:var(--muted-2);font-weight:400">${c.status === 'late' ? 'For sent · ' : ''}${formatTime(c.checkedAt)}</span>
           ${andCtrl(c.id, c.status)}
         </div>`).join('') || '<div style="padding:26px;color:var(--muted-2)">Ingen har registrert oppmøte ennå.</div>';
     } else {
       list.innerHTML = (data.absentList || []).map((s) => `
-        <div style="display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid #f2f4f6">
-          <span style="width:30px;height:30px;border-radius:50%;background:var(--red-bg);color:var(--red);display:flex;align-items:center;justify-content:center;flex:0 0 auto"><span style="width:15px;height:15px">${icon.x}</span></span>
-          <span style="flex:1;min-width:0;font-size:14.5px;font-weight:700">${esc(s.fullName)}</span>
-          <span style="font-size:12.5px;color:var(--muted-2);font-weight:600">${esc([s.className, s.dorm].filter(Boolean).join(' · '))}</span>
+        <div style="display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid var(--line)">
+          <span class="dot" style="background:var(--red)"></span>
+          <span style="flex:1;min-width:0;font-size:14px;font-weight:500">${esc(s.fullName)}</span>
+          <span style="font-size:13px;color:var(--muted-2);font-weight:400">${esc([s.className, s.dorm].filter(Boolean).join(' · '))}</span>
           ${andCtrl(s.id, null)}
-        </div>`).join('') || '<div style="padding:26px;color:var(--green-ink);font-weight:700">Alle elever har registrert oppmøte 🎉</div>';
+        </div>`).join('') || '<div style="padding:26px;color:var(--green-ink);font-weight:500">Alle elever har registrert oppmøte</div>';
     }
     list.querySelectorAll('[data-andset]').forEach((b) => b.addEventListener('click', () => adminSet(Number(b.dataset.uid), b.dataset.andset)));
   }
@@ -1370,18 +1367,18 @@ async function renderAndaktArkiv(main) {
   main.querySelector('#tilbake').addEventListener('click', () => go('/andakt'));
   const page = el(`<div class="page" style="max-width:900px">
     <div class="kpi" style="padding:8px 24px 20px;margin-bottom:22px">
-      <div style="font-size:17px;font-weight:800;margin:18px 0 2px">Hvor mye arkivet tar vare på</div>
+      <div style="font-size:17px;font-weight:600;margin:18px 0 2px">Hvor mye arkivet tar vare på</div>
       <div style="font-size:13px;color:var(--muted-2);margin-bottom:6px">Rapporten for en uke legges her automatisk når uken er over. Uker eldre enn perioden du velger, fjernes fra arkivet for godt – last dem ned først hvis skolen trenger dem lenger.</div>
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0;border-bottom:1px solid #f0f2f4">
-        <div><div style="font-size:15px;font-weight:700">Behold ukesrapporter</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0;border-bottom:1px solid var(--line)">
+        <div><div style="font-size:15px;font-weight:500">Behold ukesrapporter</div>
           <div style="font-size:13px;color:var(--muted-2);margin-top:2px">12 uker ≈ et halvt skoleår. Den generelle lagringstiden under Innstillinger gjelder uansett som ytre grense.</div></div>
         <div style="display:flex;align-items:center;gap:8px;flex:0 0 auto">
           <input type="number" id="weeks" min="1" max="260" step="1" class="field" style="width:100px;height:46px" />
-          <span style="color:var(--muted-2);font-weight:700;font-size:14px">uker</span>
+          <span style="color:var(--muted-2);font-weight:400;font-size:14px">uker</span>
         </div>
       </div>
       <div style="display:flex;align-items:center;justify-content:flex-end;gap:16px;margin-top:14px">
-        <span id="msg" style="color:var(--green-ink);font-weight:700;display:none">Lagret ✓</span>
+        <span id="msg" style="color:var(--green-ink);font-weight:500;display:none">Lagret</span>
         <button class="btn btn-primary" id="save" style="height:44px;padding:0 22px;font-size:14px">Lagre</button>
       </div>
     </div>
@@ -1400,17 +1397,17 @@ async function renderAndaktArkiv(main) {
 
   // Detaljene for én uke: én bolk per dag med noe å vise.
   function detaljer(uke) {
-    if (!uke) return '<div style="padding:18px 20px;color:var(--muted-2);font-size:13.5px">Henter…</div>';
+    if (!uke) return '<div style="padding:18px 20px;color:var(--muted-2);font-size:14px">Henter…</div>';
     const dager = (uke.days || []).filter((d) => d.absentList.length || d.lateList.length);
-    if (!dager.length) return '<div style="padding:18px 20px;color:var(--green-ink);font-size:13.5px;font-weight:700">Ingen fravær og ingen for sent hele uken 🎉</div>';
+    if (!dager.length) return '<div style="padding:18px 20px;color:var(--green-ink);font-size:14px;font-weight:500">Ingen fravær og ingen for sent hele uken</div>';
     const navn = (n, farge, detalj) => `<div style="display:flex;align-items:baseline;gap:8px;padding:6px 0">
         <span style="width:7px;height:7px;border-radius:50%;background:${farge};flex:0 0 auto;transform:translateY(-1px)"></span>
-        <span style="font-size:14px;font-weight:700">${esc(n)}</span>
-        ${detalj ? `<span style="font-size:12.5px;color:var(--muted-2);font-weight:600">${esc(detalj)}</span>` : ''}
+        <span style="font-size:14px;font-weight:500">${esc(n)}</span>
+        ${detalj ? `<span style="font-size:13px;color:var(--muted-2);font-weight:400">${esc(detalj)}</span>` : ''}
       </div>`;
     return dager.map((d) => `
-      <div style="padding:14px 20px;border-top:1px solid #f2f4f6">
-        <div style="font-size:12.5px;font-weight:800;color:var(--muted-2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px">${formatDateLong(d.sessionDate)}</div>
+      <div style="padding:14px 20px;border-top:1px solid var(--line)">
+        <div style="font-size:13px;font-weight:600;color:var(--muted-2);margin-bottom:4px">${formatDateLong(d.sessionDate)}</div>
         ${d.absentList.map((s) => navn(s.fullName, 'var(--red)', [s.className, s.dorm].filter(Boolean).join(' · '))).join('')}
         ${d.lateList.map((c) => navn(c.fullName, 'var(--amber)', c.minutesLate != null ? `${c.minutesLate} min for sent · kl. ${formatTime(c.checkedAt)}` : `kl. ${formatTime(c.checkedAt)}`)).join('')}
       </div>`).join('');
@@ -1420,8 +1417,8 @@ async function renderAndaktArkiv(main) {
     const liste = page.querySelector('#liste');
     if (!data.reports.length) {
       liste.innerHTML = `<div class="kpi" style="padding:34px 26px;text-align:center">
-        <div style="font-size:15.5px;font-weight:700;margin-bottom:6px">Arkivet er tomt ennå</div>
-        <div style="font-size:13.5px;color:var(--muted-2);line-height:1.55;max-width:520px;margin:0 auto">Rapporten for en uke legges her når uken er ferdig. Uker uten en eneste registrering – ferier, og tiden før appen ble tatt i bruk – hoppes over, siden en rapport der alle står som fraværende ikke sier noe.</div>
+        <div style="font-size:16px;font-weight:500;margin-bottom:6px">Arkivet er tomt ennå</div>
+        <div style="font-size:14px;color:var(--muted-2);line-height:1.55;max-width:520px;margin:0 auto">Rapporten for en uke legges her når uken er ferdig. Uker uten en eneste registrering – ferier, og tiden før appen ble tatt i bruk – hoppes over, siden en rapport der alle står som fraværende ikke sier noe.</div>
       </div>`;
       return;
     }
@@ -1430,14 +1427,14 @@ async function renderAndaktArkiv(main) {
       return `<div class="kpi" style="padding:0;margin-bottom:12px;overflow:hidden">
         <div data-uke="${r.weekStart}" class="arkivrad" style="display:flex;align-items:center;gap:16px;padding:16px 20px;cursor:pointer">
           <div style="flex:1;min-width:0">
-            <div style="font-size:15.5px;font-weight:800">Uke ${r.isoWeek} <span style="font-weight:600;color:var(--muted-2)">· ${formatWeekRange(r.weekStart, r.weekEnd)} ${r.isoYear}</span></div>
-            <div style="font-size:13px;color:${r.absentCount || r.lateCount ? 'var(--muted)' : 'var(--green-ink)'};font-weight:700;margin-top:3px">${statLinje(r)}</div>
+            <div style="font-size:16px;font-weight:600">Uke ${r.isoWeek} <span style="font-weight:400;color:var(--muted-2)">· ${formatWeekRange(r.weekStart, r.weekEnd)} ${r.isoYear}</span></div>
+            <div style="font-size:13px;color:${r.absentCount || r.lateCount ? 'var(--muted)' : 'var(--green-ink)'};font-weight:500;margin-top:3px">${statLinje(r)}</div>
           </div>
-          <button class="btn btn-ghost" data-last="${r.weekStart}" style="height:40px;padding:0 16px;font-size:13.5px;flex:0 0 auto"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>Excel</button>
-          <button class="btn" data-slett="${r.weekStart}" title="Slett uken fra arkivet" style="height:40px;width:40px;padding:0;flex:0 0 auto;background:#fff;color:var(--red-ink);border:1.5px solid #f0c4c0"><span style="width:15px;height:15px;display:block">${nav.trash}</span></button>
+          <button class="btn btn-ghost" data-last="${r.weekStart}" style="height:40px;padding:0 16px;font-size:14px;flex:0 0 auto"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>Excel</button>
+          <button class="btn" data-slett="${r.weekStart}" title="Slett uken fra arkivet" style="height:40px;width:40px;padding:0;flex:0 0 auto;background:#fff;color:var(--red-ink);border:1px solid var(--red-line)"><span style="width:15px;height:15px;display:block">${nav.trash}</span></button>
           <span style="color:var(--muted-2);font-size:15px;flex:0 0 auto;transform:rotate(${åpen ? '180' : '0'}deg)">⌄</span>
         </div>
-        ${åpen ? `<div style="background:#fbfcfd">${detaljer(rapporter.get(r.weekStart))}</div>` : ''}
+        ${åpen ? `<div style="background:var(--surface)">${detaljer(rapporter.get(r.weekStart))}</div>` : ''}
       </div>`;
     }).join('');
 
@@ -1446,7 +1443,7 @@ async function renderAndaktArkiv(main) {
       b.disabled = true;
       try {
         const uke = await hentUke(b.dataset.last);
-        if (!lastNedAndaktUke(uke)) toast('Ingen fravær eller for sent denne uken 🎉');
+        if (!lastNedAndaktUke(uke)) toast('Ingen fravær eller for sent denne uken');
       } catch (ex) { toast(ex.message); }
       finally { b.disabled = false; }
     }));
@@ -1520,32 +1517,31 @@ async function renderKitchen(main) {
     finally { btn.disabled = false; btn.textContent = old; }
   });
 
-  const kpi = (n, txt, color) => `<div class="kpi"><div style="font-size:13px;font-weight:700;color:var(--muted);margin-bottom:8px">${txt}</div><div style="font-size:38px;font-weight:800;color:${color}">${n}</div></div>`;
+  const kpi = (n, txt, color) => `<div class="kpi"><div style="font-size:13px;font-weight:400;color:var(--muted);margin-bottom:8px">${txt}</div><div style="font-size:38px;font-weight:600;color:${color}">${n}</div></div>`;
   // Dagens tall. Feiler oppslaget viser vi bare det – kjøkkentjeneste og
   // ukemeny under skal fortsatt være tilgjengelig.
   const duty = d?.kitchenDuty;
   page.innerHTML = !d ? '<p style="color:var(--muted-2)">Kunne ikke laste middagsoversikten.</p>' : `
-    <div style="display:flex;align-items:center;gap:14px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 18px;margin-bottom:18px">
-      <div style="width:42px;height:42px;border-radius:12px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;flex:0 0 auto">${nav.food}</div>
+    <div style="display:flex;align-items:center;gap:14px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin-bottom:18px">
       <div style="flex:1;min-width:0">
-        <div style="font-size:12.5px;font-weight:700;color:var(--muted-2);text-transform:uppercase;letter-spacing:.05em">Kjøkkentjeneste · uke ${duty.isoWeek}</div>
-        <div style="font-size:15px;font-weight:700;margin-top:2px;color:${duty.students.length ? 'inherit' : 'var(--muted-2)'}">${duty.students.length ? esc(duty.students.map((s) => s.fullName).join(', ')) : 'Ingen elever satt opp denne uken'}</div>
+        <div style="font-size:13px;font-weight:400;color:var(--muted-2);">Kjøkkentjeneste · uke ${duty.isoWeek}</div>
+        <div style="font-size:15px;font-weight:500;margin-top:2px;color:${duty.students.length ? 'inherit' : 'var(--muted-2)'}">${duty.students.length ? esc(duty.students.map((s) => s.fullName).join(', ')) : 'Ingen elever satt opp denne uken'}</div>
       </div>
     </div>
     <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-bottom:22px">
       ${kpi(`${d.eating} <span style="font-size:18px;color:var(--muted-2)">/ ${d.total}</span>`, 'Spiser middag', 'var(--green)')}
       ${kpi(d.total - d.eating, 'Spiser ikke', 'var(--red)')}
     </div>
-    <div style="background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden">
-      <div style="padding:16px 22px;background:#f7f8fa;border-bottom:1px solid var(--line);font-size:16px;font-weight:800">Spiser ikke i dag <span style="font-weight:600;color:var(--muted-2);font-size:13px">(${d.notEating.length})</span></div>
+    <div style="background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden">
+      <div style="padding:16px 22px;background:var(--surface);border-bottom:1px solid var(--line);font-size:16px;font-weight:600">Spiser ikke i dag <span style="font-weight:400;color:var(--muted-2);font-size:13px">(${d.notEating.length})</span></div>
       ${d.notEating.length ? d.notEating.map((n) => `
-        <div style="display:flex;align-items:center;gap:12px;padding:12px 22px;border-bottom:1px solid #f2f4f6">
+        <div style="display:flex;align-items:center;gap:12px;padding:12px 22px;border-bottom:1px solid var(--line)">
           <span class="dot" style="background:var(--red)"></span>
-          <span style="flex:1;font-size:14.5px;font-weight:700">${esc(n.name)}</span>
+          <span style="flex:1;font-size:14px;font-weight:500">${esc(n.name)}</span>
           <span class="pill pill-red">Meldt av</span>
         </div>`).join('') : '<div style="padding:22px;color:var(--muted-2)">Alle spiser middag i dag.</div>'}
     </div>
-    ${d.homeCount ? `<p style="margin:12px 2px 0;font-size:13.5px;color:var(--muted-2);font-weight:600">Tallene gjelder de ${d.total} elevene som spiser på skolen. ${d.homeCount === 1 ? '1 hjemmeboer' : d.homeCount + ' hjemmeboere'} står utenfor og spiser hjemme hver dag.</p>` : ''}`;
+    ${d.homeCount ? `<p style="margin:12px 2px 0;font-size:14px;color:var(--muted-2);font-weight:400">Tallene gjelder de ${d.total} elevene som spiser på skolen. ${d.homeCount === 1 ? '1 hjemmeboer' : d.homeCount + ' hjemmeboere'} står utenfor og spiser hjemme hver dag.</p>` : ''}`;
 
   mountDutyModule(page, 'kitchen');
   mountMenuManager(page);
@@ -1608,25 +1604,25 @@ function signaturTekst(done) {
 // Oppgavebrikken i lister: koden er det admin skriver i regnearket, så den skal
 // være det man ser først.
 function taskChip(task) {
-  if (!task) return '<span style="display:inline-block;background:#eef0f3;color:var(--muted-2);font-size:12px;font-weight:700;padding:2px 8px;border-radius:20px">Uten oppgave</span>';
-  return `<span title="${esc(task.description || '')}" style="display:inline-block;background:#eef4fb;color:var(--navy);border:1px solid #d7e4f4;font-size:12px;font-weight:800;padding:2px 8px;border-radius:20px">${esc(task.code)}<span style="font-weight:600;opacity:.85"> · ${esc(task.title)}</span></span>`;
+  if (!task) return '<span style="display:inline-block;background:var(--line);color:var(--muted-2);font-size:12px;font-weight:400;padding:2px 8px;border-radius:10px">Uten oppgave</span>';
+  return `<span title="${esc(task.description || '')}" style="display:inline-block;background:var(--tint);color:var(--plum);border:1px solid var(--line-2);font-size:12px;font-weight:600;padding:2px 8px;border-radius:10px">${esc(task.code)}<span style="font-weight:500;opacity:.85"> · ${esc(task.title)}</span></span>`;
 }
 
 function mountDutyModule(container, kind, { standalone = false } = {}) {
   const cfg = DUTY_KINDS[kind];
   const card = el(`
     <div style="margin-top:${standalone ? 0 : 26}px">
-      <div style="font-size:17px;font-weight:800;margin-bottom:2px">${cfg.navn}</div>
+      <div style="font-size:17px;font-weight:600;margin-bottom:2px">${cfg.navn}</div>
       <div style="font-size:13px;color:var(--muted-2);margin-bottom:10px">${cfg.hjelp}</div>
-      <div style="display:inline-flex;align-items:center;gap:7px;background:var(--green-bg);color:var(--green-ink,#166534);border-radius:8px;padding:6px 11px;font-size:12.5px;font-weight:700;margin-bottom:14px">
+      <div style="display:inline-flex;align-items:center;gap:7px;background:var(--green-bg);color:var(--green-ink,var(--green-ink));border-radius:6px;padding:6px 11px;font-size:13px;font-weight:500;margin-bottom:14px">
         <span style="width:14px;height:14px;display:block">${icon.check}</span>Lagres automatisk – ingen lagreknapp
       </div>
-      <div style="background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden">
-        <div style="display:flex;align-items:center;gap:12px;padding:14px 18px;background:#f7f8fa;border-bottom:1px solid var(--line)">
+      <div style="background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden">
+        <div style="display:flex;align-items:center;gap:12px;padding:14px 18px;background:var(--surface);border-bottom:1px solid var(--line)">
           <button class="btn btn-ghost" id="prevWeek" title="Forrige uke" style="height:38px;width:38px;padding:0;font-size:16px">‹</button>
           <div style="flex:1;text-align:center">
-            <div id="weekTitle" style="font-size:16px;font-weight:800">Uke –</div>
-            <div id="weekRange" style="font-size:12.5px;color:var(--muted-2);font-weight:600"></div>
+            <div id="weekTitle" style="font-size:16px;font-weight:600">Uke –</div>
+            <div id="weekRange" style="font-size:13px;color:var(--muted-2);font-weight:400"></div>
           </div>
           <button class="btn btn-ghost" id="nextWeek" title="Neste uke" style="height:38px;width:38px;padding:0;font-size:16px">›</button>
         </div>
@@ -1635,27 +1631,27 @@ function mountDutyModule(container, kind, { standalone = false } = {}) {
           ${cfg.hasTasks ? `
           <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
             <label class="field-label" style="margin:0;white-space:nowrap">Legg til på oppgave</label>
-            <select id="dutyTaskPick" class="field" style="height:38px;font-size:13.5px;padding:0 10px"></select>
+            <select id="dutyTaskPick" class="field" style="height:38px;font-size:14px;padding:0 10px"></select>
           </div>` : ''}
           <input type="text" id="dutySearch" class="field" placeholder="Søk opp elev å legge til…" autocomplete="off" style="height:44px" />
-          <div id="dutyResults" style="display:none;position:absolute;left:18px;right:18px;bottom:62px;max-height:260px;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(16,24,40,.14);z-index:20"></div>
+          <div id="dutyResults" style="display:none;position:absolute;left:18px;right:18px;bottom:62px;max-height:260px;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(36,1,22,.14);z-index:20"></div>
         </div>
       </div>
-      <div style="margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px">
-        <div style="font-size:14px;font-weight:800;margin-bottom:4px">Importer fra Excel</div>
-        <div style="font-size:12.5px;color:var(--muted-2);margin-bottom:12px">${cfg.importHjelp}</div>
+      <div style="margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 18px">
+        <div style="font-size:14px;font-weight:600;margin-bottom:4px">Importer fra Excel</div>
+        <div style="font-size:13px;color:var(--muted-2);margin-bottom:12px">${cfg.importHjelp}</div>
         <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px">
-          <label style="display:flex;gap:8px;align-items:flex-start;font-size:12.5px;line-height:1.45;cursor:pointer">
+          <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.45;cursor:pointer">
             <input type="radio" name="dutyMode-${kind}" value="mal" checked style="margin-top:2px" />
             <span><b>Arket følger malen</b> – leses på skolens egen server. Ingenting sendes til OpenAI.</span>
           </label>
-          <label style="display:flex;gap:8px;align-items:flex-start;font-size:12.5px;line-height:1.45;cursor:pointer">
+          <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.45;cursor:pointer">
             <input type="radio" name="dutyMode-${kind}" value="ai" style="margin-top:2px" />
             <span><b>Tolk arket med OpenAI</b> – for ark som ikke følger malen. Da sendes innholdet i arket, altså navnene på elevene som står oppført. Skolens elevliste sendes ikke.</span>
           </label>
         </div>
-        <details style="font-size:12.5px;line-height:1.55;background:#f7f8fa;border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-bottom:12px">
-          <summary style="cursor:pointer;font-weight:800">Slik skal Excel-malen se ut</summary>
+        <details style="font-size:13px;line-height:1.55;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin-bottom:12px">
+          <summary style="cursor:pointer;font-weight:600">Slik skal Excel-malen se ut</summary>
           <ol style="margin:8px 0 0;padding-left:18px">
             ${cfg.hasTasks ? `
             <li><b>Oppgavene nedover, ukene bortover</b> – samme oppsett som vaskelista på veggen. Rad 1 er
@@ -1698,14 +1694,14 @@ function mountDutyModule(container, kind, { standalone = false } = {}) {
         <div id="dutyImportPreview" style="margin-top:14px"></div>
       </div>
       ${cfg.hasTasks ? `
-      <div style="margin-top:26px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px">
+      <div style="margin-top:26px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 18px">
         <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:4px">
-          <div style="font-size:14px;font-weight:800;flex:1">Oppgaver <span id="taskCount" style="font-weight:600;color:var(--muted-2);margin-left:4px"></span></div>
-          <button class="btn btn-ghost" id="taskToggle" aria-expanded="true" aria-controls="taskBody" style="height:38px;padding:0 14px;font-size:13.5px">Skjul ▴</button>
-          <button class="btn btn-primary" id="taskNew" style="height:38px;padding:0 16px;font-size:13.5px">Ny oppgave</button>
+          <div style="font-size:14px;font-weight:600;flex:1">Oppgaver <span id="taskCount" style="font-weight:400;color:var(--muted-2);margin-left:4px"></span></div>
+          <button class="btn btn-ghost" id="taskToggle" aria-expanded="true" aria-controls="taskBody" style="height:38px;padding:0 14px;font-size:14px">Skjul ▴</button>
+          <button class="btn btn-primary" id="taskNew" style="height:38px;padding:0 16px;font-size:14px">Ny oppgave</button>
         </div>
         <div id="taskBody">
-          <div style="font-size:12.5px;color:var(--muted-2);line-height:1.5;margin-bottom:12px">
+          <div style="font-size:13px;color:var(--muted-2);line-height:1.5;margin-bottom:12px">
             Beskriv oppgaven slik den står på vaskelista. Eleven får hele teksten opp i appen, og signerer med
             biometri når jobben er gjort. <b>Koden</b> er den du skriver i «Oppgave»-kolonnen i Excel-turnusen.
           </div>
@@ -1714,11 +1710,11 @@ function mountDutyModule(container, kind, { standalone = false } = {}) {
       </div>` : ''}
       <div id="dutyOversikt">
         <div style="display:flex;align-items:center;gap:12px;margin:22px 0 10px">
-          <div style="font-size:15px;font-weight:800;flex:1">${cfg.hasTasks ? 'Oversikt uke for uke' : 'Kommende uker'}</div>
-          ${cfg.hasTasks ? `<button class="btn btn-ghost" id="dutyUtvid" style="height:36px;padding:0 14px;font-size:13.5px">Utvid</button>` : ''}
+          <div style="font-size:15px;font-weight:600;flex:1">${cfg.hasTasks ? 'Oversikt uke for uke' : 'Kommende uker'}</div>
+          ${cfg.hasTasks ? `<button class="btn btn-ghost" id="dutyUtvid" style="height:36px;padding:0 14px;font-size:14px">Utvid</button>` : ''}
         </div>
-        ${cfg.hasTasks ? `<div style="font-size:12.5px;color:var(--muted-2);margin:-6px 0 10px">Alle internat, hele rundgangen. Klikk en celle for å redigere den uken.</div>` : ''}
-        <div id="dutyUpcoming" style="background:#fff;border:1px solid var(--line);border-radius:18px;overflow:${cfg.hasTasks ? 'auto' : 'hidden'}"></div>
+        ${cfg.hasTasks ? `<div style="font-size:13px;color:var(--muted-2);margin:-6px 0 10px">Alle internat, hele rundgangen. Klikk en celle for å redigere den uken.</div>` : ''}
+        <div id="dutyUpcoming" style="background:#fff;border:1px solid var(--line);border-radius:10px;overflow:${cfg.hasTasks ? 'auto' : 'hidden'}"></div>
       </div>
     </div>`);
   container.appendChild(card);
@@ -1757,14 +1753,14 @@ function mountDutyModule(container, kind, { standalone = false } = {}) {
     if (cfg.hasTasks) markerValgtUke();
     card.querySelector('#weekRange').textContent = formatWeekRange(w.weekStart, w.weekEnd);
     listEl.innerHTML = w.students.length ? w.students.map((s) => `
-      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 18px;border-bottom:1px solid #f2f4f6">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 18px;border-bottom:1px solid var(--line)">
         ${cfg.hasTasks ? taskChip(s.task) : ''}
-        <span style="flex:1;min-width:120px;font-size:14.5px;font-weight:700">${esc(s.fullName)}</span>
-        <span style="font-size:13px;color:var(--muted-2);font-weight:600">${esc(s.className || '')}</span>
+        <span style="flex:1;min-width:120px;font-size:14px;font-weight:500">${esc(s.fullName)}</span>
+        <span style="font-size:13px;color:var(--muted-2);font-weight:400">${esc(s.className || '')}</span>
         ${cfg.hasTasks ? (s.done
-          ? `<span class="pill pill-green" title="${esc(signaturTekst(s.done))}">✓ ${esc(signaturTekst(s.done))}</span>
+          ? `<span class="pill pill-green" title="${esc(signaturTekst(s.done))}">${esc(signaturTekst(s.done))}</span>
              <button class="btn btn-ghost" data-unsign="${s.dutyId}" title="Fjern signaturen" style="height:34px;padding:0 12px;font-size:13px">Angre</button>`
-          : `<span class="pill pill-grey" style="background:#eef0f3;color:var(--muted-2)">Ikke signert</span>
+          : `<span class="pill pill-grey" style="background:var(--line);color:var(--muted-2)">Ikke signert</span>
              <button class="btn btn-ghost" data-sign="${s.dutyId}" title="Signer på vegne av eleven" style="height:34px;padding:0 12px;font-size:13px">Signer</button>`) : ''}
         <button class="btn btn-ghost" data-del="${s.dutyId}" title="Fjern fra uken" style="height:34px;padding:0 12px;font-size:13px">Fjern</button>
       </div>`).join('') : '<div style="padding:22px;color:var(--muted-2);font-size:14px">Ingen elever satt opp denne uken ennå.</div>';
@@ -1805,10 +1801,10 @@ function mountDutyModule(container, kind, { standalone = false } = {}) {
       .filter((u) => !taken.has(u.id) && (u.fullName.toLowerCase().includes(q) || (u.className || '').toLowerCase().includes(q)))
       .slice(0, 8);
     resultsEl.innerHTML = hits.length ? hits.map((u) => `
-      <button type="button" data-add="${u.id}" style="display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid #f2f4f6;padding:11px 14px;cursor:pointer">
-        <span style="flex:1;font-size:14px;font-weight:700">${esc(u.fullName)}</span>
-        <span style="font-size:12.5px;color:var(--muted-2);font-weight:600">${esc([u.className, u.dorm].filter(Boolean).join(' · '))}</span>
-      </button>`).join('') : '<div style="padding:14px;color:var(--muted-2);font-size:13.5px">Ingen treff.</div>';
+      <button type="button" data-add="${u.id}" style="display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid var(--line);padding:11px 14px;cursor:pointer">
+        <span style="flex:1;font-size:14px;font-weight:500">${esc(u.fullName)}</span>
+        <span style="font-size:13px;color:var(--muted-2);font-weight:400">${esc([u.className, u.dorm].filter(Boolean).join(' · '))}</span>
+      </button>`).join('') : '<div style="padding:14px;color:var(--muted-2);font-size:14px">Ingen treff.</div>';
     resultsEl.style.display = 'block';
     resultsEl.querySelectorAll('[data-add]').forEach((b) => b.addEventListener('click', () => addStudent(Number(b.dataset.add))));
   }
@@ -1865,15 +1861,15 @@ function mountDutyModule(container, kind, { standalone = false } = {}) {
       .map((dorm) => ({ dorm, mine: tasks.filter((t) => t.dorm === dorm) }))
       .filter((g) => g.mine.length);
     taskListEl.innerHTML = grupper.length ? grupper.map((g) => `
-      <div style="font-size:12.5px;font-weight:800;color:var(--muted-2);text-transform:uppercase;letter-spacing:.05em;padding:14px 0 2px">${esc(g.dorm)}</div>
+      <div style="font-size:13px;font-weight:600;color:var(--muted-2);padding:14px 0 2px">${esc(g.dorm)}</div>
       ${g.mine.map((t) => `
-      <div style="display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid #f2f4f6">
+      <div style="display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)">
         <div style="flex:1;min-width:0;${t.active ? '' : 'opacity:.55'}">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
             ${taskChip({ code: t.code, title: t.title })}
-            ${t.active ? '' : '<span class="pill pill-grey" style="background:#eef0f3;color:var(--muted-2)">Deaktivert</span>'}
+            ${t.active ? '' : '<span class="pill pill-grey" style="background:var(--line);color:var(--muted-2)">Deaktivert</span>'}
           </div>
-          ${t.description ? `<div style="font-size:12.5px;color:var(--muted-2);line-height:1.5;margin-top:6px;white-space:pre-wrap">${esc(t.description)}</div>` : ''}
+          ${t.description ? `<div style="font-size:13px;color:var(--muted-2);line-height:1.5;margin-top:6px;white-space:pre-wrap">${esc(t.description)}</div>` : ''}
         </div>
         <div style="display:flex;gap:8px;flex:0 0 auto">
           <button class="btn btn-ghost" data-edit="${t.id}" style="height:34px;padding:0 12px;font-size:13px">Rediger</button>
@@ -1881,7 +1877,7 @@ function mountDutyModule(container, kind, { standalone = false } = {}) {
           <button class="btn btn-ghost" data-slett="${t.id}" style="height:34px;padding:0 12px;font-size:13px;color:var(--red-ink)">Slett</button>
         </div>
       </div>`).join('')}
-    `).join('') : '<div style="padding:14px 0;color:var(--muted-2);font-size:13.5px;border-top:1px solid #f2f4f6">Ingen oppgaver opprettet ennå. Trykk «Ny oppgave» for å legge inn den første.</div>';
+    `).join('') : '<div style="padding:14px 0;color:var(--muted-2);font-size:14px;border-top:1px solid var(--line)">Ingen oppgaver opprettet ennå. Trykk «Ny oppgave» for å legge inn den første.</div>';
 
     taskListEl.querySelectorAll('[data-edit]').forEach((b) =>
       b.addEventListener('click', () => taskModal(tasks.find((t) => t.id === Number(b.dataset.edit)))));
@@ -1916,9 +1912,9 @@ function mountDutyModule(container, kind, { standalone = false } = {}) {
     const ny = !task;
     const bg = el(`
       <div class="modal-bg"><div class="modal" style="width:620px">
-        <div style="display:flex;align-items:center;justify-content:space-between;padding:22px 26px 18px;border-bottom:1px solid #eef0f3">
-          <div><div style="font-size:20px;font-weight:800;letter-spacing:-.02em">${ny ? 'Ny oppgave' : 'Rediger oppgave'}</div>
-            <div style="font-size:13px;color:var(--muted-2);font-weight:600">Eleven ser hele beskrivelsen i appen.</div></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:22px 26px 18px;border-bottom:1px solid var(--line)">
+          <div><div style="font-size:20px;font-weight:600;">${ny ? 'Ny oppgave' : 'Rediger oppgave'}</div>
+            <div style="font-size:13px;color:var(--muted-2);font-weight:400">Eleven ser hele beskrivelsen i appen.</div></div>
           <button id="close" style="background:none;border:none;cursor:pointer;color:var(--muted-2)"><span style="width:22px;height:22px;display:block">${icon.x}</span></button>
         </div>
         <div style="padding:22px 26px">
@@ -1931,13 +1927,13 @@ function mountDutyModule(container, kind, { standalone = false } = {}) {
           <label class="field-label" style="margin-top:14px">Beskrivelse</label>
           <textarea id="tDesc" class="field" rows="6" style="height:auto;padding:12px;line-height:1.5;font-family:inherit" placeholder="80-gongen med bøttekott, fellesareal toalett og bad. Vaske golv, tømme søppel …">${task ? esc(task.description) : ''}</textarea>
           <label class="field-label" style="margin-top:14px">Kode</label>
-          <input id="tCode" class="field" style="height:44px;text-transform:uppercase" placeholder="${ny ? 'Lages automatisk' : ''}" value="${task ? esc(task.code) : ''}" />
-          <div style="font-size:12.5px;color:var(--muted-2);margin-top:6px">Dette er koden du skriver i «Oppgave»-kolonnen i Excel-turnusen. ${ny ? 'La feltet stå tomt, så lages den av internatnavnet (VESTH80-1, VESTH80-2 …).' : 'Endrer du den, må regnearkene bruke den nye koden.'}</div>
-          <p id="tErr" style="color:var(--red-ink);font-size:14px;font-weight:600;margin:14px 0 0;display:none"></p>
+          <input id="tCode" class="field" style="height:44px;" placeholder="${ny ? 'Lages automatisk' : ''}" value="${task ? esc(task.code) : ''}" />
+          <div style="font-size:13px;color:var(--muted-2);margin-top:6px">Dette er koden du skriver i «Oppgave»-kolonnen i Excel-turnusen. ${ny ? 'La feltet stå tomt, så lages den av internatnavnet (VESTH80-1, VESTH80-2 …).' : 'Endrer du den, må regnearkene bruke den nye koden.'}</div>
+          <p id="tErr" style="color:var(--red-ink);font-size:14px;font-weight:500;margin:14px 0 0;display:none"></p>
         </div>
-        <div style="display:flex;justify-content:flex-end;gap:12px;padding:16px 26px 22px;border-top:1px solid #eef0f3">
-          <button id="cancel" class="btn btn-ghost" style="height:46px;padding:0 22px;font-size:14.5px">Avbryt</button>
-          <button id="save" class="btn btn-primary" style="height:46px;padding:0 22px;font-size:14.5px">${ny ? 'Opprett oppgave' : 'Lagre'}</button>
+        <div style="display:flex;justify-content:flex-end;gap:12px;padding:16px 26px 22px;border-top:1px solid var(--line)">
+          <button id="cancel" class="btn btn-ghost" style="height:46px;padding:0 22px;font-size:14px">Avbryt</button>
+          <button id="save" class="btn btn-primary" style="height:46px;padding:0 22px;font-size:14px">${ny ? 'Opprett oppgave' : 'Lagre'}</button>
         </div>
       </div></div>`);
     document.body.appendChild(bg);
@@ -1982,7 +1978,7 @@ function mountDutyModule(container, kind, { standalone = false } = {}) {
     const settUtvidet = (på) => {
       utvidet = på;
       oversiktEl.style.cssText = på
-        ? 'position:fixed;inset:0;z-index:60;background:var(--bg,#f4f5f7);padding:18px 22px;overflow:auto'
+        ? 'position:fixed;inset:0;z-index:60;background:var(--bg,var(--surface));padding:18px 22px;overflow:auto'
         : '';
       utvidKnapp.textContent = på ? 'Lukk' : 'Utvid';
       document.body.style.overflow = på ? 'hidden' : '';
@@ -2004,10 +2000,10 @@ function mountDutyModule(container, kind, { standalone = false } = {}) {
     if (!d) { upcomingEl.innerHTML = ''; return; }
     if (cfg.hasTasks) return renderMatrise(d.weeks);
     upcomingEl.innerHTML = d.weeks.map((w) => `
-      <button type="button" data-week="${w.weekStart}" style="display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid #f2f4f6;padding:12px 18px;cursor:pointer">
-        <span style="flex:0 0 76px;font-size:14px;font-weight:800">Uke ${w.isoWeek}</span>
-        <span style="flex:0 0 175px;font-size:12.5px;color:var(--muted-2);font-weight:600">${formatWeekRange(w.weekStart, w.weekEnd)}</span>
-        <span style="flex:1;font-size:14px;font-weight:600;color:${w.students.length ? 'var(--ink, #1a2230)' : 'var(--muted-2)'}">${w.students.length ? esc(w.students.map((s) => s.fullName).join(', ')) : 'Ingen satt opp'}</span>
+      <button type="button" data-week="${w.weekStart}" style="display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid var(--line);padding:12px 18px;cursor:pointer">
+        <span style="flex:0 0 76px;font-size:14px;font-weight:600">Uke ${w.isoWeek}</span>
+        <span style="flex:0 0 175px;font-size:13px;color:var(--muted-2);font-weight:400">${formatWeekRange(w.weekStart, w.weekEnd)}</span>
+        <span style="flex:1;font-size:14px;font-weight:500;color:${w.students.length ? 'var(--ink, var(--ink))' : 'var(--muted-2)'}">${w.students.length ? esc(w.students.map((s) => s.fullName).join(', ')) : 'Ingen satt opp'}</span>
         ${w.isCurrent ? '<span class="pill pill-green">Nå</span>' : ''}
       </button>`).join('');
     upcomingEl.querySelectorAll('[data-week]').forEach((b) => b.addEventListener('click', () => loadWeek(b.dataset.week)));
@@ -2057,30 +2053,30 @@ function mountDutyModule(container, kind, { standalone = false } = {}) {
     const iDag = weeks.find((w) => w.isCurrent)?.weekStart || weeks[0].weekStart;
     // Hele cellen åpner uken – ikke bare ukenummeret i toppraden. Det er
     // cellen man peker på når man vil rette noe.
-    const cellStil = (ekstra) => `padding:7px 8px;border-left:1px solid #f2f4f6;cursor:pointer;${ekstra}`;
+    const cellStil = (ekstra) => `padding:7px 8px;border-left:1px solid var(--line);cursor:pointer;${ekstra}`;
     const celle = (rad, w) => {
       const liste = celler.get(rad.key)?.get(w.weekStart) || [];
       const åpne = `data-week="${w.weekStart}" title="Åpne uke ${w.isoWeek}"`;
-      if (!liste.length) return `<td ${åpne} style="${cellStil('color:#c9cfd8;text-align:center')}">–</td>`;
+      if (!liste.length) return `<td ${åpne} style="${cellStil('color:var(--line-2);text-align:center')}">–</td>`;
       const passert = w.weekStart <= iDag;
       const innhold = liste.map((s) => {
         const merke = s.done ? '✓' : (passert ? '○' : '·');
         const farge = s.done ? 'var(--green)' : (passert ? 'var(--amber-ink)' : 'var(--muted-2)');
         const tittel = s.done ? signaturTekst(s.done) : (passert ? 'Ikke signert' : 'Ikke signert ennå');
-        return `<div title="${esc(s.fullName)} · ${esc(tittel)}" style="white-space:nowrap;color:${farge};font-weight:700">${merke} ${esc(kortNavn(s.fullName))}</div>`;
+        return `<div title="${esc(s.fullName)} · ${esc(tittel)}" style="white-space:nowrap;color:${farge};font-weight:500">${merke} ${esc(kortNavn(s.fullName))}</div>`;
       }).join('');
       const bakgrunn = liste.every((s) => s.done) ? 'var(--green-bg)' : (passert ? 'var(--amber-bg)' : '#fff');
-      return `<td ${åpne} style="${cellStil(`background:${bakgrunn};font-size:12.5px`)}">${innhold}</td>`;
+      return `<td ${åpne} style="${cellStil(`background:${bakgrunn};font-size:13px`)}">${innhold}</td>`;
     };
 
     const kolonner = weeks.length + 1;
     upcomingEl.innerHTML = `
       <table style="border-collapse:collapse;width:100%;min-width:${170 + weeks.length * 110}px">
         <thead>
-          <tr style="background:#f7f8fa">
-            <th style="text-align:left;padding:10px 12px;font-size:12.5px;font-weight:800;position:sticky;left:0;top:0;z-index:3;background:#f7f8fa;min-width:170px">Oppgave</th>
+          <tr style="background:var(--surface)">
+            <th style="text-align:left;padding:10px 12px;font-size:13px;font-weight:600;position:sticky;left:0;top:0;z-index:3;background:var(--surface);min-width:170px">Oppgave</th>
             ${weeks.map((w) => `
-              <th data-ukekol="${w.weekStart}" style="padding:10px 8px;font-size:12.5px;font-weight:800;border-left:1px solid #eef0f3;white-space:nowrap;background:#f7f8fa;position:sticky;top:0;z-index:2">
+              <th data-ukekol="${w.weekStart}" style="padding:10px 8px;font-size:13px;font-weight:600;border-left:1px solid var(--line);white-space:nowrap;background:var(--surface);position:sticky;top:0;z-index:2">
                 <button type="button" data-week="${w.weekStart}" title="Åpne uke ${w.isoWeek}" style="background:none;border:none;cursor:pointer;font:inherit;color:${w.isCurrent ? 'var(--green)' : 'inherit'}">
                   Uke ${w.isoWeek}${w.isCurrent ? ' ·' : ''}
                 </button>
@@ -2090,20 +2086,20 @@ function mountDutyModule(container, kind, { standalone = false } = {}) {
         <tbody>
           ${grupper.map((g) => `
             <tr>
-              <td colspan="${kolonner}" style="padding:10px 12px 6px;position:sticky;left:0;background:#fbfcfd;border-top:1px solid var(--line);font-size:12px;font-weight:800;color:var(--muted-2);text-transform:uppercase;letter-spacing:.05em">${esc(g.dorm)}</td>
+              <td colspan="${kolonner}" style="padding:10px 12px 6px;position:sticky;left:0;background:var(--surface);border-top:1px solid var(--line);font-size:12px;font-weight:600;color:var(--muted-2);">${esc(g.dorm)}</td>
             </tr>
             ${g.rader.map((rad) => `
-              <tr style="border-top:1px solid #f2f4f6;${rad.active ? '' : 'opacity:.6'}">
+              <tr style="border-top:1px solid var(--line);${rad.active ? '' : 'opacity:.6'}">
                 <td style="padding:8px 12px;position:sticky;left:0;background:#fff">
-                  <div style="font-size:12.5px;font-weight:800">${esc(rad.code)}</div>
-                  <div style="font-size:12px;color:var(--muted-2);font-weight:600">${esc(rad.title)}</div>
+                  <div style="font-size:13px;font-weight:600">${esc(rad.code)}</div>
+                  <div style="font-size:12px;color:var(--muted-2);font-weight:400">${esc(rad.title)}</div>
                 </td>
                 ${weeks.map((w) => celle(rad, w)).join('')}
               </tr>`).join('')}`).join('')}
         </tbody>
       </table>
-      <div style="display:flex;gap:16px;flex-wrap:wrap;padding:10px 12px;border-top:1px solid #f2f4f6;font-size:12px;color:var(--muted-2);font-weight:600">
-        <span style="color:var(--green)">✓ signert</span>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;padding:10px 12px;border-top:1px solid var(--line);font-size:12px;color:var(--muted-2);font-weight:400">
+        <span style="color:var(--green)">signert</span>
         <span style="color:var(--amber-ink)">○ ikke signert</span>
         <span>· satt opp, uken har ikke vært</span>
         <span>– ingen satt opp</span>
@@ -2126,7 +2122,7 @@ function mountDutyModule(container, kind, { standalone = false } = {}) {
   // Hvilken kolonne i matrisen som er uken kortet øverst viser.
   function markerValgtUke() {
     upcomingEl.querySelectorAll('[data-ukekol]').forEach((th) => {
-      th.style.background = th.dataset.ukekol === weekStart ? '#e2e9f3' : '#f7f8fa';
+      th.style.background = th.dataset.ukekol === weekStart ? 'var(--tint)' : 'var(--surface)';
     });
   }
 
@@ -2152,18 +2148,18 @@ function mountDutyModule(container, kind, { standalone = false } = {}) {
 
   function renderDutyPreview(data) {
     const weeks = data.weeks || [];
-    if (!weeks.length) { previewEl.innerHTML = '<div style="color:var(--muted-2);font-size:13.5px">Fant ingen uker i arket.</div>'; return; }
+    if (!weeks.length) { previewEl.innerHTML = '<div style="color:var(--muted-2);font-size:14px">Fant ingen uker i arket.</div>'; return; }
     previewEl.innerHTML = `
-      <div style="border:1px solid var(--line);border-radius:12px;overflow:hidden">
+      <div style="border:1px solid var(--line);border-radius:8px;overflow:hidden">
         ${weeks.map((w, i) => {
-          const chips = w.matched.map((m) => `<span style="display:inline-block;background:var(--green-bg);color:var(--green-ink,#166534);font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:20px">${esc(m.fullName)}${m.taskCode ? `<span style="opacity:.75"> · ${esc(m.taskCode)}</span>` : ''}</span>`).join(' ');
-          const miss = w.unmatched.map((n) => `<span style="display:inline-block;background:var(--amber-bg);color:var(--amber-ink);font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:20px" title="Ikke funnet blant elevene">${esc(n)} · ikke funnet</span>`).join(' ');
+          const chips = w.matched.map((m) => `<span style="display:inline-block;background:var(--green-bg);color:var(--green-ink,var(--green-ink));font-size:13px;font-weight:500;padding:3px 9px;border-radius:10px">${esc(m.fullName)}${m.taskCode ? `<span style="opacity:.75"> · ${esc(m.taskCode)}</span>` : ''}</span>`).join(' ');
+          const miss = w.unmatched.map((n) => `<span style="display:inline-block;background:var(--amber-bg);color:var(--amber-ink);font-size:13px;font-weight:500;padding:3px 9px;border-radius:10px" title="Ikke funnet blant elevene">${esc(n)} · ikke funnet</span>`).join(' ');
           return `
-          <div style="display:flex;gap:12px;padding:12px 14px;border-bottom:1px solid #f2f4f6">
+          <div style="display:flex;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line)">
             <input type="checkbox" data-wk="${i}" ${w.matched.length ? 'checked' : ''} ${w.matched.length ? '' : 'disabled'} style="width:20px;height:20px;flex:0 0 auto;margin-top:2px" />
             <div style="flex:1;min-width:0">
-              <div style="font-size:14px;font-weight:800">Uke ${w.week} <span style="font-weight:600;color:var(--muted-2)">· ${esc(formatWeekRange(w.weekStart, weekEndOf(w.weekStart)))}</span></div>
-              <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${chips || '<span style="font-size:12.5px;color:var(--muted-2)">Ingen elever funnet</span>'} ${miss}</div>
+              <div style="font-size:14px;font-weight:600">Uke ${w.week} <span style="font-weight:400;color:var(--muted-2)">· ${esc(formatWeekRange(w.weekStart, weekEndOf(w.weekStart)))}</span></div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${chips || '<span style="font-size:13px;color:var(--muted-2)">Ingen elever funnet</span>'} ${miss}</div>
             </div>
           </div>`;
         }).join('')}
@@ -2244,7 +2240,7 @@ function mountDutyModule(container, kind, { standalone = false } = {}) {
     if (!file) { toast('Velg en Excel-fil (.xlsx).'); return; }
     const mode = card.querySelector(`input[name="dutyMode-${kind}"]:checked`).value;
     const btn = card.querySelector('#dutyXlsxUpload'); btn.disabled = true; const old = btn.textContent; btn.textContent = 'Leser…';
-    previewEl.innerHTML = `<div style="color:var(--muted-2);font-size:13.5px">${mode === 'ai' ? 'Leser arket med OpenAI…' : 'Leser arket…'}</div>`;
+    previewEl.innerHTML = `<div style="color:var(--muted-2);font-size:14px">${mode === 'ai' ? 'Leser arket med OpenAI…' : 'Leser arket…'}</div>`;
     try {
       const res = await fetch(`${cfg.base}/parse?mode=${mode}`, {
         method: 'POST',
@@ -2314,16 +2310,16 @@ function stampedPhoto(sessionId, iso, { maxHeight = '60vh', radius = 12, stampSi
   return `
     <div style="position:relative;display:inline-block;max-width:100%;background:#0b0e13;border-radius:${radius}px;overflow:hidden;line-height:0">
       <img src="/api/practice/sessions/${sessionId}/photo" alt="Dokumentasjon" style="display:block;max-width:100%;max-height:${maxHeight};width:auto;height:auto" />
-      <div style="position:absolute;right:${Math.round(stampSize * 0.7)}px;bottom:${Math.round(stampSize * 0.55)}px;font-family:'Courier New',ui-monospace,monospace;font-weight:700;font-size:${stampSize}px;letter-spacing:.08em;color:#ffa22b;text-shadow:0 0 7px rgba(255,120,0,.6),0 1px 2px rgba(0,0,0,.95);line-height:1.1">${photoStamp(iso)}</div>
+      <div style="position:absolute;right:${Math.round(stampSize * 0.7)}px;bottom:${Math.round(stampSize * 0.55)}px;font-family:'Courier New',ui-monospace,monospace;font-weight:500;font-size:${stampSize}px;color:#ffa22b;text-shadow:0 0 7px rgba(255,120,0,.6),0 1px 2px rgba(0,0,0,.95);line-height:1.1">${photoStamp(iso)}</div>
     </div>`;
 }
 
 function photoLightbox(sessionId, iso) {
   const bg = el(`
     <div class="modal-bg"><div class="modal" style="max-width:640px">
-      <div style="display:flex;align-items:center;justify-content:space-between;padding:20px 24px 14px;border-bottom:1px solid #eef0f3">
-        <div><div style="font-size:18px;font-weight:800;letter-spacing:-.02em">Dokumentasjon</div>
-          <div style="font-size:13px;color:var(--muted-2);font-weight:600">Tatt ${formatDateLong(localDate(iso))} kl. ${formatTime(iso)}</div></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:20px 24px 14px;border-bottom:1px solid var(--line)">
+        <div><div style="font-size:18px;font-weight:600;">Dokumentasjon</div>
+          <div style="font-size:13px;color:var(--muted-2);font-weight:400">Tatt ${formatDateLong(localDate(iso))} kl. ${formatTime(iso)}</div></div>
         <button id="close" style="background:none;border:none;cursor:pointer;color:var(--muted-2)"><span style="width:22px;height:22px;display:block">${icon.x}</span></button>
       </div>
       <div style="padding:18px 24px 24px;text-align:center">${stampedPhoto(sessionId, iso, { stampSize: 20, maxHeight: 'calc(100vh - 220px)' })}</div>
@@ -2358,17 +2354,17 @@ function summerPå(students, felt, tomtNavn) {
 function summaryCard(tittel, rader) {
   const størst = Math.max(1, ...rader.map((r) => r.totalSeconds));
   return `
-    <div style="background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden">
-      <div style="padding:13px 18px;background:#f7f8fa;border-bottom:1px solid var(--line);font-size:14px;font-weight:800">${tittel}</div>
+    <div style="background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden">
+      <div style="padding:13px 18px;background:var(--surface);border-bottom:1px solid var(--line);font-size:14px;font-weight:600">${tittel}</div>
       ${rader.length ? rader.map((r) => `
-        <div style="display:flex;align-items:center;gap:12px;padding:10px 18px;border-bottom:1px solid #f2f4f6">
-          <span style="flex:0 0 120px;min-width:0;font-size:13.5px;font-weight:700;${r.tom ? 'color:var(--muted-2)' : ''};overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.navn)}</span>
-          <span style="flex:1;height:6px;background:#eef1f5;border-radius:3px;overflow:hidden">
-            <span style="display:block;height:100%;width:${Math.round((r.totalSeconds / størst) * 100)}%;background:${r.totalSeconds ? 'var(--navy)' : 'transparent'};border-radius:3px"></span>
+        <div style="display:flex;align-items:center;gap:12px;padding:10px 18px;border-bottom:1px solid var(--line)">
+          <span style="flex:0 0 120px;min-width:0;font-size:14px;font-weight:400;${r.tom ? 'color:var(--muted-2)' : ''};overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.navn)}</span>
+          <span style="flex:1;height:6px;background:var(--tint);border-radius:3px;overflow:hidden">
+            <span style="display:block;height:100%;width:${Math.round((r.totalSeconds / størst) * 100)}%;background:${r.totalSeconds ? 'var(--plum)' : 'transparent'};border-radius:3px"></span>
           </span>
-          <span style="flex:0 0 42px;text-align:right;font-size:12px;color:var(--muted-2);font-weight:600" title="${r.elever} elev${r.elever === 1 ? '' : 'er'}">${r.elever} stk</span>
-          <span style="flex:0 0 76px;text-align:right;font-size:13.5px;font-weight:800;${r.totalSeconds ? '' : 'color:var(--muted-2)'}">${r.totalSeconds ? formatDuration(r.totalSeconds) : '–'}</span>
-        </div>`).join('') : '<div style="padding:18px;color:var(--muted-2);font-size:13.5px">Ingen data.</div>'}
+          <span style="flex:0 0 42px;text-align:right;font-size:12px;color:var(--muted-2);font-weight:400" title="${r.elever} elev${r.elever === 1 ? '' : 'er'}">${r.elever} stk</span>
+          <span style="flex:0 0 76px;text-align:right;font-size:14px;font-weight:600;${r.totalSeconds ? '' : 'color:var(--muted-2)'}">${r.totalSeconds ? formatDuration(r.totalSeconds) : '–'}</span>
+        </div>`).join('') : '<div style="padding:18px;color:var(--muted-2);font-size:14px">Ingen data.</div>'}
     </div>`;
 }
 
@@ -2377,20 +2373,20 @@ function summaryCard(tittel, rader) {
 function resetPracticeModal(onDone) {
   const bg = el(`
     <div class="modal-bg"><div class="modal" style="max-width:460px">
-      <div style="display:flex;align-items:center;justify-content:space-between;padding:22px 26px 18px;border-bottom:1px solid #eef0f3">
-        <div><div style="font-size:20px;font-weight:800;letter-spacing:-.02em">Nullstill konkurransen</div>
-          <div style="font-size:13px;color:var(--muted-2);font-weight:600">Dette kan ikke angres.</div></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:22px 26px 18px;border-bottom:1px solid var(--line)">
+        <div><div style="font-size:20px;font-weight:600;">Nullstill konkurransen</div>
+          <div style="font-size:13px;color:var(--muted-2);font-weight:400">Dette kan ikke angres.</div></div>
         <button id="close" style="background:none;border:none;cursor:pointer;color:var(--muted-2)"><span style="width:22px;height:22px;display:block">${icon.x}</span></button>
       </div>
       <div style="padding:22px 26px">
         <div id="omfang" style="color:var(--muted-2);font-size:14px">Teller opp…</div>
-        <p style="font-size:14px;line-height:1.55;color:var(--slate,#33415a);margin:14px 0 0">
+        <p style="font-size:14px;line-height:1.55;color:var(--slate);margin:14px 0 0">
           Perioden og innstillingene beholdes – det er resultatene som nullstilles.
           Elever som har en økt i gang mister den.
         </p>
         <label class="field-label" style="margin-top:18px">Skriv <b>NULLSTILL</b> for å bekrefte</label>
         <input class="field field-sm" id="bekreft" autocomplete="off" autocapitalize="characters" placeholder="NULLSTILL" />
-        <p id="rerr" style="color:var(--red-ink);font-size:14px;font-weight:600;margin:12px 0 0;display:none"></p>
+        <p id="rerr" style="color:var(--red-ink);font-size:14px;font-weight:500;margin:12px 0 0;display:none"></p>
       </div>
       <div style="display:flex;justify-content:flex-end;gap:10px;padding:0 26px 22px">
         <button class="btn btn-ghost" id="avbryt" style="height:46px;padding:0 18px">Avbryt</button>
@@ -2448,18 +2444,18 @@ function dagerIgjen(endDate) {
 function frysModal(onDone) {
   const bg = el(`
     <div class="modal-bg"><div class="modal" style="max-width:460px">
-      <div style="display:flex;align-items:center;justify-content:space-between;padding:22px 26px 18px;border-bottom:1px solid #eef0f3">
-        <div><div style="font-size:20px;font-weight:800;letter-spacing:-.02em">Frys konkurransen</div>
-          <div style="font-size:13px;color:var(--muted-2);font-weight:600">Kan låses opp igjen når som helst.</div></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:22px 26px 18px;border-bottom:1px solid var(--line)">
+        <div><div style="font-size:20px;font-weight:600;">Frys konkurransen</div>
+          <div style="font-size:13px;color:var(--muted-2);font-weight:400">Kan låses opp igjen når som helst.</div></div>
         <button id="close" style="background:none;border:none;cursor:pointer;color:var(--muted-2)"><span style="width:22px;height:22px;display:block">${icon.x}</span></button>
       </div>
       <div style="padding:22px 26px">
-        <p style="font-size:14px;line-height:1.55;color:var(--slate,#33415a);margin:0">
+        <p style="font-size:14px;line-height:1.55;color:var(--slate);margin:0">
           Ingen elever kan starte nye økter eller registrere dem de holder på med.
           Stillingen står stille fra du trykker, uansett hva datoene i perioden sier.
         </p>
         <div id="pågår" style="color:var(--muted-2);font-size:14px;margin-top:14px">Teller opp…</div>
-        <p id="ferr" style="color:var(--red-ink);font-size:14px;font-weight:600;margin:12px 0 0;display:none"></p>
+        <p id="ferr" style="color:var(--red-ink);font-size:14px;font-weight:500;margin:12px 0 0;display:none"></p>
       </div>
       <div style="display:flex;justify-content:flex-end;gap:10px;padding:0 26px 22px">
         <button class="btn btn-ghost" id="avbryt" style="height:46px;padding:0 18px">Avbryt</button>
@@ -2505,7 +2501,7 @@ const PRACTICE_SORTS = [
 
 async function renderPractice(main) {
   header(main, 'Øvekonkurranse', 'Periode, stilling og dokumentasjon');
-  const page = el(`<div class="page" style="max-width:880px"><div id="body" style="color:var(--muted-2)">Laster…</div></div>`);
+  const page = el(`<div class="page" style="max-width:880px"><div id="body"><span style="color:var(--muted)">Laster…</span></div></div>`);
   main.appendChild(page);
 
   const s = await api('/api/settings').catch(() => null);
@@ -2517,28 +2513,28 @@ async function renderPractice(main) {
     <div id="avpaa" style="margin-bottom:22px"></div>
 
     <div class="kpi" style="padding:8px 24px 20px;margin-bottom:22px">
-      <div style="font-size:17px;font-weight:800;margin:18px 0 2px">Konkurranseperiode</div>
+      <div style="font-size:17px;font-weight:600;margin:18px 0 2px">Konkurranseperiode</div>
       <div style="font-size:13px;color:var(--muted-2);margin-bottom:6px">Elevene kan bare registrere øving mellom disse datoene, begge dager inkludert. Deaktiver konkurransen øverst hvis den ikke skal åpne seg av seg selv på startdatoen.</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:14px 0">
-        <div><label class="field-label">Starter</label><input type="date" name="practiceStartDate" value="${s.practiceStartDate || ''}" class="field field-sm" /><div data-vist="practiceStartDate" style="font-size:12.5px;color:var(--muted-2);font-weight:600;margin-top:5px;min-height:17px"></div></div>
-        <div><label class="field-label">Slutter</label><input type="date" name="practiceEndDate" value="${s.practiceEndDate || ''}" class="field field-sm" /><div data-vist="practiceEndDate" style="font-size:12.5px;color:var(--muted-2);font-weight:600;margin-top:5px;min-height:17px"></div></div>
+        <div><label class="field-label">Starter</label><input type="date" name="practiceStartDate" value="${s.practiceStartDate || ''}" class="field field-sm" /><div data-vist="practiceStartDate" style="font-size:13px;color:var(--muted-2);font-weight:400;margin-top:5px;min-height:17px"></div></div>
+        <div><label class="field-label">Slutter</label><input type="date" name="practiceEndDate" value="${s.practiceEndDate || ''}" class="field field-sm" /><div data-vist="practiceEndDate" style="font-size:13px;color:var(--muted-2);font-weight:400;margin-top:5px;min-height:17px"></div></div>
       </div>
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0;border-top:1px solid #f0f2f4">
-        <div><div style="font-size:15px;font-weight:700">Obligatorisk oppvarming</div><div style="font-size:13px;color:var(--muted-2);margin-top:2px">Eleven må gjennom denne før stoppeklokken tar over. Tiden teller med i totalen.</div></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0;border-top:1px solid var(--line)">
+        <div><div style="font-size:15px;font-weight:500">Obligatorisk oppvarming</div><div style="font-size:13px;color:var(--muted-2);margin-top:2px">Eleven må gjennom denne før stoppeklokken tar over. Tiden teller med i totalen.</div></div>
         <div style="display:flex;align-items:center;gap:8px;flex:0 0 auto">
           <input type="number" name="practiceWarmupMinutes" value="${s.practiceWarmupMinutes}" min="1" max="60" step="1" class="field" style="width:100px;height:46px" />
-          <span style="color:var(--muted-2);font-weight:700;font-size:14px">minutter</span>
+          <span style="color:var(--muted-2);font-weight:400;font-size:14px">minutter</span>
         </div>
       </div>
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0;border-top:1px solid #f0f2f4">
-        <div><div style="font-size:15px;font-weight:700">Andel økter som må dokumenteres</div><div style="font-size:13px;color:var(--muted-2);margin-top:2px">Trekkes for hver økt når eleven starter. Sett 100 % mens elevene læres opp, eller 0 % for å slå dokumentasjonen av.</div></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0;border-top:1px solid var(--line)">
+        <div><div style="font-size:15px;font-weight:500">Andel økter som må dokumenteres</div><div style="font-size:13px;color:var(--muted-2);margin-top:2px">Trekkes for hver økt når eleven starter. Sett 100 % mens elevene læres opp, eller 0 % for å slå dokumentasjonen av.</div></div>
         <div style="display:flex;align-items:center;gap:8px;flex:0 0 auto">
           <input type="number" name="practicePhotoPercent" value="${s.practicePhotoPercent}" min="0" max="100" step="5" class="field" style="width:100px;height:46px" />
-          <span style="color:var(--muted-2);font-weight:700;font-size:14px">%</span>
+          <span style="color:var(--muted-2);font-weight:400;font-size:14px">%</span>
         </div>
       </div>
       <div style="display:flex;align-items:center;justify-content:flex-end;gap:16px;margin-top:6px">
-        <span id="msg" style="color:var(--green-ink);font-weight:700;display:none">Lagret ✓</span>
+        <span id="msg" style="color:var(--green-ink);font-weight:500;display:none">Lagret</span>
         <button class="btn btn-primary" id="saveComp" style="height:46px;padding:0 22px">Lagre</button>
       </div>
     </div>
@@ -2548,19 +2544,19 @@ async function renderPractice(main) {
     <div id="summary" style="margin-bottom:24px"></div>
 
     <div style="display:flex;align-items:baseline;justify-content:space-between;gap:14px;margin-bottom:12px">
-      <div><div style="font-size:17px;font-weight:800">Stilling</div><div id="compState" style="font-size:13px;color:var(--muted-2);font-weight:600"></div></div>
+      <div><div style="font-size:17px;font-weight:600">Stilling</div><div id="compState" style="font-size:13px;color:var(--muted-2);font-weight:400"></div></div>
       <div style="display:flex;gap:6px;flex:0 0 auto">
         ${PRACTICE_SORTS.map(([k, navn]) => `<button class="btn btn-ghost" data-sort="${k}" style="height:36px;padding:0 14px;font-size:13px">${navn}</button>`).join('')}
       </div>
     </div>
-    <div id="board" style="background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden"><div style="padding:22px;color:var(--muted-2)">Laster…</div></div>
+    <div id="board" style="background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden"><div style="padding:22px;color:var(--muted-2)">Laster…</div></div>
 
-    <div style="background:#fff;border:1px solid #f0c4c0;border-radius:16px;padding:18px 22px;margin-top:26px;display:flex;align-items:center;gap:18px;flex-wrap:wrap">
+    <div style="background:#fff;border:1px solid var(--red-line);border-radius:10px;padding:18px 22px;margin-top:26px;display:flex;align-items:center;gap:18px;flex-wrap:wrap">
       <div style="flex:1;min-width:220px">
-        <div style="font-size:15px;font-weight:800;color:var(--red-ink)">Nullstill konkurransen</div>
+        <div style="font-size:15px;font-weight:600;color:var(--red-ink)">Nullstill konkurransen</div>
         <div style="font-size:13px;color:var(--muted-2);margin-top:3px;line-height:1.5">Sletter alle øveøkter og alle dokumentasjonsbilder, for alle elever. Perioden og innstillingene beholdes. Kan ikke angres.</div>
       </div>
-      <button class="btn" id="resetComp" style="height:44px;padding:0 18px;font-size:14px;background:#fff;color:var(--red-ink);border:1.5px solid #f0c4c0;flex:0 0 auto">Nullstill…</button>
+      <button class="btn" id="resetComp" style="height:44px;padding:0 18px;font-size:14px;background:#fff;color:var(--red-ink);border:1px solid var(--red-line);flex:0 0 auto">Nullstill…</button>
     </div>`;
 
   const boardEl = page.querySelector('#board');
@@ -2579,7 +2575,7 @@ async function renderPractice(main) {
     if (!c.configured) { frysEl.innerHTML = ''; return; }
 
     const igjen = dagerIgjen(c.endDate);
-    const tittel = c.frozen ? '🧊 Konkurransen er fryst' : c.inPeriod ? 'Konkurransen er åpen' : 'Konkurransen er ikke i gang';
+    const tittel = c.frozen ? 'Konkurransen er fryst' : c.inPeriod ? 'Konkurransen er åpen' : 'Konkurransen er ikke i gang';
     const tekst = c.frozen
       ? `Fryst${c.frozenBy ? ` av <b>${esc(c.frozenBy)}</b>` : ''}${c.frozenAt ? ` ${formatDateLong(localDate(c.frozenAt))}` : ''}. Ingen kan starte eller registrere økter, og stillingen står stille. Perioden og resultatene er urørt – lås opp for å fortsette der dere slapp.`
       : c.inPeriod
@@ -2587,14 +2583,14 @@ async function renderPractice(main) {
         : `Datoen er utenfor perioden, så ingen kan øve nå. Frys hvis konkurransen skal holdes stengt selv om datoene skulle bli endret.`;
 
     frysEl.innerHTML = `
-      <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:18px 22px;border-radius:16px;
-                  background:${c.frozen ? '#eef3fb' : '#fff'};border:1px solid ${c.frozen ? '#c9d8ef' : 'var(--line)'}">
+      <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:18px 22px;border-radius:10px;
+                  background:${c.frozen ? 'var(--tint)' : '#fff'};border:1px solid ${c.frozen ? 'var(--line-2)' : 'var(--line)'}">
         <div style="flex:1;min-width:240px">
-          <div style="font-size:15px;font-weight:800;${c.frozen ? 'color:var(--navy)' : ''}">${tittel}</div>
+          <div style="font-size:15px;font-weight:600;${c.frozen ? 'color:var(--plum)' : ''}">${tittel}</div>
           <div style="font-size:13px;color:var(--muted-2);margin-top:3px;line-height:1.5">${tekst}</div>
         </div>
         <button class="btn" id="frysKnapp" style="height:44px;padding:0 18px;font-size:14px;flex:0 0 auto;
-                ${c.frozen ? 'background:var(--navy);color:#fff' : 'background:#fff;color:var(--slate);border:1.5px solid #d3dae2'}">
+                ${c.frozen ? 'background:var(--plum);color:#fff' : 'background:#fff;color:var(--slate);border:1px solid var(--line-2)'}">
           ${c.frozen ? 'Lås opp' : 'Frys konkurransen…'}
         </button>
       </div>`;
@@ -2619,14 +2615,14 @@ async function renderPractice(main) {
         : 'Den åpner på startdatoen så snart en periode er lagret. Deaktiver først hvis du vil legge inn datoene uten at den åpner seg av seg selv.';
 
     avpaaEl.innerHTML = `
-      <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:18px 22px;border-radius:16px;
-                  background:${c.enabled ? '#fff' : '#f4f5f7'};border:1px solid var(--line)">
+      <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:18px 22px;border-radius:10px;
+                  background:${c.enabled ? '#fff' : 'var(--surface)'};border:1px solid var(--line)">
         <div style="flex:1;min-width:240px">
-          <div style="font-size:15px;font-weight:800">${c.enabled ? 'Konkurransen er aktivert' : '⏸ Konkurransen er deaktivert'}</div>
+          <div style="font-size:15px;font-weight:600">${c.enabled ? 'Konkurransen er aktivert' : '⏸ Konkurransen er deaktivert'}</div>
           <div style="font-size:13px;color:var(--muted-2);margin-top:3px;line-height:1.5">${tekst}</div>
         </div>
         ${c.enabled
-          ? '<button class="btn" id="avKnapp" style="height:44px;padding:0 18px;font-size:14px;flex:0 0 auto;background:#fff;color:var(--slate);border:1.5px solid #d3dae2">Deaktiver</button>'
+          ? '<button class="btn" id="avKnapp" style="height:44px;padding:0 18px;font-size:14px;flex:0 0 auto;background:#fff;color:var(--slate);border:1px solid var(--line-2)">Deaktiver</button>'
           : '<button class="btn btn-primary" id="påKnapp" style="height:44px;padding:0 18px;font-size:14px;flex:0 0 auto">Aktiver</button>'}
       </div>`;
 
@@ -2672,7 +2668,7 @@ async function renderPractice(main) {
   function markerSort() {
     page.querySelectorAll('[data-sort]').forEach((b) => {
       const aktiv = b.dataset.sort === sort;
-      b.style.background = aktiv ? 'var(--navy)' : '#fff';
+      b.style.background = aktiv ? 'var(--plum)' : '#fff';
       b.style.color = aktiv ? '#fff' : 'var(--slate)';
       b.style.fontWeight = aktiv ? '700' : '600';
     });
@@ -2704,10 +2700,10 @@ async function renderPractice(main) {
     summaryEl.innerHTML = `
       <div class="kpi" style="display:flex;align-items:center;gap:22px;padding:20px 24px;margin-bottom:16px">
         <div style="flex:1;min-width:0">
-          <div style="font-size:13px;font-weight:700;color:var(--muted);margin-bottom:6px">Samlet øvetid</div>
-          <div style="font-size:38px;font-weight:800;line-height:1;letter-spacing:-.02em">${formatDuration(d.totalSeconds)}</div>
+          <div style="font-size:13px;font-weight:400;color:var(--muted);margin-bottom:6px">Samlet øvetid</div>
+          <div style="font-size:38px;font-weight:600;line-height:1;">${formatDuration(d.totalSeconds)}</div>
         </div>
-        <div style="flex:0 0 auto;text-align:right;font-size:13.5px;color:var(--muted-2);font-weight:600;line-height:1.6">
+        <div style="flex:0 0 auto;text-align:right;font-size:14px;color:var(--muted-2);font-weight:400;line-height:1.6">
           ${økter} økt${økter === 1 ? '' : 'er'}<br>
           ${harØvd} av ${d.students.length} elever har øvd
         </div>
@@ -2729,15 +2725,15 @@ async function renderPractice(main) {
       const nr = sort === 'time' && r.totalSeconds > 0 ? `${plass}.` : '';
       return `
       <div data-rad="${r.id}">
-        <button type="button" data-open="${r.id}" style="display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid #f2f4f6;padding:13px 20px;cursor:pointer">
-          <span style="flex:0 0 34px;font-size:14px;font-weight:800;color:var(--muted-2)">${nr}</span>
-          <span style="flex:1;min-width:0;font-size:14.5px;font-weight:700">${esc(r.fullName)}</span>
-          <span style="flex:0 0 74px;font-size:13px;color:var(--muted-2);font-weight:600">${esc(r.className || '')}</span>
-          <span style="flex:0 0 150px;font-size:13px;color:var(--muted-2);font-weight:600">${esc(r.instrument || '– uten instrument')}</span>
-          <span style="flex:0 0 62px;font-size:13px;color:var(--muted-2);font-weight:600;text-align:right">${r.sessions || ''}${r.sessions ? ' økt' + (r.sessions === 1 ? '' : 'er') : ''}</span>
-          <span style="flex:0 0 96px;text-align:right;font-size:14.5px;font-weight:800;color:${r.totalSeconds ? 'inherit' : 'var(--muted-2)'}">${r.totalSeconds ? formatDuration(r.totalSeconds) : '–'}</span>
+        <button type="button" data-open="${r.id}" style="display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid var(--line);padding:13px 20px;cursor:pointer">
+          <span style="flex:0 0 34px;font-size:14px;font-weight:600;color:var(--muted-2)">${nr}</span>
+          <span style="flex:1;min-width:0;font-size:14px;font-weight:500">${esc(r.fullName)}</span>
+          <span style="flex:0 0 74px;font-size:13px;color:var(--muted-2);font-weight:400">${esc(r.className || '')}</span>
+          <span style="flex:0 0 150px;font-size:13px;color:var(--muted-2);font-weight:400">${esc(r.instrument || '– uten instrument')}</span>
+          <span style="flex:0 0 62px;font-size:13px;color:var(--muted-2);font-weight:400;text-align:right">${r.sessions || ''}${r.sessions ? ' økt' + (r.sessions === 1 ? '' : 'er') : ''}</span>
+          <span style="flex:0 0 96px;text-align:right;font-size:14px;font-weight:600;color:${r.totalSeconds ? 'inherit' : 'var(--muted-2)'}">${r.totalSeconds ? formatDuration(r.totalSeconds) : '–'}</span>
         </button>
-        <div data-panel="${r.id}" style="display:none;background:#f7f8fa;border-bottom:1px solid #f2f4f6"></div>
+        <div data-panel="${r.id}" style="display:none;background:var(--surface);border-bottom:1px solid var(--line)"></div>
       </div>`;
     }).join('');
 
@@ -2748,25 +2744,25 @@ async function renderPractice(main) {
     const panel = boardEl.querySelector(`[data-panel="${userId}"]`);
     if (panel.style.display === 'block') { panel.style.display = 'none'; return; }
     panel.style.display = 'block';
-    panel.innerHTML = '<div style="padding:16px 20px;color:var(--muted-2);font-size:13.5px">Laster økter…</div>';
+    panel.innerHTML = '<div style="padding:16px 20px;color:var(--muted-2);font-size:14px">Laster økter…</div>';
 
     const d = await api(`/api/practice/sessions/${userId}`).catch(() => null);
-    if (!d) { panel.innerHTML = '<div style="padding:16px 20px;color:var(--muted-2);font-size:13.5px">Kunne ikke laste øktene.</div>'; return; }
-    if (!d.sessions.length) { panel.innerHTML = '<div style="padding:16px 20px;color:var(--muted-2);font-size:13.5px">Ingen registrerte økter i perioden.</div>'; return; }
+    if (!d) { panel.innerHTML = '<div style="padding:16px 20px;color:var(--muted-2);font-size:14px">Kunne ikke laste øktene.</div>'; return; }
+    if (!d.sessions.length) { panel.innerHTML = '<div style="padding:16px 20px;color:var(--muted-2);font-size:14px">Ingen registrerte økter i perioden.</div>'; return; }
 
     panel.innerHTML = d.sessions.map((o) => `
-      <div style="display:flex;align-items:center;gap:14px;padding:11px 20px;border-bottom:1px solid #edeff2">
-        <span style="flex:0 0 168px;font-size:13.5px;font-weight:600">${formatDateLong(o.sessionDate)}</span>
-        <span style="flex:0 0 60px;font-size:13px;color:var(--muted-2);font-weight:600">kl. ${formatTime(o.startedAt)}</span>
-        <span style="flex:1;font-size:14px;font-weight:700">${formatDuration(o.totalSeconds)}</span>
-        <span style="flex:0 0 auto;font-size:12.5px;color:var(--muted-2);font-weight:600">${formatDuration(o.warmupSeconds)} oppvarming${o.pausedSeconds ? ` · ${formatDuration(o.pausedSeconds)} pause` : ''}</span>
+      <div style="display:flex;align-items:center;gap:14px;padding:11px 20px;border-bottom:1px solid var(--tint)">
+        <span style="flex:0 0 168px;font-size:14px;font-weight:500">${formatDateLong(o.sessionDate)}</span>
+        <span style="flex:0 0 60px;font-size:13px;color:var(--muted-2);font-weight:400">kl. ${formatTime(o.startedAt)}</span>
+        <span style="flex:1;font-size:14px;font-weight:500">${formatDuration(o.totalSeconds)}</span>
+        <span style="flex:0 0 auto;font-size:13px;color:var(--muted-2);font-weight:400">${formatDuration(o.warmupSeconds)} oppvarming${o.pausedSeconds ? ` · ${formatDuration(o.pausedSeconds)} pause` : ''}</span>
         <span style="flex:0 0 96px;text-align:right">
           ${o.hasPhoto
             ? `<button type="button" data-photo="${o.id}" data-tid="${o.photoAt || o.startedAt}" style="background:none;border:none;padding:0;cursor:pointer;line-height:0">
-                 <img src="/api/practice/sessions/${o.id}/photo" alt="Dokumentasjon" style="width:58px;height:44px;object-fit:cover;border-radius:8px;border:1px solid var(--line)" /></button>`
+                 <img src="/api/practice/sessions/${o.id}/photo" alt="Dokumentasjon" style="width:58px;height:44px;object-fit:cover;border-radius:6px;border:1px solid var(--line)" /></button>`
             : o.photoRequired
-              ? '<span class="pill pill-red" style="font-size:11.5px">Bilde mangler</span>'
-              : '<span style="font-size:12.5px;color:var(--muted-2);font-weight:600">Ikke krevd</span>'}
+              ? '<span class="pill pill-red" style="font-size:12px">Bilde mangler</span>'
+              : '<span style="font-size:13px;color:var(--muted-2);font-weight:400">Ikke krevd</span>'}
         </span>
         <button type="button" data-del="${o.id}" title="Slett økten" style="background:none;border:none;cursor:pointer;color:var(--muted-2);padding:6px;flex:0 0 auto"><span style="width:17px;height:17px;display:block">${nav.trash}</span></button>
       </div>`).join('');
@@ -2855,7 +2851,7 @@ async function renderPrikker(main) {
   let internat = 'Alle';
   const internater = ['Alle', ...[...new Set(elever.map((e) => e.dorm).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'nb'))];
 
-  const chipStil = (på) => `height:42px;padding:0 18px;border-radius:99px;font-size:14.5px;font-weight:700;border:1.5px solid ${på ? 'var(--navy)' : 'var(--line-2)'};background:${på ? 'var(--navy)' : '#fff'};color:${på ? '#fff' : 'var(--slate)'};cursor:pointer;touch-action:manipulation`;
+  const chipStil = (på) => `height:40px;padding:0 14px;border-radius:8px;font-size:14px;font-weight:500;border:1px solid ${på ? 'var(--plum)' : 'var(--line-2)'};background:${på ? 'var(--plum)' : '#fff'};color:${på ? '#fff' : 'var(--slate)'};cursor:pointer;touch-action:manipulation`;
 
   const topp = el(`<div>
     <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:14px">
@@ -2867,7 +2863,7 @@ async function renderPrikker(main) {
     </div>
     <div id="prikkInternat" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px"></div>
   </div>`);
-  const liste = el(`<div style="background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;max-width:980px"></div>`);
+  const liste = el(`<div style="background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;max-width:980px"></div>`);
   page.appendChild(topp); page.appendChild(liste);
 
   topp.querySelector('#prikkSok').addEventListener('input', (e) => { query = e.target.value; tegn(); });
@@ -2891,21 +2887,21 @@ async function renderPrikker(main) {
     else if (sort === 'færrest') vist = [...vist].sort((a, b) => a.total - b.total || navn(a, b));
 
     if (!vist.length) {
-      liste.innerHTML = `<div style="padding:28px 22px;color:var(--muted-2);font-size:15px;font-weight:600">${q ? `Ingen elever passer til «${esc(query.trim())}».` : 'Ingen elever.'}</div>`;
+      liste.innerHTML = `<div style="padding:28px 22px;color:var(--muted-2);font-size:15px;font-weight:400">${q ? `Ingen elever passer til «${esc(query.trim())}».` : 'Ingen elever.'}</div>`;
       return;
     }
     liste.innerHTML = vist.map((e) => {
-      const farge = e.total >= 10 ? ['var(--red-bg)', 'var(--red-ink)'] : e.total > 0 ? ['var(--amber-bg)', 'var(--amber-ink)'] : ['#f2f4f6', 'var(--muted-2)'];
+      const farge = e.total >= 10 ? ['var(--red-bg)', 'var(--red-ink)'] : e.total > 0 ? ['var(--amber-bg)', 'var(--amber-ink)'] : ['var(--tint)', 'var(--muted-2)'];
       return `
-      <div style="display:flex;align-items:center;gap:14px;padding:12px 16px 12px 20px;border-bottom:1px solid #f2f4f6">
+      <div style="display:flex;align-items:center;gap:14px;padding:12px 16px 12px 20px;border-bottom:1px solid var(--line)">
         <div style="flex:1;min-width:0;display:flex;align-items:center;gap:14px">
-          <span style="flex:0 0 auto;min-width:58px;height:46px;padding:0 10px;border-radius:12px;background:${farge[0]};color:${farge[1]};display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1">
-            <span style="font-size:19px;font-weight:800">${prikkTall(e.total)}</span>
-            <span style="font-size:10.5px;font-weight:700;margin-top:3px;opacity:.85">${e.total === 1 ? 'prikk' : 'prikker'}</span>
+          <span style="flex:0 0 auto;min-width:58px;height:46px;padding:0 10px;border-radius:8px;background:${farge[0]};color:${farge[1]};display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1">
+            <span style="font-size:19px;font-weight:600">${prikkTall(e.total)}</span>
+            <span style="font-size:11px;font-weight:500;margin-top:3px;opacity:.85">${e.total === 1 ? 'prikk' : 'prikker'}</span>
           </span>
           <span style="min-width:0">
-            <span style="display:block;font-size:18px;font-weight:700;line-height:1.25">${esc(e.fullName)}</span>
-            <span style="display:block;font-size:14px;color:var(--muted-2);font-weight:600;margin-top:2px">${[e.className, e.dorm, e.room ? `Rom ${e.room}` : ''].filter(Boolean).map(esc).join(' · ') || '–'}</span>
+            <span style="display:block;font-size:18px;font-weight:500;line-height:1.25">${esc(e.fullName)}</span>
+            <span style="display:block;font-size:14px;color:var(--muted-2);font-weight:400;margin-top:2px">${[e.className, e.dorm, e.room ? `Rom ${e.room}` : ''].filter(Boolean).map(esc).join(' · ') || '–'}</span>
           </span>
         </div>
         <button type="button" class="btn btn-ghost" data-vis="${e.id}" style="flex:0 0 auto;height:44px;padding:0 16px;font-size:14px">Se historikk</button>
@@ -2929,16 +2925,16 @@ function tildelToStegModal(elev, kategorier, onLagret) {
   let steg = 1;
   const bg = el(`
     <div class="modal-bg"><div class="modal" style="width:560px">
-      <div style="display:flex;align-items:center;justify-content:space-between;padding:22px 26px 16px;border-bottom:1px solid #eef0f3">
-        <div><div style="font-size:20px;font-weight:800;letter-spacing:-.02em">Tildel prikker</div>
-          <div style="font-size:13px;color:var(--muted-2);font-weight:600"><span id="tsSteg"></span> · ${esc(elev.fullName)}${elev.room ? ` · Rom ${esc(elev.room)}` : ''}</div></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:22px 26px 16px;border-bottom:1px solid var(--line)">
+        <div><div style="font-size:20px;font-weight:600;">Tildel prikker</div>
+          <div style="font-size:13px;color:var(--muted-2);font-weight:400"><span id="tsSteg"></span> · ${esc(elev.fullName)}${elev.room ? ` · Rom ${esc(elev.room)}` : ''}</div></div>
         <button id="close" style="background:none;border:none;cursor:pointer;color:var(--muted-2)"><span style="width:22px;height:22px;display:block">${icon.x}</span></button>
       </div>
       <div id="tsInnhold" style="padding:8px 26px 20px"></div>
-      <div style="display:flex;justify-content:flex-end;align-items:center;gap:12px;padding:16px 26px 22px;border-top:1px solid #eef0f3;position:sticky;bottom:0;background:#fff">
-        <span id="tsOppsummert" style="margin-right:auto;font-size:14px;font-weight:700;color:var(--slate)"></span>
-        <button id="tsTilbake" class="btn btn-ghost" style="height:46px;padding:0 22px;font-size:14.5px">Avbryt</button>
-        <button id="tsVidere" class="btn btn-primary" style="height:46px;padding:0 22px;font-size:14.5px">Neste</button>
+      <div style="display:flex;justify-content:flex-end;align-items:center;gap:12px;padding:16px 26px 22px;border-top:1px solid var(--line);position:sticky;bottom:0;background:#fff">
+        <span id="tsOppsummert" style="margin-right:auto;font-size:14px;font-weight:500;color:var(--slate)"></span>
+        <button id="tsTilbake" class="btn btn-ghost" style="height:46px;padding:0 22px;font-size:14px">Avbryt</button>
+        <button id="tsVidere" class="btn btn-primary" style="height:46px;padding:0 22px;font-size:14px">Neste</button>
       </div>
     </div></div>`);
   document.body.appendChild(bg);
@@ -2971,18 +2967,18 @@ function tildelToStegModal(elev, kategorier, onLagret) {
     bg.querySelector('#tsTilbake').textContent = 'Avbryt';
     bg.querySelector('#tsVidere').textContent = 'Neste';
     innhold.innerHTML = `
-      <p style="margin:8px 0 4px;font-size:13.5px;color:var(--muted-2)">Du kan velge flere.</p>
+      <p style="margin:8px 0 4px;font-size:14px;color:var(--muted-2)">Du kan velge flere.</p>
       ${kategorier.map((c) => {
         const på = valgt.has(c.key);
         return `
-        <div data-kat="${c.key}" style="border:1.5px solid ${på ? 'var(--navy)' : 'var(--line-2)'};background:${på ? '#f4f7fb' : '#fff'};border-radius:12px;margin-top:8px">
+        <div data-kat="${c.key}" style="border:1px solid ${på ? 'var(--plum)' : 'var(--line-2)'};background:${på ? 'var(--surface)' : '#fff'};border-radius:8px;margin-top:8px">
           <label style="display:flex;gap:12px;align-items:flex-start;padding:11px 14px;cursor:pointer">
-            <input type="checkbox" ${på ? 'checked' : ''} style="width:19px;height:19px;margin:1px 0 0;flex:0 0 auto;accent-color:var(--navy)" />
+            <input type="checkbox" ${på ? 'checked' : ''} style="width:19px;height:19px;margin:1px 0 0;flex:0 0 auto;accent-color:var(--plum)" />
             <div style="flex:1;min-width:0">
-              <div style="font-size:14.5px;font-weight:700;line-height:1.35">${esc(c.label)}</div>
-              ${c.note ? `<div style="font-size:12.5px;color:var(--red-ink);font-weight:700;margin-top:2px">${esc(c.note)}</div>` : ''}
+              <div style="font-size:14px;font-weight:500;line-height:1.35">${esc(c.label)}</div>
+              ${c.note ? `<div style="font-size:13px;color:var(--red-ink);font-weight:500;margin-top:2px">${esc(c.note)}</div>` : ''}
             </div>
-            <span class="pill ${c.custom ? 'pill-grey' : 'pill-amber'}" style="flex:0 0 auto;padding:4px 10px;font-size:12.5px">${c.custom ? 'Velg selv' : c.minPoints != null ? `${prikkTall(c.minPoints)} +` : prikkTall(c.points)}</span>
+            <span class="pill ${c.custom ? 'pill-grey' : 'pill-amber'}" style="flex:0 0 auto;padding:4px 10px;font-size:13px">${c.custom ? 'Velg selv' : c.minPoints != null ? `${prikkTall(c.minPoints)} +` : prikkTall(c.points)}</span>
           </label>
           ${på && medTall(c) ? `
           <div style="display:flex;align-items:center;gap:10px;padding:0 14px 12px 45px">
@@ -2991,7 +2987,7 @@ function tildelToStegModal(elev, kategorier, onLagret) {
           </div>` : ''}
         </div>`;
       }).join('')}
-      <p id="tsErr" style="color:var(--red-ink);font-size:14px;font-weight:600;margin:12px 0 0;display:none"></p>`;
+      <p id="tsErr" style="color:var(--red-ink);font-size:14px;font-weight:500;margin:12px 0 0;display:none"></p>`;
     innhold.querySelectorAll('[data-kat] input[type=checkbox]').forEach((boks) => boks.addEventListener('change', () => {
       const key = boks.closest('[data-kat]').dataset.kat;
       const c = kategorier.find((k) => k.key === key);
@@ -3013,16 +3009,16 @@ function tildelToStegModal(elev, kategorier, onLagret) {
     bg.querySelector('#tsVidere').textContent = 'Tildel';
     bg.querySelector('#tsVidere').disabled = false;
     innhold.innerHTML = `
-      <div style="margin-top:8px;border:1px solid var(--line);border-radius:12px;overflow:hidden">
+      <div style="margin-top:8px;border:1px solid var(--line);border-radius:8px;overflow:hidden">
         ${valgte().map((c) => `
-          <div style="display:flex;gap:12px;align-items:center;padding:10px 14px;border-bottom:1px solid #f2f4f6">
+          <div style="display:flex;gap:12px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)">
             <span class="pill pill-amber" style="flex:0 0 auto;min-width:44px;justify-content:center;padding:4px 10px;font-size:13px">${prikkTall(poengFor(c))}</span>
-            <span style="font-size:14.5px;font-weight:700;line-height:1.35">${esc(c.label)}</span>
+            <span style="font-size:14px;font-weight:500;line-height:1.35">${esc(c.label)}</span>
           </div>`).join('')}
       </div>
-      <label class="field-label" for="tsGrunn" style="margin-top:20px;font-size:15px;color:var(--ink)">Begrunnelse <span style="font-weight:600;color:var(--muted-2)">(valgfritt)</span></label>
+      <label class="field-label" for="tsGrunn" style="margin-top:20px;font-size:15px;color:var(--ink)">Begrunnelse <span style="font-weight:400;color:var(--muted-2)">(valgfritt)</span></label>
       <textarea id="tsGrunn" class="field" rows="4" maxlength="500" placeholder="Hva skjedde? Eleven ser begrunnelsen sammen med prikkene." style="height:auto;padding:12px 14px;resize:vertical;font-family:inherit"></textarea>
-      <p id="tsErr" style="color:var(--red-ink);font-size:14px;font-weight:600;margin:12px 0 0;display:none"></p>`;
+      <p id="tsErr" style="color:var(--red-ink);font-size:14px;font-weight:500;margin:12px 0 0;display:none"></p>`;
     innhold.querySelector('#tsGrunn').focus();
     oppsummer();
   }
@@ -3069,19 +3065,19 @@ async function tildelPrikkerModal(elev, onLagret, eksisterende = null) {
   if (eksisterende?.category === TIDLIGERE) return endreTidligereModal(elev, eksisterende, onLagret);
   if (!endre) return tildelToStegModal(elev, kategorier, onLagret);
   const rad = (c) => `
-    <label style="display:flex;gap:12px;align-items:flex-start;padding:11px 14px;border:1.5px solid var(--line-2);border-radius:12px;cursor:pointer;margin-top:8px">
-      <input type="radio" name="prikkKat" value="${c.key}" ${eksisterende?.category === c.key ? 'checked' : ''} style="width:19px;height:19px;margin:1px 0 0;flex:0 0 auto;accent-color:var(--navy)" />
+    <label style="display:flex;gap:12px;align-items:flex-start;padding:11px 14px;border:1px solid var(--line-2);border-radius:8px;cursor:pointer;margin-top:8px">
+      <input type="radio" name="prikkKat" value="${c.key}" ${eksisterende?.category === c.key ? 'checked' : ''} style="width:19px;height:19px;margin:1px 0 0;flex:0 0 auto;accent-color:var(--plum)" />
       <div style="flex:1;min-width:0">
-        <div style="font-size:14.5px;font-weight:700;line-height:1.35">${esc(c.label)}</div>
-        ${c.note ? `<div style="font-size:12.5px;color:var(--red-ink);font-weight:700;margin-top:2px">${esc(c.note)}</div>` : ''}
+        <div style="font-size:14px;font-weight:500;line-height:1.35">${esc(c.label)}</div>
+        ${c.note ? `<div style="font-size:13px;color:var(--red-ink);font-weight:500;margin-top:2px">${esc(c.note)}</div>` : ''}
       </div>
-      <span class="pill ${c.custom ? 'pill-grey' : 'pill-amber'}" style="flex:0 0 auto;padding:4px 10px;font-size:12.5px">${c.custom ? 'Velg selv' : c.minPoints != null ? `${prikkTall(c.minPoints)} +` : prikkTall(c.points)}</span>
+      <span class="pill ${c.custom ? 'pill-grey' : 'pill-amber'}" style="flex:0 0 auto;padding:4px 10px;font-size:13px">${c.custom ? 'Velg selv' : c.minPoints != null ? `${prikkTall(c.minPoints)} +` : prikkTall(c.points)}</span>
     </label>`;
   const bg = el(`
     <div class="modal-bg"><div class="modal" style="width:560px">
-      <div style="display:flex;align-items:center;justify-content:space-between;padding:22px 26px 16px;border-bottom:1px solid #eef0f3">
-        <div><div style="font-size:20px;font-weight:800;letter-spacing:-.02em">${endre ? 'Endre prikker' : 'Tildel prikker'}</div>
-          <div style="font-size:13px;color:var(--muted-2);font-weight:600">${esc(elev.fullName)}${elev.room ? ` · Rom ${esc(elev.room)}` : ''}</div></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:22px 26px 16px;border-bottom:1px solid var(--line)">
+        <div><div style="font-size:20px;font-weight:600;">${endre ? 'Endre prikker' : 'Tildel prikker'}</div>
+          <div style="font-size:13px;color:var(--muted-2);font-weight:400">${esc(elev.fullName)}${elev.room ? ` · Rom ${esc(elev.room)}` : ''}</div></div>
         <button id="close" style="background:none;border:none;cursor:pointer;color:var(--muted-2)"><span style="width:22px;height:22px;display:block">${icon.x}</span></button>
       </div>
       <div style="padding:8px 26px 20px">
@@ -3095,11 +3091,11 @@ async function tildelPrikkerModal(elev, onLagret, eksisterende = null) {
         ${endre ? `
         <label class="field-label" for="prikkNotat" style="margin-top:16px">Hvorfor endres den? (valgfritt)</label>
         <input id="prikkNotat" class="field field-sm" maxlength="500" placeholder="Vises bare i endringsloggen" />` : ''}
-        <p id="prikkErr" style="color:var(--red-ink);font-size:14px;font-weight:600;margin:12px 0 0;display:none"></p>
+        <p id="prikkErr" style="color:var(--red-ink);font-size:14px;font-weight:500;margin:12px 0 0;display:none"></p>
       </div>
-      <div style="display:flex;justify-content:flex-end;gap:12px;padding:16px 26px 22px;border-top:1px solid #eef0f3;position:sticky;bottom:0;background:#fff">
-        <button id="cancel" class="btn btn-ghost" style="height:46px;padding:0 22px;font-size:14.5px">Avbryt</button>
-        <button id="save" class="btn btn-primary" style="height:46px;padding:0 22px;font-size:14.5px">${endre ? 'Lagre endringen' : 'Tildel'}</button>
+      <div style="display:flex;justify-content:flex-end;gap:12px;padding:16px 26px 22px;border-top:1px solid var(--line);position:sticky;bottom:0;background:#fff">
+        <button id="cancel" class="btn btn-ghost" style="height:46px;padding:0 22px;font-size:14px">Avbryt</button>
+        <button id="save" class="btn btn-primary" style="height:46px;padding:0 22px;font-size:14px">${endre ? 'Lagre endringen' : 'Tildel'}</button>
       </div>
     </div></div>`);
   document.body.appendChild(bg);
@@ -3115,7 +3111,7 @@ async function tildelPrikkerModal(elev, onLagret, eksisterende = null) {
   // som skal endres – da skal antallet den har, stå i feltet.
   function oppdater(fyll) {
     const c = valgt();
-    bg.querySelectorAll('input[name="prikkKat"]').forEach((x) => { x.closest('label').style.borderColor = x.checked ? 'var(--navy)' : 'var(--line-2)'; x.closest('label').style.background = x.checked ? '#f4f7fb' : ''; });
+    bg.querySelectorAll('input[name="prikkKat"]').forEach((x) => { x.closest('label').style.borderColor = x.checked ? 'var(--plum)' : 'var(--line-2)'; x.closest('label').style.background = x.checked ? 'var(--surface)' : ''; });
     const visTall = c && (c.custom || c.minPoints != null);
     antallBoks.style.display = visTall ? 'block' : 'none';
     if (!visTall) return;
@@ -3178,14 +3174,14 @@ function prikkHendelseHTML(h) {
     }
   }
   if (h.note) detaljer.push(`Grunn: ${esc(h.note)}`);
-  const farge = { opprettet: 'var(--green)', endret: 'var(--amber)', slettet: 'var(--red)', nullstilt: 'var(--navy)' }[h.action] || 'var(--muted-2)';
+  const farge = { opprettet: 'var(--green)', endret: 'var(--amber)', slettet: 'var(--red)', nullstilt: 'var(--plum)' }[h.action] || 'var(--muted-2)';
   return `
-    <div style="display:flex;gap:12px;padding:11px 26px;border-bottom:1px solid #f2f4f6">
+    <div style="display:flex;gap:12px;padding:11px 26px;border-bottom:1px solid var(--line)">
       <span class="dot" style="background:${farge};margin-top:7px;flex:0 0 auto"></span>
       <div style="flex:1;min-width:0">
-        <div style="font-size:14px;font-weight:700;line-height:1.4">${tittel}</div>
-        ${detaljer.map((t) => `<div style="font-size:13.5px;color:var(--slate);line-height:1.45;margin-top:2px;white-space:pre-wrap">${t}</div>`).join('')}
-        <div style="font-size:12.5px;color:var(--muted-2);font-weight:600;margin-top:3px">${tid}</div>
+        <div style="font-size:14px;font-weight:500;line-height:1.4">${tittel}</div>
+        ${detaljer.map((t) => `<div style="font-size:14px;color:var(--slate);line-height:1.45;margin-top:2px;white-space:pre-wrap">${t}</div>`).join('')}
+        <div style="font-size:13px;color:var(--muted-2);font-weight:400;margin-top:3px">${tid}</div>
       </div>
     </div>`;
 }
@@ -3195,20 +3191,20 @@ function prikkHendelseHTML(h) {
 function bekreftModal({ tittel, tekst, avkrysning, avkrysningHint, knapp, onOk }) {
   const bg = el(`
     <div class="modal-bg" style="z-index:50"><div class="modal" style="width:440px">
-      <div style="padding:22px 26px 6px"><div style="font-size:20px;font-weight:800;letter-spacing:-.02em">${tittel}</div></div>
+      <div style="padding:22px 26px 6px"><div style="font-size:20px;font-weight:600;">${tittel}</div></div>
       <div style="padding:6px 26px 20px">
-        <p style="margin:0;font-size:14.5px;color:var(--slate);line-height:1.55">${tekst}</p>
+        <p style="margin:0;font-size:14px;color:var(--slate);line-height:1.55">${tekst}</p>
         ${avkrysning ? `
         <label style="display:flex;gap:12px;align-items:flex-start;margin-top:16px;cursor:pointer">
           <input type="checkbox" id="bkBoks" style="width:20px;height:20px;margin:1px 0 0;flex:0 0 auto;accent-color:var(--red-ink)" />
-          <div><div style="font-size:15px;font-weight:700">${avkrysning}</div>
+          <div><div style="font-size:15px;font-weight:500">${avkrysning}</div>
             ${avkrysningHint ? `<div style="font-size:13px;color:var(--muted-2);margin-top:2px">${avkrysningHint}</div>` : ''}</div>
         </label>` : ''}
-        <p id="bkErr" style="color:var(--red-ink);font-size:14px;font-weight:600;margin:12px 0 0;display:none"></p>
+        <p id="bkErr" style="color:var(--red-ink);font-size:14px;font-weight:500;margin:12px 0 0;display:none"></p>
       </div>
-      <div style="display:flex;justify-content:flex-end;gap:12px;padding:16px 26px 22px;border-top:1px solid #eef0f3">
-        <button id="bkAvbryt" class="btn btn-ghost" style="height:46px;padding:0 22px;font-size:14.5px">Avbryt</button>
-        <button id="bkOk" class="btn" style="height:46px;padding:0 22px;font-size:14.5px;background:var(--red);color:#fff">${knapp}</button>
+      <div style="display:flex;justify-content:flex-end;gap:12px;padding:16px 26px 22px;border-top:1px solid var(--line)">
+        <button id="bkAvbryt" class="btn btn-ghost" style="height:46px;padding:0 22px;font-size:14px">Avbryt</button>
+        <button id="bkOk" class="btn" style="height:46px;padding:0 22px;font-size:14px;background:var(--red);color:#fff">${knapp}</button>
       </div>
     </div></div>`);
   document.body.appendChild(bg);
@@ -3228,17 +3224,17 @@ async function prikkHistorikkModal(elev, onEndret) {
   if (!elev) return;
   const bg = el(`
     <div class="modal-bg"><div class="modal" style="width:640px">
-      <div style="display:flex;align-items:center;justify-content:space-between;padding:22px 26px 16px;border-bottom:1px solid #eef0f3">
-        <div><div style="font-size:20px;font-weight:800;letter-spacing:-.02em">${esc(elev.fullName)}</div>
-          <div id="phSum" style="font-size:13px;color:var(--muted-2);font-weight:600">Laster …</div></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:22px 26px 16px;border-bottom:1px solid var(--line)">
+        <div><div style="font-size:20px;font-weight:600;">${esc(elev.fullName)}</div>
+          <div id="phSum" style="font-size:13px;color:var(--muted-2);font-weight:400">Laster …</div></div>
         <button id="close" style="background:none;border:none;cursor:pointer;color:var(--muted-2)"><span style="width:22px;height:22px;display:block">${icon.x}</span></button>
       </div>
       <div id="phListe" style="padding:4px 0 8px"></div>
       <div id="phLogg"></div>
-      <div style="display:flex;justify-content:flex-end;gap:12px;padding:16px 26px 22px;border-top:1px solid #eef0f3;position:sticky;bottom:0;background:#fff">
-        <button id="nullstill" class="btn btn-ghost" style="height:46px;padding:0 18px;font-size:14.5px;color:var(--red-ink)" disabled>Nullstill prikker</button>
-        <button id="slettLogg" class="btn btn-ghost" style="height:46px;padding:0 18px;font-size:14.5px;color:var(--red-ink);margin-right:auto" disabled>Slett logg</button>
-        <button id="tildel" class="btn btn-primary" style="height:46px;padding:0 22px;font-size:14.5px">Tildel prikker</button>
+      <div style="display:flex;justify-content:flex-end;gap:12px;padding:16px 26px 22px;border-top:1px solid var(--line);position:sticky;bottom:0;background:#fff">
+        <button id="nullstill" class="btn btn-ghost" style="height:46px;padding:0 18px;font-size:14px;color:var(--red-ink)" disabled>Nullstill prikker</button>
+        <button id="slettLogg" class="btn btn-ghost" style="height:46px;padding:0 18px;font-size:14px;color:var(--red-ink);margin-right:auto" disabled>Slett logg</button>
+        <button id="tildel" class="btn btn-primary" style="height:46px;padding:0 22px;font-size:14px">Tildel prikker</button>
       </div>
     </div></div>`);
   document.body.appendChild(bg);
@@ -3289,19 +3285,19 @@ async function prikkHistorikkModal(elev, onEndret) {
     bg.querySelector('#slettLogg').disabled = !d.history.length;
     const liten = 'flex:0 0 auto;height:34px;padding:0 12px;font-size:13px';
     bg.querySelector('#phListe').innerHTML = d.items.length ? d.items.map((x) => `
-      <div style="display:flex;gap:14px;align-items:flex-start;padding:14px 26px;border-bottom:1px solid #f2f4f6">
+      <div style="display:flex;gap:14px;align-items:flex-start;padding:14px 26px;border-bottom:1px solid var(--line)">
         <span class="pill pill-amber" style="flex:0 0 auto;min-width:44px;justify-content:center;padding:4px 10px;font-size:13px;margin-top:1px">${prikkTall(x.points)}</span>
         <div style="flex:1;min-width:0">
-          <div style="font-size:15px;font-weight:700;line-height:1.35">${esc(x.categoryLabel)}</div>
+          <div style="font-size:15px;font-weight:500;line-height:1.35">${esc(x.categoryLabel)}</div>
           ${x.reason ? `<div style="font-size:14px;color:var(--slate);margin-top:3px;line-height:1.45;white-space:pre-wrap">${esc(x.reason)}</div>` : ''}
-          ${x.category === TIDLIGERE ? '' : `<div style="font-size:12.5px;color:var(--muted-2);font-weight:600;margin-top:4px">Tildelt av <b style="color:var(--slate)">${x.givenBy ? esc(x.givenBy) : 'ukjent (slettet konto)'}</b> · ${formatDateLong(localDate(x.createdAt))} kl. ${formatTime(x.createdAt)}${x.updatedAt ? ' · endret' : ''}</div>`}
+          ${x.category === TIDLIGERE ? '' : `<div style="font-size:13px;color:var(--muted-2);font-weight:400;margin-top:4px">Tildelt av <b style="color:var(--slate)">${x.givenBy ? esc(x.givenBy) : 'ukjent (slettet konto)'}</b> · ${formatDateLong(localDate(x.createdAt))} kl. ${formatTime(x.createdAt)}${x.updatedAt ? ' · endret' : ''}</div>`}
         </div>
         <button type="button" class="btn btn-ghost" data-endre="${x.id}" style="${liten}">Endre</button>
         <button type="button" class="btn btn-ghost" data-slett="${x.id}" title="Slett tildelingen" style="${liten};color:var(--red-ink)"><span style="width:16px;height:16px;display:block">${nav.trash}</span></button>
-      </div>`).join('') : '<div style="padding:22px 26px;color:var(--muted-2);font-size:15px;font-weight:600">Ingen prikker.</div>';
+      </div>`).join('') : '<div style="padding:22px 26px;color:var(--muted-2);font-size:15px;font-weight:400">Ingen prikker.</div>';
     bg.querySelector('#phLogg').innerHTML = d.history.length ? `
-      <div style="padding:14px 26px 6px;font-size:12.5px;font-weight:800;color:var(--muted-2);letter-spacing:.4px;border-top:1px solid var(--line);background:#f7f8fa">ENDRINGSLOGG</div>
-      <div style="background:#fbfbfc">${d.history.map(prikkHendelseHTML).join('')}</div>` : '';
+      <div style="padding:14px 26px 6px;font-size:13px;font-weight:600;color:var(--muted-2);border-top:1px solid var(--line);background:var(--surface)">Endringslogg</div>
+      <div style="background:var(--surface)">${d.history.map(prikkHendelseHTML).join('')}</div>` : '';
     bg.querySelectorAll('[data-endre]').forEach((b) => b.addEventListener('click', () => {
       tildelPrikkerModal(elev, etterEndring, d.items.find((x) => x.id === Number(b.dataset.endre)));
     }));
@@ -3328,9 +3324,9 @@ function importerPrikkerModal(elever, onFerdig) {
   const sortert = [...elever].sort((a, b) => a.fullName.localeCompare(b.fullName, 'nb'));
   const bg = el(`
     <div class="modal-bg"><div class="modal" style="width:680px">
-      <div style="display:flex;align-items:center;justify-content:space-between;padding:22px 26px 16px;border-bottom:1px solid #eef0f3">
-        <div><div style="font-size:20px;font-weight:800;letter-spacing:-.02em">Importer tidligere prikker</div>
-          <div style="font-size:13px;color:var(--muted-2);font-weight:600">Prikker fra før appen ble tatt i bruk</div></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:22px 26px 16px;border-bottom:1px solid var(--line)">
+        <div><div style="font-size:20px;font-weight:600;">Importer tidligere prikker</div>
+          <div style="font-size:13px;color:var(--muted-2);font-weight:400">Prikker fra før appen ble tatt i bruk</div></div>
         <button id="close" style="background:none;border:none;cursor:pointer;color:var(--muted-2)"><span style="width:22px;height:22px;display:block">${icon.x}</span></button>
       </div>
       <div style="padding:18px 26px 8px">
@@ -3340,13 +3336,13 @@ function importerPrikkerModal(elever, onFerdig) {
           <input type="file" id="impFil" accept=".xlsx,.csv" style="font-size:14px;flex:1;min-width:200px" />
           <button type="button" class="btn btn-primary" id="impLes" style="height:42px;padding:0 18px;font-size:14px">Les arket</button>
         </div>
-        <p id="impErr" style="color:var(--red-ink);font-size:14px;font-weight:600;margin:12px 0 0;display:none;line-height:1.5"></p>
+        <p id="impErr" style="color:var(--red-ink);font-size:14px;font-weight:500;margin:12px 0 0;display:none;line-height:1.5"></p>
       </div>
       <div id="impForhånd"></div>
-      <div style="display:flex;justify-content:flex-end;align-items:center;gap:12px;padding:16px 26px 22px;border-top:1px solid #eef0f3;position:sticky;bottom:0;background:#fff">
-        <span id="impAntall" style="margin-right:auto;font-size:14px;font-weight:700;color:var(--slate)"></span>
-        <button id="cancel" class="btn btn-ghost" style="height:46px;padding:0 22px;font-size:14.5px">Avbryt</button>
-        <button id="impLagre" class="btn btn-primary" style="height:46px;padding:0 22px;font-size:14.5px" disabled>Importer</button>
+      <div style="display:flex;justify-content:flex-end;align-items:center;gap:12px;padding:16px 26px 22px;border-top:1px solid var(--line);position:sticky;bottom:0;background:#fff">
+        <span id="impAntall" style="margin-right:auto;font-size:14px;font-weight:500;color:var(--slate)"></span>
+        <button id="cancel" class="btn btn-ghost" style="height:46px;padding:0 22px;font-size:14px">Avbryt</button>
+        <button id="impLagre" class="btn btn-primary" style="height:46px;padding:0 22px;font-size:14px" disabled>Importer</button>
       </div>
     </div></div>`);
   document.body.appendChild(bg);
@@ -3369,22 +3365,22 @@ function importerPrikkerModal(elever, onFerdig) {
   function tegn() {
     const box = bg.querySelector('#impForhånd');
     if (!rader.length) { box.innerHTML = ''; return; }
-    const valg = (r) => `<select data-rad="${r.row}" class="field field-sm" style="height:38px;font-size:13.5px;max-width:260px">
+    const valg = (r) => `<select data-rad="${r.row}" class="field field-sm" style="height:38px;font-size:14px;max-width:260px">
         <option value="">Hopp over</option>
         ${sortert.map((e) => `<option value="${e.id}" ${r.userId === e.id ? 'selected' : ''}>${esc(e.fullName)}${e.className ? ` (${esc(e.className)})` : ''}</option>`).join('')}
       </select>`;
     const ukjente = rader.filter((r) => r.error).length;
     box.innerHTML = `
-      ${ukjente ? `<div style="margin:6px 26px 4px;padding:10px 14px;background:var(--amber-bg);border-radius:10px;color:var(--amber-ink);font-size:13.5px;font-weight:600">${ukjente} ${ukjente === 1 ? 'navn' : 'navn'} ble ikke koblet til en elev. Velg riktig elev i lista, eller la raden stå på «Hopp over».</div>` : ''}
+      ${ukjente ? `<div style="margin:6px 26px 4px;padding:10px 14px;background:var(--amber-bg);border-radius:8px;color:var(--amber-ink);font-size:14px;font-weight:500">${ukjente} ${ukjente === 1 ? 'navn' : 'navn'} ble ikke koblet til en elev. Velg riktig elev i lista, eller la raden stå på «Hopp over».</div>` : ''}
       <div class="th" style="grid-template-columns:52px 1fr 1fr 80px;margin-top:8px"><span>Rad</span><span>I arket</span><span>Elev</span><span style="text-align:right">Prikker</span></div>
       ${rader.map((r) => `
-        <div class="tr" style="grid-template-columns:52px 1fr 1fr 80px;gap:10px;${r.error && !r.userId ? 'background:#fffaf0' : ''}">
-          <span style="color:var(--muted-2);font-weight:700;font-size:13.5px">${r.row}</span>
-          <span style="min-width:0"><span style="font-weight:700;font-size:14.5px">${esc(r.name)}</span>
-            ${r.error ? `<span style="display:block;font-size:12.5px;color:var(--amber-ink);font-weight:600;margin-top:2px">${esc(r.error)}</span>` : ''}
-            ${r.existing != null ? `<span style="display:block;font-size:12.5px;color:var(--muted-2);font-weight:600;margin-top:2px">Har ${prikkTall(r.existing)} importert fra før – erstattes</span>` : ''}</span>
+        <div class="tr" style="grid-template-columns:52px 1fr 1fr 80px;gap:10px;${r.error && !r.userId ? 'background:var(--amber-bg)' : ''}">
+          <span style="color:var(--muted-2);font-weight:400;font-size:14px">${r.row}</span>
+          <span style="min-width:0"><span style="font-weight:500;font-size:14px">${esc(r.name)}</span>
+            ${r.error ? `<span style="display:block;font-size:13px;color:var(--amber-ink);font-weight:500;margin-top:2px">${esc(r.error)}</span>` : ''}
+            ${r.existing != null ? `<span style="display:block;font-size:13px;color:var(--muted-2);font-weight:400;margin-top:2px">Har ${prikkTall(r.existing)} importert fra før – erstattes</span>` : ''}</span>
           <span style="min-width:0">${valg(r)}</span>
-          <span style="text-align:right;font-weight:800;font-size:15px">${prikkTall(r.points)}</span>
+          <span style="text-align:right;font-weight:600;font-size:15px">${prikkTall(r.points)}</span>
         </div>`).join('')}`;
     box.querySelectorAll('[data-rad]').forEach((s) => s.addEventListener('change', () => {
       const r = rader.find((x) => x.row === Number(s.dataset.rad));
@@ -3443,9 +3439,9 @@ function importerPrikkerModal(elever, onFerdig) {
 function endreTidligereModal(elev, x, onLagret) {
   const bg = el(`
     <div class="modal-bg"><div class="modal" style="width:440px">
-      <div style="display:flex;align-items:center;justify-content:space-between;padding:22px 26px 16px;border-bottom:1px solid #eef0f3">
-        <div><div style="font-size:20px;font-weight:800;letter-spacing:-.02em">Endre tidligere prikker</div>
-          <div style="font-size:13px;color:var(--muted-2);font-weight:600">${esc(elev.fullName)}</div></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:22px 26px 16px;border-bottom:1px solid var(--line)">
+        <div><div style="font-size:20px;font-weight:600;">Endre tidligere prikker</div>
+          <div style="font-size:13px;color:var(--muted-2);font-weight:400">${esc(elev.fullName)}</div></div>
         <button id="close" style="background:none;border:none;cursor:pointer;color:var(--muted-2)"><span style="width:22px;height:22px;display:block">${icon.x}</span></button>
       </div>
       <div style="padding:18px 26px 20px">
@@ -3454,11 +3450,11 @@ function endreTidligereModal(elev, x, onLagret) {
         <input id="tAntall" class="field field-sm" inputmode="decimal" value="${prikkTall(x.points)}" style="max-width:160px" />
         <label class="field-label" for="tNotat" style="margin-top:16px">Hvorfor endres den? (valgfritt)</label>
         <input id="tNotat" class="field field-sm" maxlength="500" placeholder="Vises bare i endringsloggen" />
-        <p id="tErr" style="color:var(--red-ink);font-size:14px;font-weight:600;margin:12px 0 0;display:none"></p>
+        <p id="tErr" style="color:var(--red-ink);font-size:14px;font-weight:500;margin:12px 0 0;display:none"></p>
       </div>
-      <div style="display:flex;justify-content:flex-end;gap:12px;padding:16px 26px 22px;border-top:1px solid #eef0f3">
-        <button id="cancel" class="btn btn-ghost" style="height:46px;padding:0 22px;font-size:14.5px">Avbryt</button>
-        <button id="save" class="btn btn-primary" style="height:46px;padding:0 22px;font-size:14.5px">Lagre endringen</button>
+      <div style="display:flex;justify-content:flex-end;gap:12px;padding:16px 26px 22px;border-top:1px solid var(--line)">
+        <button id="cancel" class="btn btn-ghost" style="height:46px;padding:0 22px;font-size:14px">Avbryt</button>
+        <button id="save" class="btn btn-primary" style="height:46px;padding:0 22px;font-size:14px">Lagre endringen</button>
       </div>
     </div></div>`);
   document.body.appendChild(bg);
@@ -3491,7 +3487,7 @@ function mountPrikkekategorier(container, status) {
     <div class="kpi" style="padding:8px 24px 8px;margin-bottom:20px">
       <button type="button" id="pkVeksle" aria-expanded="false" aria-controls="pkInnhold" style="display:flex;align-items:center;gap:12px;width:100%;background:none;border:none;padding:14px 0 12px;margin:0;font-family:inherit;color:inherit;text-align:left;cursor:pointer">
         <span style="flex:1;min-width:0">
-          <span style="display:block;font-size:17px;font-weight:800">Prikkekategorier</span>
+          <span style="display:block;font-size:17px;font-weight:600">Prikkekategorier</span>
           <span id="pkAntall" style="display:block;font-size:13px;color:var(--muted-2);margin-top:2px">Laster …</span>
         </span>
         <span id="pkPil" style="flex:0 0 auto;display:flex;color:var(--muted-2);transition:transform .15s"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
@@ -3500,7 +3496,7 @@ function mountPrikkekategorier(container, status) {
       <div style="font-size:13px;color:var(--muted-2);margin-bottom:12px;line-height:1.5">Hendelsene man kan velge når man tildeler prikker. Endringer gjelder bare nye tildelinger – prikker som allerede er gitt, beholder navnet og antallet de fikk. Kryss av «Kan settes høyere» når antallet er et minimum (f.eks. «15 +»).</div>
       <div id="pkListe"></div>
       <div style="display:flex;align-items:center;gap:12px;padding:12px 0 2px;border-top:1px dashed var(--line-2);margin-top:4px">
-        <span style="flex:1;font-size:14px;font-weight:700;color:var(--muted-2)">Egendefinert</span>
+        <span style="flex:1;font-size:14px;font-weight:400;color:var(--muted-2)">Egendefinert</span>
         <span style="font-size:13px;color:var(--muted-2)">Fast – den som tildeler skriver antallet selv</span>
       </div>
       <div style="margin-top:16px">
@@ -3540,12 +3536,12 @@ function mountPrikkekategorier(container, status) {
     prikkKategorier = null;  // tildelingsdialogen henter dem på nytt
   }, { ventetid: 900 });
 
-  const ikonKnapp = (attr, tittel, innhold, farge = 'var(--muted-2)') => `<button type="button" ${attr} title="${tittel}" style="width:34px;height:34px;border-radius:9px;border:1.5px solid var(--line-2);background:#fff;color:${farge};cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;font-size:15px;font-weight:800">${innhold}</button>`;
+  const ikonKnapp = (attr, tittel, innhold, farge = 'var(--muted-2)') => `<button type="button" ${attr} title="${tittel}" style="width:34px;height:34px;border-radius:6px;border:1px solid var(--line-2);background:#fff;color:${farge};cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;font-size:15px;font-weight:600">${innhold}</button>`;
 
   function tegn() {
     visAntall();
     liste.innerHTML = rader.map((r, i) => `
-      <div data-i="${i}" style="display:grid;grid-template-columns:1fr 86px auto;gap:8px 10px;align-items:center;padding:12px 0;border-bottom:1px solid #f0f2f4">
+      <div data-i="${i}" style="display:grid;grid-template-columns:1fr 86px auto;gap:8px 10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)">
         <input data-f="label" class="field field-sm" value="${esc(r.label)}" placeholder="Navn på hendelsen" maxlength="200" style="height:42px" />
         <input data-f="points" class="field field-sm" value="${esc(r.points)}" inputmode="decimal" placeholder="Prikker" title="Prikker" style="height:42px;text-align:center" />
         <div style="display:flex;gap:6px">
@@ -3553,9 +3549,9 @@ function mountPrikkekategorier(container, status) {
           ${ikonKnapp(`data-ned="${i}" ${i === rader.length - 1 ? 'disabled' : ''}`, 'Flytt ned', '↓')}
           ${ikonKnapp(`data-slett="${i}"`, 'Fjern kategorien', '✕', 'var(--red-ink)')}
         </div>
-        <input data-f="note" class="field field-sm" value="${esc(r.note || '')}" placeholder="Merknad (valgfritt), f.eks. «Nulltoleranse!»" maxlength="200" style="height:38px;font-size:13.5px" />
-        <label style="grid-column:2/4;display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--slate);cursor:pointer;white-space:nowrap">
-          <input data-f="allowMore" type="checkbox" ${r.allowMore ? 'checked' : ''} style="width:17px;height:17px;accent-color:var(--navy)" />Kan settes høyere
+        <input data-f="note" class="field field-sm" value="${esc(r.note || '')}" placeholder="Merknad (valgfritt), f.eks. «Nulltoleranse!»" maxlength="200" style="height:38px;font-size:14px" />
+        <label style="grid-column:2/4;display:flex;align-items:center;gap:7px;font-size:13px;font-weight:500;color:var(--slate);cursor:pointer;white-space:nowrap">
+          <input data-f="allowMore" type="checkbox" ${r.allowMore ? 'checked' : ''} style="width:17px;height:17px;accent-color:var(--plum)" />Kan settes høyere
         </label>
       </div>`).join('') || '<div style="padding:14px 0;color:var(--muted-2);font-size:14px">Ingen kategorier – bare «Egendefinert» kan velges.</div>';
     liste.querySelectorAll('[data-i]').forEach((rad) => {
@@ -3598,7 +3594,7 @@ function mountPrikkekategorier(container, status) {
 function mountMenuManager(container) {
   const card = el(`
     <div class="kpi" style="padding:8px 24px 20px;margin-bottom:20px">
-      <div style="font-size:17px;font-weight:800;margin:18px 0 2px">Ukemeny</div>
+      <div style="font-size:17px;font-weight:600;margin:18px 0 2px">Ukemeny</div>
       <div style="font-size:13px;color:var(--muted-2);margin-bottom:12px">Last opp ukeoppslaget fra kjøkkenet – OpenAI leser ut middagsmeny og internatvakt – eller legg inn info direkte uten PDF. Elevene ser det i appen under «Middag» og «Brannliste».</div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
         <input type="text" id="menuTitle" class="field" placeholder="Tittel, f.eks. «Uke 29»" style="flex:1;min-width:180px;height:46px" />
@@ -3613,9 +3609,9 @@ function mountMenuManager(container) {
   const menuListEl = card.querySelector('#menuList');
   const fmtSize = (b) => (b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB');
   const parseBadge = (s) => {
-    if (s === 'ok') return '<span style="font-size:11.5px;font-weight:700;color:var(--green);background:var(--green-bg);padding:2px 8px;border-radius:20px">Tolket ✓</span>';
-    if (s === 'pending') return '<span style="font-size:11.5px;font-weight:700;color:var(--amber-ink);background:var(--amber-bg);padding:2px 8px;border-radius:20px">Tolker…</span>';
-    if (s === 'error') return '<span style="font-size:11.5px;font-weight:700;color:var(--red);background:var(--red-bg);padding:2px 8px;border-radius:20px">Tolkning feilet</span>';
+    if (s === 'ok') return '<span style="font-size:12px;font-weight:500;color:var(--green);background:var(--green-bg);padding:2px 8px;border-radius:10px">Tolket</span>';
+    if (s === 'pending') return '<span style="font-size:12px;font-weight:500;color:var(--amber-ink);background:var(--amber-bg);padding:2px 8px;border-radius:10px">Tolker…</span>';
+    if (s === 'error') return '<span style="font-size:12px;font-weight:500;color:var(--red);background:var(--red-bg);padding:2px 8px;border-radius:10px">Tolkning feilet</span>';
     return '';
   };
 
@@ -3623,23 +3619,23 @@ function mountMenuManager(container) {
   function parsedPreviewHTML(menu) {
     const days = (menu?.days || []).filter((d) => (d.dishes && d.dishes.length) || d.day);
     const rows = days.map((d) => `
-      <div style="display:flex;gap:12px;padding:8px 0;border-top:1px solid #edeff2">
-        <div style="flex:0 0 92px;font-size:12px;font-weight:800;color:var(--red);text-transform:uppercase;letter-spacing:.03em;padding-top:2px">${esc(d.day)}</div>
+      <div style="display:flex;gap:12px;padding:8px 0;border-top:1px solid var(--tint)">
+        <div style="flex:0 0 92px;font-size:12px;font-weight:600;color:var(--red);padding-top:2px">${esc(d.day)}</div>
         <div style="flex:1;min-width:0">
-          <div style="font-size:14px;font-weight:600;color:var(--navy);line-height:1.45">${d.dishes && d.dishes.length ? d.dishes.map(esc).join('<br>') : '<span style="color:var(--muted-2);font-weight:500">—</span>'}</div>
+          <div style="font-size:14px;font-weight:500;color:var(--plum);line-height:1.45">${d.dishes && d.dishes.length ? d.dishes.map(esc).join('<br>') : '<span style="color:var(--muted-2);font-weight:500">—</span>'}</div>
           ${d.note ? `<div style="font-size:12px;color:var(--muted-2);margin-top:2px">${esc(d.note)}</div>` : ''}
         </div>
       </div>`).join('');
     const note = menu.note ? `<div style="font-size:12px;color:var(--muted-2);margin-top:8px;line-height:1.5">${esc(menu.note)}</div>` : '';
     const guards = (menu?.nightGuards || []).filter((g) => g.day || g.name);
     const guardsHTML = guards.length ? `
-      <div style="margin-top:12px;padding-top:10px;border-top:1px solid #e2e5e9">
-        <div style="font-size:11px;font-weight:700;color:var(--muted-2);text-transform:uppercase;letter-spacing:.05em;padding:0 0 2px">Internatvakt</div>
-        ${guards.map((g) => `<div style="display:flex;gap:12px;padding:5px 0"><div style="flex:0 0 92px;font-size:12px;font-weight:800;color:var(--navy);text-transform:uppercase;letter-spacing:.03em">${esc(g.day)}</div><div style="flex:1;font-size:14px;font-weight:600;color:var(--navy)">${esc(g.name)}</div></div>`).join('')}
+      <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--tint)">
+        <div style="font-size:11px;font-weight:400;color:var(--muted-2);padding:0 0 2px">Internatvakt</div>
+        ${guards.map((g) => `<div style="display:flex;gap:12px;padding:5px 0"><div style="flex:0 0 92px;font-size:12px;font-weight:600;color:var(--plum);">${esc(g.day)}</div><div style="flex:1;font-size:14px;font-weight:500;color:var(--plum)">${esc(g.name)}</div></div>`).join('')}
       </div>` : '';
     if (!days.length && !guards.length) return '<div style="color:var(--muted-2);font-size:13px;padding:10px 0">Ingen data ble funnet i tolkningen.</div>';
-    return `<div style="background:#f7f8fa;border-radius:12px;padding:4px 14px 12px;margin:2px 0 8px">
-      <div style="font-size:11px;font-weight:700;color:var(--muted-2);text-transform:uppercase;letter-spacing:.05em;padding:10px 0 2px">Tolket av OpenAI · kontrollér mot PDF-en</div>
+    return `<div style="background:var(--surface);border-radius:8px;padding:4px 14px 12px;margin:2px 0 8px">
+      <div style="font-size:11px;font-weight:400;color:var(--muted-2);padding:10px 0 2px">Tolket av OpenAI · kontrollér mot PDF-en</div>
       ${rows}${note}${guardsHTML}</div>`;
   }
 
@@ -3655,12 +3651,12 @@ function mountMenuManager(container) {
   function renderMenuEditor(panel, id) {
     const menu = previewMenus[id];
     const dayBlock = (d = { day: '', dishes: [], note: null }) => `
-      <div class="menu-day" style="background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:8px">
+      <div class="menu-day" style="background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:8px">
         <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">
           <input class="field field-sm" data-f="day" value="${esc(d.day)}" placeholder="Dag (f.eks. Mandag)" style="flex:1" />
           <button type="button" data-rm title="Fjern dag" style="background:none;border:none;color:var(--muted-2);cursor:pointer;padding:6px"><span style="width:18px;height:18px;display:block">${nav.trash}</span></button>
         </div>
-        <textarea class="field" data-f="dishes" rows="2" placeholder="Én rett per linje" style="height:auto;padding:8px 10px;font-size:13.5px;font-family:inherit;line-height:1.5;resize:vertical">${esc((d.dishes || []).join('\n'))}</textarea>
+        <textarea class="field" data-f="dishes" rows="2" placeholder="Én rett per linje" style="height:auto;padding:8px 10px;font-size:14px;font-family:inherit;line-height:1.5;resize:vertical">${esc((d.dishes || []).join('\n'))}</textarea>
         <input class="field field-sm" data-f="note" value="${esc(d.note || '')}" placeholder="Merknad for dagen (valgfritt)" style="margin-top:8px" />
       </div>`;
     const guardBlock = (g = { day: '', name: '' }) => `
@@ -3671,18 +3667,18 @@ function mountMenuManager(container) {
       </div>`;
     const guards = (menu.nightGuards && menu.nightGuards.length) ? menu.nightGuards : [{ day: '', name: '' }];
     panel.innerHTML = `
-      <div style="background:#f7f8fa;border-radius:12px;padding:12px 14px;margin:2px 0 8px">
-        <div style="font-size:11px;font-weight:700;color:var(--muted-2);text-transform:uppercase;letter-spacing:.05em;padding:0 0 10px">Rediger meny</div>
+      <div style="background:var(--surface);border-radius:8px;padding:12px 14px;margin:2px 0 8px">
+        <div style="font-size:11px;font-weight:400;color:var(--muted-2);padding:0 0 10px">Rediger meny</div>
         <div data-days>${(menu.days.length ? menu.days : [undefined]).map((d) => dayBlock(d)).join('')}</div>
         <button type="button" data-add class="btn btn-ghost" style="height:36px;padding:0 14px;font-size:13px">+ Legg til dag</button>
         <div style="margin-top:12px"><label class="field-label">Generell merknad</label>
           <input class="field field-sm" data-note value="${esc(menu.note || '')}" placeholder="F.eks. allergener (valgfritt)" /></div>
-        <div style="font-size:11px;font-weight:700;color:var(--muted-2);text-transform:uppercase;letter-spacing:.05em;padding:16px 0 8px">Internatvakt</div>
+        <div style="font-size:11px;font-weight:400;color:var(--muted-2);padding:16px 0 8px">Internatvakt</div>
         <div data-guards>${guards.map((g) => guardBlock(g)).join('')}</div>
         <button type="button" data-addg class="btn btn-ghost" style="height:36px;padding:0 14px;font-size:13px">+ Legg til vakt</button>
         <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:14px">
-          <button type="button" data-cancel class="btn btn-ghost" style="height:40px;padding:0 18px;font-size:13.5px">Avbryt</button>
-          <button type="button" data-save class="btn btn-primary" style="height:40px;padding:0 18px;font-size:13.5px">Lagre meny</button>
+          <button type="button" data-cancel class="btn btn-ghost" style="height:40px;padding:0 18px;font-size:14px">Avbryt</button>
+          <button type="button" data-save class="btn btn-primary" style="height:40px;padding:0 18px;font-size:14px">Lagre meny</button>
         </div>
       </div>`;
     const daysEl = panel.querySelector('[data-days]');
@@ -3727,17 +3723,17 @@ function mountMenuManager(container) {
   async function loadMenus() {
     const d = await api('/api/menus').catch(() => ({ menus: [] }));
     menuListEl.innerHTML = d.menus.length ? d.menus.map((m) => `
-      <div style="border-top:1px solid #f0f2f4">
+      <div style="border-top:1px solid var(--line)">
         <div style="display:flex;align-items:center;gap:12px;padding:12px 0">
-          <div style="width:34px;height:34px;border-radius:9px;background:${m.hasFile ? 'var(--red-bg);color:var(--red)' : '#eef1f5;color:var(--slate)'};display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800">${m.hasFile ? 'PDF' : '✎'}</div>
-          <div style="flex:1;min-width:0"><div style="font-size:14.5px;font-weight:700;display:flex;align-items:center;gap:8px">${m.title} ${parseBadge(m.parseStatus)}</div><div style="font-size:12.5px;color:var(--muted-2)">${formatDateLong(m.uploadedAt.slice(0, 10))} · ${m.hasFile ? fmtSize(m.size) : 'lagt til manuelt'}</div></div>
-          ${m.parseStatus === 'ok' ? `<button class="btn btn-ghost" data-preview="${m.id}" style="height:38px;padding:0 14px;font-size:13.5px">Forhåndsvis</button>` : ''}
-          ${m.hasFile && m.parseStatus && m.parseStatus !== 'none' ? `<button class="btn btn-ghost" data-parse="${m.id}" title="Tolk menyen på nytt" style="height:38px;padding:0 14px;font-size:13.5px">Tolk på nytt</button>` : ''}
-          ${m.hasFile ? `<button class="btn btn-ghost" data-open="${m.id}" style="height:38px;padding:0 14px;font-size:13.5px">Vis</button>` : ''}
+          <div style="width:34px;height:34px;border-radius:6px;background:${m.hasFile ? 'var(--red-bg);color:var(--red)' : 'var(--tint);color:var(--slate)'};display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600">${m.hasFile ? 'PDF' : '✎'}</div>
+          <div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:500;display:flex;align-items:center;gap:8px">${m.title} ${parseBadge(m.parseStatus)}</div><div style="font-size:13px;color:var(--muted-2)">${formatDateLong(m.uploadedAt.slice(0, 10))} · ${m.hasFile ? fmtSize(m.size) : 'lagt til manuelt'}</div></div>
+          ${m.parseStatus === 'ok' ? `<button class="btn btn-ghost" data-preview="${m.id}" style="height:38px;padding:0 14px;font-size:14px">Forhåndsvis</button>` : ''}
+          ${m.hasFile && m.parseStatus && m.parseStatus !== 'none' ? `<button class="btn btn-ghost" data-parse="${m.id}" title="Tolk menyen på nytt" style="height:38px;padding:0 14px;font-size:14px">Tolk på nytt</button>` : ''}
+          ${m.hasFile ? `<button class="btn btn-ghost" data-open="${m.id}" style="height:38px;padding:0 14px;font-size:14px">Vis</button>` : ''}
           <button data-del="${m.id}" title="Slett" style="background:none;border:none;color:var(--muted-2);cursor:pointer;padding:6px"><span style="width:18px;height:18px;display:block">${nav.trash}</span></button>
         </div>
         <div data-preview-panel="${m.id}" style="display:none"></div>
-      </div>`).join('') : '<div style="font-size:13.5px;color:var(--muted-2)">Ingen menyer lastet opp ennå.</div>';
+      </div>`).join('') : '<div style="font-size:14px;color:var(--muted-2)">Ingen menyer lastet opp ennå.</div>';
     menuListEl.querySelectorAll('[data-open]').forEach((b) => b.addEventListener('click', () => window.open(`/api/menus/${b.dataset.open}/file`, '_blank')));
     menuListEl.querySelectorAll('[data-preview]').forEach((b) => b.addEventListener('click', async () => {
       const id = b.dataset.preview;
@@ -3845,11 +3841,10 @@ async function renderHandbooks(main) {
 
   liste.innerHTML = d.handbooks.map((h) => `
     <div class="kpi" style="display:flex;gap:18px;align-items:flex-start;padding:20px 22px;margin-bottom:14px">
-      <div style="width:46px;height:46px;border-radius:13px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;flex:0 0 auto"><span style="width:24px;height:24px">${nav.book}</span></div>
       <div style="flex:1;min-width:0">
-        <div style="font-size:17px;font-weight:800">${esc(h.title)}</div>
-        <div style="font-size:13.5px;color:var(--muted);line-height:1.55;margin-top:4px">${esc(h.description)}</div>
-        <div style="font-size:12.5px;color:var(--muted-2);font-weight:600;margin-top:8px">
+        <div style="font-size:17px;font-weight:600">${esc(h.title)}</div>
+        <div style="font-size:14px;color:var(--muted);line-height:1.55;margin-top:4px">${esc(h.description)}</div>
+        <div style="font-size:13px;color:var(--muted-2);font-weight:400;margin-top:8px">
           ${h.available ? `PDF · ${filstørrelse(h.size)} · ${oppdatert(h.updatedAt)}` : 'Filen mangler på serveren'}
         </div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
@@ -3870,10 +3865,10 @@ async function renderVarsler(main) {
   const page = el(`
     <div class="page" style="max-width:560px">
       <div class="kpi" style="padding:8px 24px 20px;margin-bottom:20px">
-        <div style="font-size:17px;font-weight:800;margin:18px 0 2px">Automatisk påminnelse: husk brannlisten</div>
+        <div style="font-size:17px;font-weight:600;margin:18px 0 2px">Automatisk påminnelse: husk brannlisten</div>
         <div style="font-size:13px;color:var(--muted-2);margin-bottom:6px">Sender et push-varsel i mobilappen kl. 20:00 til elever som ikke har krysset seg av for kvelden. Tidspunktet er fast og uavhengig av åpningstidene for innsjekksvinduet i Innstillinger.</div>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0">
-          <div><div style="font-size:15px;font-weight:700">Automatisk påminnelse</div><div style="font-size:13px;color:var(--muted-2);margin-top:2px">Kl. 20:00 hver dag. Av/på lagres med én gang.</div></div>
+          <div><div style="font-size:15px;font-weight:500">Automatisk påminnelse</div><div style="font-size:13px;color:var(--muted-2);margin-top:2px">Kl. 20:00 hver dag. Av/på lagres med én gang.</div></div>
           <input type="checkbox" id="reminderEnabled" ${s?.fireReminderPushEnabled ? 'checked' : ''} style="width:22px;height:22px;flex:0 0 auto" />
         </div>
         <div style="display:flex;justify-content:flex-end;margin-top:14px">
@@ -3881,14 +3876,14 @@ async function renderVarsler(main) {
         </div>
       </div>
       <div class="kpi" style="padding:8px 24px 20px;margin-bottom:20px">
-        <div style="font-size:17px;font-weight:800;margin:18px 0 2px">Varsel til brannvakten: hvem mangler</div>
+        <div style="font-size:17px;font-weight:600;margin:18px 0 2px">Varsel til brannvakten: hvem mangler</div>
         <div style="font-size:13px;color:var(--muted-2);margin-bottom:6px">Sender navnene på dem som ikke er gjort rede for, til den som har tatt kveldens vakt i mobilappen. Går et gitt antall minutter etter at innsjekksvinduet stengte – ikke på et fast klokkeslett, siden vinduet lukker til ulik tid hverdag, fredag og lørdag. Er alle registrert, kommer det et varsel om nettopp det.</div>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0">
-          <div><div style="font-size:15px;font-weight:700">Varsle vakten</div><div style="font-size:13px;color:var(--muted-2);margin-top:2px">Bare til dem som har skannet vakt-koden. Av/på lagres med én gang.</div></div>
+          <div><div style="font-size:15px;font-weight:500">Varsle vakten</div><div style="font-size:13px;color:var(--muted-2);margin-top:2px">Bare til dem som har skannet vakt-koden. Av/på lagres med én gang.</div></div>
           <input type="checkbox" id="watchPushEnabled" ${s?.watchPushEnabled ? 'checked' : ''} style="width:22px;height:22px;flex:0 0 auto" />
         </div>
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:6px 0 2px;border-top:1px solid #f2f4f6">
-          <div style="padding-top:14px"><div style="font-size:15px;font-weight:700">Sendes etter stengetid</div><div style="font-size:13px;color:var(--muted-2);margin-top:2px">Minutter etter at innsjekksvinduet stengte. 0 = med én gang.</div></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:6px 0 2px;border-top:1px solid var(--line)">
+          <div style="padding-top:14px"><div style="font-size:15px;font-weight:500">Sendes etter stengetid</div><div style="font-size:13px;color:var(--muted-2);margin-top:2px">Minutter etter at innsjekksvinduet stengte. 0 = med én gang.</div></div>
           <input class="field field-sm" id="watchPushDelay" type="number" min="0" max="720" value="${s?.watchPushDelayMinutes ?? 15}" style="width:90px;text-align:center;flex:0 0 auto;margin-top:14px" />
         </div>
         <div style="display:flex;justify-content:flex-end;margin-top:14px">
@@ -3896,10 +3891,10 @@ async function renderVarsler(main) {
         </div>
       </div>
       <div class="kpi" style="padding:8px 24px 20px;margin-bottom:20px">
-        <div style="font-size:17px;font-weight:800;margin:18px 0 2px">Varsel om ukestjeneste</div>
+        <div style="font-size:17px;font-weight:600;margin:18px 0 2px">Varsel om ukestjeneste</div>
         <div style="font-size:13px;color:var(--muted-2);margin-bottom:6px">Sender et push-varsel søndag kl. 18:00 til elevene som har kjøkkentjeneste eller internatvask uken som starter dagen etter. Har eleven begge deler samme uke, kommer det ett varsel om hver.</div>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0">
-          <div><div style="font-size:15px;font-weight:700">Varsle om tjenesteuke</div><div style="font-size:13px;color:var(--muted-2);margin-top:2px">Søndag kl. 18:00, uken før. Av/på lagres med én gang.</div></div>
+          <div><div style="font-size:15px;font-weight:500">Varsle om tjenesteuke</div><div style="font-size:13px;color:var(--muted-2);margin-top:2px">Søndag kl. 18:00, uken før. Av/på lagres med én gang.</div></div>
           <input type="checkbox" id="dutyPushEnabled" ${s?.dutyPushEnabled ? 'checked' : ''} style="width:22px;height:22px;flex:0 0 auto" />
         </div>
         <div style="display:flex;justify-content:flex-end;margin-top:14px">
@@ -3907,10 +3902,10 @@ async function renderVarsler(main) {
         </div>
       </div>
       <div class="kpi" style="padding:24px">
-        <div style="font-size:17px;font-weight:800;margin-bottom:14px">Send til alle nå</div>
-        <div style="font-size:15px;font-weight:700;margin-bottom:6px">Tittel</div>
+        <div style="font-size:17px;font-weight:600;margin-bottom:14px">Send til alle nå</div>
+        <div style="font-size:15px;font-weight:500;margin-bottom:6px">Tittel</div>
         <input class="field" id="title" maxlength="80" style="height:46px" />
-        <div style="font-size:15px;font-weight:700;margin:18px 0 6px">Tekst</div>
+        <div style="font-size:15px;font-weight:500;margin:18px 0 6px">Tekst</div>
         <textarea class="field" id="body" maxlength="240" rows="4" style="padding:12px;resize:vertical"></textarea>
         <div style="display:flex;justify-content:flex-end;margin-top:18px">
           <button class="btn btn-primary" id="send" style="height:46px;padding:0 22px">Send til alle</button>
@@ -4033,15 +4028,15 @@ async function renderVarsler(main) {
 // alle: grått «Lagrer …» så lenge noe venter eller pågår, rødt når serveren
 // avviste noe (med meldingen), ellers grønt.
 function lagStatus() {
-  const banner = el(`<div role="status" aria-live="polite" style="position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;margin:0 0 18px;padding:9px 14px;border-radius:12px;font-size:13.5px;font-weight:700;transition:background .15s,color .15s"></div>`);
+  const banner = el(`<div role="status" aria-live="polite" style="position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;margin:0 0 18px;padding:9px 14px;border-radius:8px;font-size:14px;font-weight:500;transition:background .15s,color .15s"></div>`);
   const lagrere = new Set();
   function tegn() {
     const alle = [...lagrere];
     const feil = alle.find((l) => l.feil)?.feil;
     const [bg, fg, tekst] = alle.some((l) => l.venter || l.kjører)
-      ? ['#eef1f5', 'var(--slate)', 'Lagrer …']
+      ? ['var(--tint)', 'var(--slate)', 'Lagrer …']
       : feil ? ['var(--red-bg)', 'var(--red-ink)', `Ikke lagret: ${feil}`]
-        : ['var(--green-bg)', 'var(--green-ink)', '✓ Alle endringer er lagret'];
+        : ['var(--green-bg)', 'var(--green-ink)', 'Alle endringer er lagret'];
     banner.style.background = bg; banner.style.color = fg; banner.textContent = tekst;
   }
   tegn();
@@ -4083,90 +4078,90 @@ function lagStatus() {
 
 async function renderSettings(main) {
   header(main, 'Innstillinger', 'Tidspunkter for andakt og brannliste, e-post, lagringstid, prikkekategorier');
-  const page = el(`<div class="page" style="max-width:720px"><div id="body" style="color:var(--muted-2)">Laster…</div></div>`);
+  const page = el(`<div class="page" style="max-width:720px"><div id="body"><span style="color:var(--muted)">Laster…</span></div></div>`);
   main.appendChild(page);
 
   const s = await api('/api/settings').catch(() => null);
   if (!s) { page.querySelector('#body').textContent = 'Kunne ikke laste innstillinger.'; return; }
 
   const timeRow = (name, label, val, hint) => `
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0;border-bottom:1px solid #f0f2f4">
-      <div><div style="font-size:15px;font-weight:700">${label}</div>${hint ? `<div style="font-size:13px;color:var(--muted-2);margin-top:2px">${hint}</div>` : ''}</div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0;border-bottom:1px solid var(--line)">
+      <div><div style="font-size:15px;font-weight:500">${label}</div>${hint ? `<div style="font-size:13px;color:var(--muted-2);margin-top:2px">${hint}</div>` : ''}</div>
       <input type="time" name="${name}" value="${val}" class="field" style="width:150px;height:46px;flex:0 0 auto" />
     </div>`;
 
   // Tallrad (lagringstid) – samme oppsett som timeRow, men med enhet bak feltet.
   const numRow = (name, label, val, unit, min, max, hint) => `
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0;border-bottom:1px solid #f0f2f4">
-      <div><div style="font-size:15px;font-weight:700">${label}</div>${hint ? `<div style="font-size:13px;color:var(--muted-2);margin-top:2px">${hint}</div>` : ''}</div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0;border-bottom:1px solid var(--line)">
+      <div><div style="font-size:15px;font-weight:500">${label}</div>${hint ? `<div style="font-size:13px;color:var(--muted-2);margin-top:2px">${hint}</div>` : ''}</div>
       <div style="display:flex;align-items:center;gap:8px;flex:0 0 auto">
         <input type="number" name="${name}" value="${val}" min="${min}" max="${max}" step="1" class="field" style="width:100px;height:46px" />
-        <span style="color:var(--muted-2);font-weight:700;font-size:14px">${unit}</span>
+        <span style="color:var(--muted-2);font-weight:400;font-size:14px">${unit}</span>
       </div>
     </div>`;
 
   // Åpne–lukke-par for brannliste-vinduet.
   const windowRow = (label, openName, openVal, closeName, closeVal, hint) => `
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0;border-bottom:1px solid #f0f2f4">
-      <div><div style="font-size:15px;font-weight:700">${label}</div>${hint ? `<div style="font-size:13px;color:var(--muted-2);margin-top:2px">${hint}</div>` : ''}</div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0;border-bottom:1px solid var(--line)">
+      <div><div style="font-size:15px;font-weight:500">${label}</div>${hint ? `<div style="font-size:13px;color:var(--muted-2);margin-top:2px">${hint}</div>` : ''}</div>
       <div style="display:flex;align-items:center;gap:8px;flex:0 0 auto">
         <input type="time" name="${openName}" value="${openVal}" class="field" style="width:118px;height:46px" title="Åpner" />
-        <span style="color:var(--muted-2);font-weight:700">–</span>
+        <span style="color:var(--muted-2);font-weight:400">–</span>
         <input type="time" name="${closeName}" value="${closeVal}" class="field" style="width:118px;height:46px" title="Lukker" />
       </div>
     </div>`;
 
   page.querySelector('#body').innerHTML = `
     <div class="kpi" style="padding:8px 24px 20px;margin-bottom:20px">
-      <div style="font-size:17px;font-weight:800;margin:18px 0 2px">Andakt</div>
+      <div style="font-size:17px;font-weight:600;margin:18px 0 2px">Andakt</div>
       <div style="font-size:13px;color:var(--muted-2);margin-bottom:6px">Daglig samling på ukedagene.</div>
       ${timeRow('andaktDeadline', 'Frist for oppmøte', s.andaktDeadline, 'Oppmøte etter dette regnes som «for sent» / fravær.')}
       ${numRow('andaktQrOpenBefore', 'QR-koden åpner', s.andaktQrOpenBefore, 'min før fristen', 1, 180, 'Når koden dukker opp på storskjermen. Før dette kan ingen registrere seg.')}
       ${numRow('andaktQrCloseAfter', 'QR-koden stenger', s.andaktQrCloseAfter, 'min etter fristen', 0, 180, 'Hvor lenge en som kommer for sent fortsatt rekker å registrere seg – de blir stående som «for sent». Sett 0 for å stenge på slaget: da er alt etter fristen fravær.')}
       <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0">
-        <div><div style="font-size:15px;font-weight:700">Kun ukedager</div><div style="font-size:13px;color:var(--muted-2);margin-top:2px">Ingen andakt lørdag og søndag.</div></div>
+        <div><div style="font-size:15px;font-weight:500">Kun ukedager</div><div style="font-size:13px;color:var(--muted-2);margin-top:2px">Ingen andakt lørdag og søndag.</div></div>
         <input type="checkbox" name="andaktWeekdaysOnly" ${s.andaktWeekdaysOnly ? 'checked' : ''} style="width:22px;height:22px;flex:0 0 auto" />
       </div>
     </div>
     <div class="kpi" style="padding:8px 24px 20px;margin-bottom:20px">
-      <div style="font-size:17px;font-weight:800;margin:18px 0 2px">Brannliste – innsjekksvindu</div>
+      <div style="font-size:17px;font-weight:600;margin:18px 0 2px">Brannliste – innsjekksvindu</div>
       <div style="font-size:13px;color:var(--muted-2);margin-bottom:6px">Tidsrom om kvelden der elevene kan melde seg til stede (åpner–lukker). Utenfor vinduet er registrering stengt. Lukketid i helgen kan settes etter midnatt, f.eks. 00:30.</div>
       ${windowRow('Hverdag (søn–tor)', 'fireOpenWeekday', s.fireOpenWeekday, 'fireCloseWeekday', s.fireCloseWeekday, 'Skoledag neste dag.')}
       ${windowRow('Fredag', 'fireOpenFriday', s.fireOpenFriday, 'fireCloseFriday', s.fireCloseFriday, 'Kan stenge etter midnatt.')}
       ${windowRow('Lørdag', 'fireOpenSaturday', s.fireOpenSaturday, 'fireCloseSaturday', s.fireCloseSaturday, 'Kan stenge etter midnatt.')}
       <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0">
-        <div><div style="font-size:15px;font-weight:700">Åpent for sen innsjekk</div><div style="font-size:13px;color:var(--muted-2);margin-top:2px">Elever som har lov til å komme tilbake etter lukketiden kan registrere seg helt til natten er over. Lukketiden er fortsatt fristen: e-posten og varselet til vakten går etter den, og de som kommer senere forsvinner fra «mangler» etter hvert som de registrerer seg. Appen sier «fristen var kl. …» i stedet for «stengt».</div></div>
+        <div><div style="font-size:15px;font-weight:500">Åpent for sen innsjekk</div><div style="font-size:13px;color:var(--muted-2);margin-top:2px">Elever som har lov til å komme tilbake etter lukketiden kan registrere seg helt til natten er over. Lukketiden er fortsatt fristen: e-posten og varselet til vakten går etter den, og de som kommer senere forsvinner fra «mangler» etter hvert som de registrerer seg. Appen sier «fristen var kl. …» i stedet for «stengt».</div></div>
         <input type="checkbox" name="fireLateCheckin" ${s.fireLateCheckin ? 'checked' : ''} style="width:22px;height:22px;flex:0 0 auto" />
       </div>
     </div>
     <div class="kpi" style="padding:8px 24px 20px;margin-bottom:20px">
-      <div style="font-size:17px;font-weight:800;margin:18px 0 2px">Brannliste – hvor lenge natten varer</div>
+      <div style="font-size:17px;font-weight:600;margin:18px 0 2px">Brannliste – hvor lenge natten varer</div>
       <div style="font-size:13px;color:var(--muted-2);margin-bottom:6px">Klokkeslettet neste morgen da nattens brannliste ruller over til neste natt – og vakten i mobilappen går ut. Fram til da viser lista natten som gikk, og vakten har den i lomma. Sett det etter når elevene er oppe og ute av internatene.</div>
       ${timeRow('nightEndWeekday', 'Hverdagsmorgen (man–fre)', s.nightEndWeekday, 'Skoledag – huset er tomt fra halv åtte.')}
       ${timeRow('nightEndWeekend', 'Helgemorgen (lør–søn)', s.nightEndWeekend, 'Elevene ligger til langt på formiddagen. Gjelder natt til lørdag og natt til søndag.')}
     </div>
     <div class="kpi" style="padding:8px 24px 20px;margin-bottom:20px">
-      <div style="font-size:17px;font-weight:800;margin:18px 0 2px">E-post: gjesteforespørsler</div>
+      <div style="font-size:17px;font-weight:600;margin:18px 0 2px">E-post: gjesteforespørsler</div>
       <div style="font-size:13px;color:var(--muted-2);margin-bottom:6px">Send en e-post med én gang en elev melder gjest, med direktelenke til godkjenning.</div>
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0;border-bottom:1px solid #f0f2f4">
-        <div><div style="font-size:15px;font-weight:700">Varsle ved ny forespørsel</div><div style="font-size:13px;color:var(--muted-2);margin-top:2px">Sendes umiddelbart, ikke på et fast tidspunkt.</div></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0;border-bottom:1px solid var(--line)">
+        <div><div style="font-size:15px;font-weight:500">Varsle ved ny forespørsel</div><div style="font-size:13px;color:var(--muted-2);margin-top:2px">Sendes umiddelbart, ikke på et fast tidspunkt.</div></div>
         <input type="checkbox" name="guestEmailEnabled" ${s.guestEmailEnabled ? 'checked' : ''} style="width:22px;height:22px;flex:0 0 auto" />
       </div>
       <div style="padding:16px 0">
-        <div style="font-size:15px;font-weight:700;margin-bottom:6px">Mottaker (e-post)</div>
+        <div style="font-size:15px;font-weight:500;margin-bottom:6px">Mottaker (e-post)</div>
         <input type="email" name="guestEmailRecipient" value="${s.guestEmailRecipient || ''}" placeholder="internatleder@kongshaug.no" class="field" style="height:46px" autocapitalize="none" spellcheck="false" />
       </div>
     </div>
     <div class="kpi" style="padding:8px 24px 20px;margin-bottom:20px">
-      <div style="font-size:17px;font-weight:800;margin:18px 0 2px">E-post: brannliste</div>
+      <div style="font-size:17px;font-weight:600;margin:18px 0 2px">E-post: brannliste</div>
       <div style="font-size:13px;color:var(--muted-2);margin-bottom:6px">Send brannlisten automatisk til ansvarlig lærer, med PDF vedlagt.</div>
-      ${!s.mailConfigured ? `<div style="background:var(--amber-bg);color:var(--amber-ink);border:1px solid #f0dca0;border-radius:10px;padding:10px 14px;font-size:13px;font-weight:600;margin:6px 0 4px">⚠ Brevo er ikke satt opp ennå. Legg inn BREVO_API_KEY og MAIL_FROM i server/.env og start serveren på nytt.</div>` : ''}
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0;border-bottom:1px solid #f0f2f4">
-        <div><div style="font-size:15px;font-weight:700">Automatisk utsending</div><div style="font-size:13px;color:var(--muted-2);margin-top:2px">Send hver dag på tidspunktene under.</div></div>
+      ${!s.mailConfigured ? `<div style="background:var(--amber-bg);color:var(--amber-ink);border:1px solid var(--amber-line);border-radius:8px;padding:10px 14px;font-size:13px;font-weight:500;margin:6px 0 4px">Brevo er ikke satt opp ennå. Legg inn BREVO_API_KEY og MAIL_FROM i server/.env og start serveren på nytt.</div>` : ''}
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0;border-bottom:1px solid var(--line)">
+        <div><div style="font-size:15px;font-weight:500">Automatisk utsending</div><div style="font-size:13px;color:var(--muted-2);margin-top:2px">Send hver dag på tidspunktene under.</div></div>
         <input type="checkbox" name="fireEmailEnabled" ${s.fireEmailEnabled ? 'checked' : ''} style="width:22px;height:22px;flex:0 0 auto" />
       </div>
-      <div style="padding:16px 0;border-bottom:1px solid #f0f2f4">
-        <div style="font-size:15px;font-weight:700;margin-bottom:6px">Mottaker (e-post)</div>
+      <div style="padding:16px 0;border-bottom:1px solid var(--line)">
+        <div style="font-size:15px;font-weight:500;margin-bottom:6px">Mottaker (e-post)</div>
         <input type="email" name="fireEmailRecipient" value="${s.fireEmailRecipient || ''}" placeholder="larer@kongshaug.no" class="field" style="height:46px" autocapitalize="none" spellcheck="false" />
       </div>
       ${numRow('fireEmailDelayMinutes', 'Sendes etter stengetid', s.fireEmailDelayMinutes, 'minutter', 0, 720, 'Regnes fra da innsjekksvinduet stengte, ikke fra et fast klokkeslett – lukketiden er ulik hverdag, fredag og lørdag. Med 15 minutter og stengetid 23:00 går e-posten 23:15; stenger vinduet 00:30 i helgen, går den 00:45.')}
@@ -4175,18 +4170,18 @@ async function renderSettings(main) {
       </div>
     </div>
     <div class="kpi" style="padding:8px 24px 20px;margin-bottom:20px">
-      <div style="font-size:17px;font-weight:800;margin:18px 0 2px">E-post: middag (kjøkken)</div>
+      <div style="font-size:17px;font-weight:600;margin:18px 0 2px">E-post: middag (kjøkken)</div>
       <div style="font-size:13px;color:var(--muted-2);margin-bottom:6px">Send oversikt over hvor mange som spiser i dag.</div>
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0;border-bottom:1px solid #f0f2f4">
-        <div><div style="font-size:15px;font-weight:700">Automatisk utsending</div><div style="font-size:13px;color:var(--muted-2);margin-top:2px">Send hver dag på tidspunktene under.</div></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0;border-bottom:1px solid var(--line)">
+        <div><div style="font-size:15px;font-weight:500">Automatisk utsending</div><div style="font-size:13px;color:var(--muted-2);margin-top:2px">Send hver dag på tidspunktene under.</div></div>
         <input type="checkbox" name="kitchenEmailEnabled" ${s.kitchenEmailEnabled ? 'checked' : ''} style="width:22px;height:22px;flex:0 0 auto" />
       </div>
-      <div style="padding:16px 0;border-bottom:1px solid #f0f2f4">
-        <div style="font-size:15px;font-weight:700;margin-bottom:6px">Mottaker (e-post til kjøkkenet)</div>
+      <div style="padding:16px 0;border-bottom:1px solid var(--line)">
+        <div style="font-size:15px;font-weight:500;margin-bottom:6px">Mottaker (e-post til kjøkkenet)</div>
         <input type="email" name="kitchenEmailRecipient" value="${s.kitchenEmailRecipient || ''}" placeholder="kjokken@kongshaug.no" class="field" style="height:46px" autocapitalize="none" spellcheck="false" />
       </div>
-      <div style="padding:16px 0;border-bottom:1px solid #f0f2f4">
-        <div style="font-size:15px;font-weight:700;margin-bottom:2px">Avsendernavn</div>
+      <div style="padding:16px 0;border-bottom:1px solid var(--line)">
+        <div style="font-size:15px;font-weight:500;margin-bottom:2px">Avsendernavn</div>
         <div style="font-size:13px;color:var(--muted-2);margin-bottom:6px">Navnet middags-e-posten vises med (kan være annet enn brannlisten). Trenger ingen ekstra API-nøkkel.</div>
         <input type="text" name="kitchenEmailFromName" value="${(s.kitchenEmailFromName || '').replace(/"/g, '&quot;')}" placeholder="Kongshaug Kjøkken" class="field" style="height:46px" />
       </div>
@@ -4197,10 +4192,10 @@ async function renderSettings(main) {
       </div>
     </div>
     <div class="kpi" style="padding:8px 24px 20px;margin-bottom:20px">
-      <div style="font-size:17px;font-weight:800;margin:18px 0 2px">Personvern: lagringstid</div>
+      <div style="font-size:17px;font-weight:600;margin:18px 0 2px">Personvern: lagringstid</div>
       <div style="font-size:13px;color:var(--muted-2);margin-bottom:6px">Hvor lenge opplysningene blir liggende før de fjernes automatisk. Sletting er endelig – dataen kan ikke hentes tilbake etterpå.</div>
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0;border-bottom:1px solid #f0f2f4">
-        <div><div style="font-size:15px;font-weight:700">Slett gammel historikk automatisk</div><div style="font-size:13px;color:var(--muted-2);margin-top:2px">Oppmøte, planlagt fravær, gjester, middagsvalg og kjøkkentjeneste eldre enn perioden under slettes for godt. Kjøres én gang i døgnet.</div></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0;border-bottom:1px solid var(--line)">
+        <div><div style="font-size:15px;font-weight:500">Slett gammel historikk automatisk</div><div style="font-size:13px;color:var(--muted-2);margin-top:2px">Oppmøte, planlagt fravær, gjester, middagsvalg og kjøkkentjeneste eldre enn perioden under slettes for godt. Kjøres én gang i døgnet.</div></div>
         <input type="checkbox" name="retentionEnabled" ${s.retentionEnabled ? 'checked' : ''} style="width:22px;height:22px;flex:0 0 auto" />
       </div>
       ${numRow('retentionDays', 'Lagringstid', s.retentionDays, 'dager', 30, 3650, '365 dager ≈ ett skoleår.')}
@@ -4304,18 +4299,15 @@ async function renderStorskjerm() {
   clearInterval(screenTimer);
   root.innerHTML = '';
   const wrap = el(`
-    <div style="height:100dvh;background:#f7f8fa;display:flex;flex-direction:column;align-items:center;position:relative;padding:28px 40px 32px;box-sizing:border-box">
-      <div style="display:flex;align-items:center;gap:14px">
-        <div style="width:48px;height:48px;border-radius:14px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center"><div style="width:26px;height:26px">${icon.home}</div></div>
-        <div style="font-size:28px;font-weight:800;letter-spacing:-.02em">Kongshaug Musikkgymnas</div>
-      </div>
-      <div style="font-size:clamp(24px,4vw,40px);font-weight:800;letter-spacing:-.02em;margin-top:16px">Andakt · ${formatDateLong(todayStr())}</div>
-      <div id="ssSub" style="font-size:clamp(16px,2vw,22px);font-weight:700;color:var(--muted-2);margin-top:4px">Skann koden for å registrere oppmøte</div>
+    <div style="height:100dvh;background:var(--surface);display:flex;flex-direction:column;align-items:center;position:relative;padding:28px 40px 32px;box-sizing:border-box">
+      <img src="/shared/logo.svg" alt="Kongshaug" style="height:56px;width:auto;display:block" />
+      <div style="font-size:clamp(24px,4vw,40px);font-weight:600;margin-top:16px">Andakt · ${formatDateLong(todayStr())}</div>
+      <div id="ssSub" style="font-size:clamp(16px,2vw,22px);font-weight:400;color:var(--muted-2);margin-top:4px">Skann koden for å registrere oppmøte</div>
       <div style="flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;margin-top:18px">
-        <div id="ssQrBox" style="height:100%;aspect-ratio:1;max-width:100%;background:#fff;border:1px solid var(--line);border-radius:26px;padding:2.2%;box-sizing:border-box;box-shadow:0 18px 50px -18px rgba(15,26,43,.28);display:flex"><img id="qr" alt="QR" style="width:100%;height:100%;image-rendering:pixelated" /></div>
+        <div id="ssQrBox" style="height:100%;aspect-ratio:1;max-width:100%;background:#fff;border:1px solid var(--line);border-radius:10px;padding:2.2%;box-sizing:border-box;display:flex"><img id="qr" alt="QR" style="width:100%;height:100%;image-rendering:pixelated" /></div>
         <div id="ssClosed" style="display:none;text-align:center;max-width:80%"></div>
       </div>
-      <button id="exit" style="position:absolute;top:28px;right:40px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-weight:700;color:var(--slate);cursor:pointer">Lukk</button>
+      <button id="exit" style="position:absolute;top:28px;right:40px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 14px;font-weight:500;color:var(--slate);cursor:pointer">Lukk</button>
     </div>`);
   root.appendChild(wrap);
   wrap.querySelector('#exit').addEventListener('click', () => go('/andakt'));
@@ -4336,7 +4328,7 @@ async function renderStorskjerm() {
             ? { sub: 'Registreringen er stengt', big: 'Andakten er over', small: `Var åpen til kl. ${d.closesAt}.` }
             : { sub: '', big: 'Ingen andakt i dag', small: 'Andakt holdes kun på ukedager.' };
         sub.textContent = m.sub;
-        closed.innerHTML = `<div style="font-size:clamp(30px,5vw,54px);font-weight:800;letter-spacing:-.02em">${m.big}</div><div style="font-size:clamp(18px,2.4vw,26px);font-weight:700;color:var(--muted-2);margin-top:12px">${m.small}</div>`;
+        closed.innerHTML = `<div style="font-size:clamp(30px,5vw,54px);font-weight:600;">${m.big}</div><div style="font-size:clamp(18px,2.4vw,26px);font-weight:400;color:var(--muted-2);margin-top:12px">${m.small}</div>`;
       }
     }
     catch (ex) { if (ex.status === 401) { go('/'); render(); } }
@@ -4352,31 +4344,31 @@ async function renderGuests(main) {
   header(main, 'Gjester', 'Registreres på brannlisten for hver natt i perioden');
   const page = el(`<div class="page" style="max-width:760px">
     <div class="kpi" style="padding:8px 24px 22px;margin-bottom:22px">
-      <div style="font-size:17px;font-weight:800;margin:18px 0 2px">Legg til gjest</div>
+      <div style="font-size:17px;font-weight:600;margin:18px 0 2px">Legg til gjest</div>
       <div style="font-size:13px;color:var(--muted-2);margin-bottom:14px">Gjesten føres på brannlisten i internatet den sover i, merket «Gjest hos [elev]».</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
         <div style="grid-column:1/3;position:relative" id="hostField">
           <label class="field-label">Vert (elev)</label>
           <input type="text" class="field field-sm" id="hostSearch" placeholder="Søk opp elev…" autocomplete="off" />
-          <div id="hostResults" style="display:none;position:absolute;left:0;right:0;top:100%;margin-top:4px;max-height:260px;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(16,24,40,.14);z-index:20"></div>
+          <div id="hostResults" style="display:none;position:absolute;left:0;right:0;top:100%;margin-top:4px;max-height:260px;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(36,1,22,.14);z-index:20"></div>
         </div>
         <div style="grid-column:1/3"><label class="field-label">Gjestens navn</label><input class="field field-sm" id="gname" placeholder="Fullt navn" /></div>
         <div style="grid-column:1/3"><label class="field-label">Kommentar (valgfritt)</label><input class="field field-sm" id="gnote" placeholder="F.eks. foreldre, søsken…" /></div>
-        <div><label class="field-label">Internat gjesten sover i</label><select class="field field-sm" id="gdorm" style="background:#f7f8fa">${optionsHTML(DORMS, 'Velg internat…', '')}</select></div>
+        <div><label class="field-label">Internat gjesten sover i</label><select class="field field-sm" id="gdorm" style="background:var(--surface)">${optionsHTML(DORMS, 'Velg internat…', '')}</select></div>
         <div><label class="field-label">Rom (valgfritt)</label><input class="field field-sm" id="groom" placeholder="Rom" /></div>
-        <div><label class="field-label">Første natt</label><input class="field field-sm" type="date" id="gfrom" /><div id="gfromVist" style="font-size:12.5px;color:var(--muted-2);font-weight:600;margin-top:5px;min-height:17px"></div></div>
-        <div><label class="field-label">Siste natt</label><input class="field field-sm" type="date" id="gto" /><div id="gtoVist" style="font-size:12.5px;color:var(--muted-2);font-weight:600;margin-top:5px;min-height:17px"></div></div>
+        <div><label class="field-label">Første natt</label><input class="field field-sm" type="date" id="gfrom" /><div id="gfromVist" style="font-size:13px;color:var(--muted-2);font-weight:400;margin-top:5px;min-height:17px"></div></div>
+        <div><label class="field-label">Siste natt</label><input class="field field-sm" type="date" id="gto" /><div id="gtoVist" style="font-size:13px;color:var(--muted-2);font-weight:400;margin-top:5px;min-height:17px"></div></div>
       </div>
-      <div style="background:#eef4fb;border:1px solid #d7e4f4;border-radius:10px;padding:11px 14px;margin-top:12px">
-        <div style="font-size:12.5px;color:var(--slate,#33415a);line-height:1.5">🌙 Datoene er <b>netter</b>. «Siste natt» er den siste natten gjesten sover på internatet – gjesten reiser <b>morgenen etter</b>. Velger du samme dato i begge felt, er det ett døgn (én natt).</div>
-        <div id="gpreview" style="font-size:13.5px;font-weight:800;color:var(--navy);margin-top:7px;display:none"></div>
+      <div style="background:var(--tint);border:1px solid var(--line-2);border-radius:8px;padding:11px 14px;margin-top:12px">
+        <div style="font-size:13px;color:var(--slate);line-height:1.5">Datoene er <b>netter</b>. «Siste natt» er den siste natten gjesten sover på internatet – gjesten reiser <b>morgenen etter</b>. Velger du samme dato i begge felt, er det ett døgn (én natt).</div>
+        <div id="gpreview" style="font-size:14px;font-weight:600;color:var(--plum);margin-top:7px;display:none"></div>
       </div>
-      <p id="gerr" style="color:var(--red-ink);font-size:14px;font-weight:600;margin:12px 0 0;display:none"></p>
+      <p id="gerr" style="color:var(--red-ink);font-size:14px;font-weight:500;margin:12px 0 0;display:none"></p>
       <button class="btn btn-primary" id="gadd" style="height:46px;padding:0 22px;margin-top:16px">Legg til gjest</button>
     </div>
     <div id="pendingBox"></div>
-    <div style="font-size:15px;font-weight:800;margin:22px 2px 10px">Kommende gjester</div>
-    <div id="upcomingBox" style="background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden"></div>
+    <div style="font-size:15px;font-weight:600;margin:22px 2px 10px">Kommende gjester</div>
+    <div id="upcomingBox" style="background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden"></div>
   </div>`);
   main.appendChild(page);
 
@@ -4408,10 +4400,10 @@ async function renderGuests(main) {
     if (!q) { hostResults.style.display = 'none'; return; }
     const hits = students.filter((u) => u.fullName.toLowerCase().includes(q) || (u.dorm || '').toLowerCase().includes(q)).slice(0, 8);
     hostResults.innerHTML = hits.length ? hits.map((u) => `
-      <button type="button" data-host="${u.id}" style="display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid #f2f4f6;padding:11px 14px;cursor:pointer">
-        <span style="flex:1;font-size:14px;font-weight:700">${esc(u.fullName)}</span>
-        <span style="font-size:12.5px;color:var(--muted-2);font-weight:600">${esc(u.dorm || '')}</span>
-      </button>`).join('') : '<div style="padding:14px;color:var(--muted-2);font-size:13.5px">Ingen treff.</div>';
+      <button type="button" data-host="${u.id}" style="display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid var(--line);padding:11px 14px;cursor:pointer">
+        <span style="flex:1;font-size:14px;font-weight:500">${esc(u.fullName)}</span>
+        <span style="font-size:13px;color:var(--muted-2);font-weight:400">${esc(u.dorm || '')}</span>
+      </button>`).join('') : '<div style="padding:14px;color:var(--muted-2);font-size:14px">Ingen treff.</div>';
     hostResults.style.display = 'block';
     hostResults.querySelectorAll('[data-host]').forEach((b) => b.addEventListener('click', () => {
       const u = students.find((s) => s.id === Number(b.dataset.host));
@@ -4451,29 +4443,27 @@ async function renderGuests(main) {
 
   // Godkjent/kommende gjest: viser tildelt internat + rom.
   const upcomingRow = (g) => `
-    <div style="display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid #f2f4f6">
-      <div style="width:40px;height:40px;border-radius:11px;background:var(--amber-bg);color:var(--amber-ink);display:flex;align-items:center;justify-content:center;flex:0 0 auto">${nav.guest}</div>
+    <div style="display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line)">
       <div style="flex:1;min-width:0">
-        <div style="font-size:15px;font-weight:800">${esc(g.guestName)} <span style="font-size:12.5px;font-weight:700;color:var(--muted-2)">· ${esc(g.dorm || '–')}${g.room ? ' · rom ' + esc(g.room) : ''}</span></div>
-        <div style="font-size:13px;color:var(--muted-2);font-weight:600">Hos ${esc(g.hostName)}${g.hostDorm && g.hostDorm !== g.dorm ? ` (${esc(g.hostDorm)})` : ''} · ${dates(g)}${g.note ? ' · ' + esc(g.note) : ''}</div>
-        <div style="font-size:12.5px;color:var(--amber-ink);font-weight:700;margin-top:2px">🌙 ${stayInfo(g)}</div>
+        <div style="font-size:15px;font-weight:600">${esc(g.guestName)} <span style="font-size:13px;font-weight:400;color:var(--muted-2)">· ${esc(g.dorm || '–')}${g.room ? ' · rom ' + esc(g.room) : ''}</span></div>
+        <div style="font-size:13px;color:var(--muted-2);font-weight:400">Hos ${esc(g.hostName)}${g.hostDorm && g.hostDorm !== g.dorm ? ` (${esc(g.hostDorm)})` : ''} · ${dates(g)}${g.note ? ' · ' + esc(g.note) : ''}</div>
+        <div style="font-size:13px;color:var(--amber-ink);font-weight:500;margin-top:2px">${stayInfo(g)}</div>
       </div>
-      <button class="btn btn-ghost" data-del="${g.id}" style="height:40px;padding:0 14px;font-size:13.5px;flex:0 0 auto">Slett</button>
+      <button class="btn btn-ghost" data-del="${g.id}" style="height:40px;padding:0 14px;font-size:14px;flex:0 0 auto">Slett</button>
     </div>`;
 
   // Ventende forespørsel: admin tildeler internat + rom før godkjenning.
   const pendingRow = (g) => `
-    <div style="padding:14px 18px;border-bottom:1px solid #f2f4f6">
+    <div style="padding:14px 18px;border-bottom:1px solid var(--line)">
       <div style="display:flex;align-items:center;gap:12px">
-        <div style="width:40px;height:40px;border-radius:11px;background:var(--amber-bg);color:var(--amber-ink);display:flex;align-items:center;justify-content:center;flex:0 0 auto">${nav.guest}</div>
         <div style="flex:1;min-width:0">
-          <div style="font-size:15px;font-weight:800">${esc(g.guestName)}${g.note ? ` <span style="font-size:12.5px;font-weight:700;color:var(--amber-ink)">· ${esc(g.note)}</span>` : ''}</div>
-          <div style="font-size:13px;color:var(--muted-2);font-weight:600">Hos ${esc(g.hostName)}${g.hostDorm ? ` (${esc(g.hostDorm)})` : ''} · ${dates(g)} · meldt av eleven</div>
-          <div style="font-size:12.5px;color:var(--amber-ink);font-weight:700;margin-top:2px">🌙 ${stayInfo(g)}</div>
+          <div style="font-size:15px;font-weight:600">${esc(g.guestName)}${g.note ? ` <span style="font-size:13px;font-weight:500;color:var(--amber-ink)">· ${esc(g.note)}</span>` : ''}</div>
+          <div style="font-size:13px;color:var(--muted-2);font-weight:400">Hos ${esc(g.hostName)}${g.hostDorm ? ` (${esc(g.hostDorm)})` : ''} · ${dates(g)} · meldt av eleven</div>
+          <div style="font-size:13px;color:var(--amber-ink);font-weight:500;margin-top:2px">${stayInfo(g)}</div>
         </div>
       </div>
       <div style="display:flex;gap:8px;align-items:flex-end;margin-top:12px;flex-wrap:wrap">
-        <div><label class="field-label" style="margin-bottom:4px">Internat</label><select class="field field-sm" data-adorm="${g.id}" style="background:#f7f8fa;width:180px">${optionsHTML(DORMS, 'Velg internat…', g.hostDorm || '')}</select></div>
+        <div><label class="field-label" style="margin-bottom:4px">Internat</label><select class="field field-sm" data-adorm="${g.id}" style="background:var(--surface);width:180px">${optionsHTML(DORMS, 'Velg internat…', g.hostDorm || '')}</select></div>
         <div><label class="field-label" style="margin-bottom:4px">Rom</label><input class="field field-sm" data-aroom="${g.id}" placeholder="Rom" style="width:90px" /></div>
         <div style="flex:1"></div>
         <button class="btn btn-primary" data-approve="${g.id}" style="height:46px;padding:0 18px;font-size:14px">Godkjenn</button>
@@ -4485,8 +4475,8 @@ async function renderGuests(main) {
     const d = await api('/api/firelist/guests').catch(() => ({ pending: [], upcoming: [] }));
     const pendingBox = page.querySelector('#pendingBox');
     pendingBox.innerHTML = d.pending.length ? `
-      <div style="font-size:15px;font-weight:800;margin:2px 2px 10px;color:var(--amber-ink)">Venter på godkjenning (${d.pending.length})</div>
-      <div style="background:#fff;border:1px solid var(--amber);border-radius:16px;overflow:hidden;margin-bottom:8px">
+      <div style="font-size:15px;font-weight:600;margin:2px 2px 10px;color:var(--amber-ink)">Venter på godkjenning (${d.pending.length})</div>
+      <div style="background:#fff;border:1px solid var(--amber);border-radius:10px;overflow:hidden;margin-bottom:8px">
         ${d.pending.map(pendingRow).join('')}
       </div>` : '';
     const upBox = page.querySelector('#upcomingBox');
@@ -4543,19 +4533,19 @@ async function renderGuests(main) {
 function vaktQrModal() {
   const bg = el(`
     <div class="modal-bg"><div class="modal" style="max-width:520px">
-      <div style="display:flex;align-items:center;justify-content:space-between;padding:22px 26px 18px;border-bottom:1px solid #eef0f3">
-        <div><div style="font-size:20px;font-weight:800;letter-spacing:-.02em">Vakt-kode</div>
-          <div id="vqNatt" style="font-size:13px;color:var(--muted-2);font-weight:600">Henter…</div></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:22px 26px 18px;border-bottom:1px solid var(--line)">
+        <div><div style="font-size:20px;font-weight:600;">Vakt-kode</div>
+          <div id="vqNatt" style="font-size:13px;color:var(--muted-2);font-weight:400">Henter…</div></div>
         <button id="close" style="background:none;border:none;cursor:pointer;color:var(--muted-2)"><span style="width:22px;height:22px;display:block">${icon.x}</span></button>
       </div>
       <div style="padding:22px 26px">
-        <p style="font-size:14px;line-height:1.6;color:var(--slate,#33415a);margin:0 0 18px">
+        <p style="font-size:14px;line-height:1.6;color:var(--slate);margin:0 0 18px">
           Den som har vakten skanner denne med mobilappen for å ta kveldens vakt.
           Da får telefonen brannlisten og oppropsmodus, og varselet om hvem som
           mangler går til henne. Koden gjelder bare i natt.
         </p>
         <div style="display:flex;justify-content:center">
-          <div style="width:260px;height:260px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;box-sizing:border-box">
+          <div style="width:260px;height:260px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;box-sizing:border-box">
             <img id="vqBilde" alt="Vakt-kode" style="width:100%;height:100%;image-rendering:pixelated" />
           </div>
         </div>
@@ -4580,11 +4570,11 @@ function vaktQrModal() {
       bg.querySelector('#vqNatt').textContent = `Gjelder natt til ${formatDateLong(shiftDate(d.nightDate, 1))}`;
       const v = d.watchers || [];
       bg.querySelector('#vqVakter').innerHTML = v.length
-        ? `<div style="font-size:13px;font-weight:800;color:var(--muted-2);margin-bottom:8px">HAR TATT VAKTEN</div>`
-          + v.map((w) => `<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #f2f4f6">
+        ? `<div style="font-size:13px;font-weight:600;color:var(--muted-2);margin-bottom:8px">HAR TATT VAKTEN</div>`
+          + v.map((w) => `<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)">
               <span class="dot" style="background:var(--green)"></span>
-              <span style="flex:1;font-size:15px;font-weight:700">${esc(w.fullName)}</span>
-              <span style="font-size:13px;color:var(--muted-2);font-weight:600">${formatTime(w.registeredAt)}</span>
+              <span style="flex:1;font-size:15px;font-weight:500">${esc(w.fullName)}</span>
+              <span style="font-size:13px;color:var(--muted-2);font-weight:400">${formatTime(w.registeredAt)}</span>
             </div>`).join('')
         : `<div style="font-size:14px;color:var(--muted-2);text-align:center;padding:12px 0">Ingen har tatt vakten ennå i kveld.</div>`;
     } catch (ex) { toast(ex.message); }
@@ -4623,7 +4613,7 @@ function missingLabel(d) {
 // de gamle merkelappene, så nettleserens knappestil nulles ut.
 const SF_BTN = 'white-space:nowrap;border:none;font-family:inherit;cursor:pointer;touch-action:manipulation;transition:opacity .15s,box-shadow .15s';
 // Ringen rundt det aktive filteret får knappens egen farge.
-const SF_RING = { present: 'var(--navy)', away: 'var(--navy)', missing: 'var(--red-ink)', home: 'var(--muted-2)' };
+const SF_RING = { present: 'var(--green)', away: 'var(--plum)', missing: 'var(--red-ink)', home: 'var(--muted-2)' };
 const SF_TEKST = { present: 'til stede', away: 'borte', missing: 'mangler' };
 const SF_TOM = { present: 'er til stede', away: 'er borte', missing: 'mangler' };
 
@@ -4631,10 +4621,10 @@ async function renderBrannliste(main) {
   let d = await api('/api/firelist/overview').catch(() => null);
   header(main, `Brannliste — natt til ${d ? formatDateLong(shiftDate(d.nightDate, 1)) : ''}`, 'Klikk knappene i hver rad for å sette status manuelt',
     d ? `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-        <button type="button" id="hcPresent" data-sf="present" class="pill" title="Vis bare de som er til stede" style="background:var(--navy);color:#fff;font-size:15px;padding:10px 18px;${SF_BTN}">Til stede: ${d.present} / ${d.total}</button>
-        <button type="button" id="hcAway" data-sf="away" class="pill" title="Vis bare de som er borte" style="background:#e7edf5;color:var(--navy);padding:10px 16px;${SF_BTN}">${d.away} borte</button>
+        <button type="button" id="hcPresent" data-sf="present" class="pill pill-green" title="Vis bare de som er til stede" style="padding:10px 14px;${SF_BTN}">Til stede: ${d.present} / ${d.total}</button>
+        <button type="button" id="hcAway" data-sf="away" class="pill" title="Vis bare de som er borte" style="background:var(--tint);color:var(--plum);padding:10px 16px;${SF_BTN}">${d.away} borte</button>
         <button type="button" id="hcMissing" data-sf="missing" class="pill pill-red" title="Vis bare de som mangler" style="padding:10px 16px;${SF_BTN}">${missingLabel(d)}</button>
-        ${d.homeCount ? `<button type="button" id="hcHome" data-sf="home" class="pill" title="Vis bare hjemmeboerne" style="background:#f2f4f6;color:var(--muted-2);padding:10px 16px;${SF_BTN}">${homeLabel(d.homeCount)}</button>` : ''}
+        ${d.homeCount ? `<button type="button" id="hcHome" data-sf="home" class="pill" title="Vis bare hjemmeboerne" style="background:var(--tint);color:var(--muted-2);padding:10px 16px;${SF_BTN}">${homeLabel(d.homeCount)}</button>` : ''}
         <button class="btn btn-ghost" id="exportPdf" style="height:40px;padding:0 16px;font-size:14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>Eksporter PDF</button>
         <button class="btn btn-ghost" id="vaktQr" style="height:40px;padding:0 16px;font-size:14px"><span style="width:16px;height:16px;display:block">${nav.qr}</span>Vakt-kode</button>
       </div>` : '');
@@ -4657,7 +4647,7 @@ async function renderBrannliste(main) {
     <input id="fireSearch" class="field" type="search" placeholder="Søk etter elev eller rom …" autocomplete="off" style="height:46px;padding-left:42px;font-size:15px" />
   </div>`);
   page.appendChild(search);
-  const chips = el(`<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px">${filters.map((f) => `<button class="chip" data-f="${esc(f)}" style="height:46px;padding:0 22px;border-radius:99px;font-size:15px;font-weight:700;border:1.5px solid var(--line-2);background:#fff;color:var(--slate);cursor:pointer;touch-action:manipulation">${esc(f)}</button>`).join('')}</div>`);
+  const chips = el(`<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px">${filters.map((f) => `<button class="chip" data-f="${esc(f)}" style="height:44px;padding:0 16px;border-radius:8px;font-size:14px;font-weight:500;border:1px solid var(--line-2);background:#fff;color:var(--slate);cursor:pointer;touch-action:manipulation">${esc(f)}</button>`).join('')}</div>`);
   // Bredere minstebredde enn før: radene rommer nå 48px-knapper uten å bli trange.
   // min() gjør at kolonnen krymper i stedet for å stikke utenfor på smale skjermer.
   const grid = el(`<div id="grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(420px,100%),1fr));gap:20px"></div>`);
@@ -4683,7 +4673,7 @@ async function renderBrannliste(main) {
   // Brannlisten krysses av på nettbrett, ofte i hui og hast. Knappene er derfor
   // 48×48 – minste trykkflate som er komfortabel med finger (Apple HIG: 44pt).
   function statusBtn(uid, set, ic, activeColor, active, title) {
-    return `<button data-uid="${uid}" data-set="${set}" title="${title}" style="width:48px;height:48px;border-radius:12px;border:1.5px solid ${active ? activeColor : 'var(--line-2)'};background:${active ? activeColor : '#fff'};color:${active ? '#fff' : 'var(--muted-2)'};cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;touch-action:manipulation"><span style="width:22px;height:22px;display:block">${ic}</span></button>`;
+    return `<button data-uid="${uid}" data-set="${set}" title="${title}" style="width:48px;height:48px;border-radius:8px;border:1px solid ${active ? activeColor : 'var(--line-2)'};background:${active ? activeColor : '#fff'};color:${active ? '#fff' : 'var(--muted-2)'};cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;touch-action:manipulation"><span style="width:22px;height:22px;display:block">${ic}</span></button>`;
   }
 
   // Gjesterad: ingen status-knapper, merket «Gjest hos [vert]». Vises rett under
@@ -4691,11 +4681,11 @@ async function renderBrannliste(main) {
   function guestRowHTML(g, sameDorm) {
     const hos = sameDorm ? `Gjest hos ${esc(g.hostName)}` : `Gjest hos ${esc(g.hostName)} (${esc(g.hostDorm || '–')})`;
     return `
-      <div style="display:flex;align-items:center;gap:12px;padding:12px 16px 12px 20px;border-bottom:1px solid #f2f4f6;background:#fbf6ee">
+      <div style="display:flex;align-items:center;gap:12px;padding:12px 16px 12px 20px;border-bottom:1px solid var(--line);background:var(--amber-bg)">
         <span class="dot" style="background:var(--amber)"></span>
         <div style="flex:1;min-width:0">
-          <div style="font-size:19px;font-weight:700;line-height:1.25">${esc(g.name)}</div>
-          <div style="font-size:14px;color:var(--amber-ink);font-weight:700;margin-top:2px">Rom ${esc(g.room ?? '–')} · ${hos}</div>
+          <div style="font-size:19px;font-weight:500;line-height:1.25">${esc(g.name)}</div>
+          <div style="font-size:14px;color:var(--amber-ink);font-weight:500;margin-top:2px">Rom ${esc(g.room ?? '–')} · ${hos}</div>
         </div>
         <span class="pill pill-amber" style="flex:0 0 auto">Gjest</span>
       </div>`;
@@ -4708,19 +4698,19 @@ async function renderBrannliste(main) {
     const home = (d.homeDwellers || []).filter(treffElev);
     if (!home.length) return '';
     const rows = home.map((s) => `
-      <div style="display:flex;align-items:center;gap:12px;padding:12px 16px 12px 20px;border-bottom:1px solid #f2f4f6;background:#fafbfc">
+      <div style="display:flex;align-items:center;gap:12px;padding:12px 16px 12px 20px;border-bottom:1px solid var(--line);background:var(--surface)">
         <span class="dot" style="background:var(--muted-2)"></span>
         <div style="flex:1;min-width:0">
-          <div style="font-size:19px;font-weight:700;line-height:1.25;color:var(--muted-2)">${esc(s.fullName)}</div>
-          <div style="font-size:14px;color:var(--muted-2);font-weight:600;margin-top:2px">${esc(s.className || 'Uten klasse')}</div>
+          <div style="font-size:19px;font-weight:400;line-height:1.25;color:var(--muted-2)">${esc(s.fullName)}</div>
+          <div style="font-size:14px;color:var(--muted-2);font-weight:400;margin-top:2px">${esc(s.className || 'Uten klasse')}</div>
         </div>
-        <span class="pill" style="flex:0 0 auto;background:#f2f4f6;color:var(--muted-2)">Hjemme</span>
+        <span class="pill" style="flex:0 0 auto;background:var(--tint);color:var(--muted-2)">Hjemme</span>
       </div>`).join('');
     return `
-      <div style="background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden">
-        <div style="padding:16px 20px;background:#f7f8fa;border-bottom:1px solid var(--line)">
-          <div style="display:flex;align-items:center;justify-content:space-between"><span style="font-size:19px;font-weight:800">Hjemmeboere</span><span style="font-size:15px;font-weight:700;color:var(--muted-2)">${home.length}</span></div>
-          <div style="font-size:13.5px;color:var(--muted-2);font-weight:600;margin-top:3px">Bor hjemme og sover ikke på internatet. Skal ikke ettersøkes ved brann.</div>
+      <div style="background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden">
+        <div style="padding:16px 20px;background:var(--surface);border-bottom:1px solid var(--line)">
+          <div style="display:flex;align-items:center;justify-content:space-between"><span style="font-size:19px;font-weight:600">Hjemmeboere</span><span style="font-size:15px;font-weight:400;color:var(--muted-2)">${home.length}</span></div>
+          <div style="font-size:14px;color:var(--muted-2);font-weight:400;margin-top:3px">Bor hjemme og sover ikke på internatet. Skal ikke ettersøkes ved brann.</div>
         </div>
         ${rows}
       </div>`;
@@ -4746,7 +4736,7 @@ async function renderBrannliste(main) {
     // Hjemmeboerne har ingen internat-kort, så det filteret viser bare sitt eget kort.
     if (statusFilter === 'home') {
       const kort = homeCardHTML();
-      grid.innerHTML = kort || `<div style="grid-column:1/-1;padding:28px 0;color:var(--muted-2);font-size:15px;font-weight:600">Ingen hjemmeboere${q() ? ` passer til «${esc(query.trim())}»` : ''}.</div>`;
+      grid.innerHTML = kort || `<div style="grid-column:1/-1;padding:28px 0;color:var(--muted-2);font-size:15px;font-weight:400">Ingen hjemmeboere${q() ? ` passer til «${esc(query.trim())}»` : ''}.</div>`;
       return;
     }
     let dorms = activeFilter === 'Alle' || q() ? d.dorms : d.dorms.filter((x) => x.dorm === activeFilter);
@@ -4761,19 +4751,19 @@ async function renderBrannliste(main) {
         .filter((x) => x.students.length || x.guests.length);
     }
     if (statusFilter && !dorms.length) {
-      grid.innerHTML = `<div style="grid-column:1/-1;padding:28px 0;color:var(--muted-2);font-size:15px;font-weight:600">Ingen elever ${SF_TOM[statusFilter]}${q() ? ` som passer til «${esc(query.trim())}»` : activeFilter !== 'Alle' ? ` på ${esc(activeFilter)}` : ''}.</div>`;
+      grid.innerHTML = `<div style="grid-column:1/-1;padding:28px 0;color:var(--muted-2);font-size:15px;font-weight:400">Ingen elever ${SF_TOM[statusFilter]}${q() ? ` som passer til «${esc(query.trim())}»` : activeFilter !== 'Alle' ? ` på ${esc(activeFilter)}` : ''}.</div>`;
       return;
     }
     if (q() && !dorms.length && !(d.homeDwellers || []).some(treffElev)) {
-      grid.innerHTML = `<div style="grid-column:1/-1;padding:28px 0;color:var(--muted-2);font-size:15px;font-weight:600">Ingen elever eller gjester passer til «${esc(query.trim())}».</div>`;
+      grid.innerHTML = `<div style="grid-column:1/-1;padding:28px 0;color:var(--muted-2);font-size:15px;font-weight:400">Ingen elever eller gjester passer til «${esc(query.trim())}».</div>`;
       return;
     }
     grid.innerHTML = dorms.map((dorm) => {
       const guests = dorm.guests || [];
       const hostIds = new Set(dorm.students.map((s) => s.id));
       const studentRows = dorm.students.map((s) => {
-        const dot = s.status === 'present' ? 'var(--green)' : s.status === 'away' ? 'var(--navy)' : 'var(--red)';
-        const rowBg = s.status === 'missing' ? 'background:#fdf5f4' : (s.status === 'away' ? 'background:#f4f6fa' : '');
+        const dot = s.status === 'present' ? 'var(--green)' : s.status === 'away' ? 'var(--plum)' : 'var(--red)';
+        const rowBg = s.status === 'missing' ? 'background:var(--red-bg)' : (s.status === 'away' ? 'background:var(--surface)' : '');
         const timeTitle = s.status === 'present' && s.checkedAt ? ' · ' + formatTime(s.checkedAt) : '';
         // «Kommer etter fristen»: en liten undertittel under rommet, satt av
         // vakten. Eleven står fortsatt som mangler til hun registrerer seg.
@@ -4781,16 +4771,16 @@ async function renderBrannliste(main) {
         // Gjester hvis vert er denne eleven (samme internat) – rett under.
         const own = guests.filter((g) => g.hostId === s.id).map((g) => guestRowHTML(g, true)).join('');
         return `
-          <div style="display:flex;align-items:center;gap:12px;padding:12px 16px 12px 20px;border-bottom:1px solid #f2f4f6;${rowBg}">
+          <div style="display:flex;align-items:center;gap:12px;padding:12px 16px 12px 20px;border-bottom:1px solid var(--line);${rowBg}">
             <span class="dot" style="background:${dot}"></span>
             <div style="flex:1;min-width:0">
-              <div style="font-size:19px;font-weight:700;line-height:1.25">${esc(s.fullName)}</div>
-              <div style="font-size:14px;color:var(--muted-2);font-weight:600;margin-top:2px">Rom ${esc(s.room ?? '–')}</div>
-              ${sen ? `<div style="display:flex;align-items:center;gap:5px;font-size:13.5px;color:var(--amber-ink);font-weight:700;margin-top:3px"><span style="width:14px;height:14px;display:block;flex:0 0 auto">${nav.clock}</span>${esc(sen)}</div>` : ''}
+              <div style="font-size:19px;font-weight:500;line-height:1.25">${esc(s.fullName)}</div>
+              <div style="font-size:14px;color:var(--muted-2);font-weight:400;margin-top:2px">Rom ${esc(s.room ?? '–')}</div>
+              ${sen ? `<div style="display:flex;align-items:center;gap:5px;font-size:14px;color:var(--amber-ink);font-weight:500;margin-top:3px"><span style="width:14px;height:14px;display:block;flex:0 0 auto">${nav.clock}</span>${esc(sen)}</div>` : ''}
             </div>
             <div style="display:flex;gap:8px;flex:0 0 auto">
               ${statusBtn(s.id, 'present', icon.check, 'var(--green)', s.status === 'present', 'Sett til stede' + timeTitle)}
-              ${statusBtn(s.id, 'away', icon.home, 'var(--navy)', s.status === 'away', 'Sett borte')}
+              ${statusBtn(s.id, 'away', icon.home, 'var(--plum)', s.status === 'away', 'Sett borte')}
               ${statusBtn(s.id, 'clear', icon.x, 'var(--red)', s.status === 'missing', 'Fjern (ikke registrert)')}
               ${statusBtn(s.id, 'late', nav.clock, 'var(--amber-ink)', !!s.lateArrival,
                 s.lateArrival ? 'Kommer etter fristen – endre fristen eller tildel prikker' : 'Utvid fristen eller tildel prikker')}
@@ -4804,8 +4794,8 @@ async function renderBrannliste(main) {
       const teller = statusFilter ? `${dorm.students.length} ${SF_TEKST[statusFilter]}`
         : q() ? `${dorm.students.length + guests.length} treff` : `${dorm.present} av ${dorm.total}${guests.length ? ` · ${guests.length} gjest${guests.length > 1 ? 'er' : ''}` : ''}`;
       return `
-      <div style="background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden">
-        <div style="display:flex;align-items:center;justify-content:space-between;padding:16px 20px;background:#f7f8fa;border-bottom:1px solid var(--line)"><span style="font-size:19px;font-weight:800">${esc(dorm.dorm)}</span><span style="font-size:15px;font-weight:700;color:var(--muted-2)">${teller}</span></div>
+      <div style="background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:16px 20px;background:var(--surface);border-bottom:1px solid var(--line)"><span style="font-size:19px;font-weight:600">${esc(dorm.dorm)}</span><span style="font-size:15px;font-weight:400;color:var(--muted-2)">${teller}</span></div>
         ${studentRows}${orphanRows}
       </div>`;
     }).join('') + (!statusFilter && (activeFilter === 'Alle' || q()) ? homeCardHTML() : '');
@@ -4837,25 +4827,25 @@ async function renderBrannliste(main) {
 
     const pg = el(`
       <div class="modal-bg"><div class="modal" style="width:600px;max-width:calc(100vw - 32px)">
-        <div style="display:flex;align-items:center;justify-content:space-between;padding:22px 26px 16px;border-bottom:1px solid #eef0f3">
-          <div><div style="font-size:20px;font-weight:800;letter-spacing:-.02em">Velg flere elever</div>
-            <div style="font-size:13px;color:var(--muted-2);font-weight:600">Får samme merke som ${esc(hoved.fullName)}</div></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:22px 26px 16px;border-bottom:1px solid var(--line)">
+          <div><div style="font-size:20px;font-weight:600;">Velg flere elever</div>
+            <div style="font-size:13px;color:var(--muted-2);font-weight:400">Får samme merke som ${esc(hoved.fullName)}</div></div>
           <button id="vgClose" style="background:none;border:none;cursor:pointer;color:var(--muted-2)"><span style="width:22px;height:22px;display:block">${icon.x}</span></button>
         </div>
         <div style="padding:16px 26px 0">
-          ${klasser.length ? '<div style="font-size:12.5px;font-weight:800;color:var(--muted-2);letter-spacing:.4px;margin-bottom:8px">HELE KLASSER</div><div id="vgKlasser" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px"></div>' : ''}
-          <div style="font-size:12.5px;font-weight:800;color:var(--muted-2);letter-spacing:.4px;margin-bottom:8px">HELE INTERNAT</div>
+          ${klasser.length ? '<div style="font-size:13px;font-weight:600;color:var(--muted-2);margin-bottom:8px">Hele klasser</div><div id="vgKlasser" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px"></div>' : ''}
+          <div style="font-size:13px;font-weight:600;color:var(--muted-2);margin-bottom:8px">Hele internat</div>
           <div id="vgInternat" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px"></div>
           <input id="vgSok" class="field" placeholder="Søk etter elev, klasse eller rom" autocomplete="off" style="height:44px;width:100%;box-sizing:border-box" />
-          <label style="display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;color:var(--slate);margin:10px 0 8px;cursor:pointer">
-            <input type="checkbox" id="vgBare" style="width:16px;height:16px;accent-color:var(--navy)" /> Vis bare valgte
+          <label style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500;color:var(--slate);margin:10px 0 8px;cursor:pointer">
+            <input type="checkbox" id="vgBare" style="width:16px;height:16px;accent-color:var(--plum)" /> Vis bare valgte
           </label>
         </div>
-        <div id="vgListe" style="max-height:340px;overflow:auto;border-top:1px solid #eef0f3;border-bottom:1px solid #eef0f3"></div>
+        <div id="vgListe" style="max-height:340px;overflow:auto;border-top:1px solid var(--line);border-bottom:1px solid var(--line)"></div>
         <div style="display:flex;align-items:center;gap:12px;padding:16px 26px 22px">
-          <span id="vgAntall" style="font-size:14.5px;font-weight:700;margin-right:auto"></span>
-          <button id="vgAvbryt" class="btn btn-ghost" style="height:46px;padding:0 20px;font-size:14.5px">Avbryt</button>
-          <button id="vgFerdig" class="btn btn-primary" style="height:46px;padding:0 22px;font-size:14.5px">Ferdig</button>
+          <span id="vgAntall" style="font-size:14px;font-weight:500;margin-right:auto"></span>
+          <button id="vgAvbryt" class="btn btn-ghost" style="height:46px;padding:0 20px;font-size:14px">Avbryt</button>
+          <button id="vgFerdig" class="btn btn-primary" style="height:46px;padding:0 22px;font-size:14px">Ferdig</button>
         </div>
       </div></div>`);
     document.body.appendChild(pg);
@@ -4864,9 +4854,9 @@ async function renderBrannliste(main) {
       const g = gruppe(type, navn);
       const alleValgt = g.length > 0 && g.every((e) => valgt.has(e.id));
       return `<button data-type="${type}" data-navn="${esc(navn)}" ${g.length ? '' : 'disabled'} title="${g.length ? `${g.length} mangler` : 'Ingen som mangler'}"
-        style="height:38px;padding:0 14px;border-radius:99px;font-size:14px;font-weight:700;cursor:${g.length ? 'pointer' : 'default'};
-        border:1.5px solid ${alleValgt ? 'var(--navy)' : 'var(--line-2)'};background:${alleValgt ? 'var(--navy)' : '#fff'};color:${alleValgt ? '#fff' : 'var(--slate)'};opacity:${g.length ? 1 : 0.45}">
-        ${esc(navn)} <span style="opacity:.7;font-weight:600">${g.length}</span></button>`;
+        style="height:38px;padding:0 14px;border-radius:8px;font-size:14px;font-weight:500;cursor:${g.length ? 'pointer' : 'default'};
+        border:1px solid ${alleValgt ? 'var(--plum)' : 'var(--line-2)'};background:${alleValgt ? 'var(--plum)' : '#fff'};color:${alleValgt ? '#fff' : 'var(--slate)'};opacity:${g.length ? 1 : 0.45}">
+        ${esc(navn)} <span style="opacity:.7;font-weight:500">${g.length}</span></button>`;
     };
     function tegnChips() {
       const k = pg.querySelector('#vgKlasser');
@@ -4888,13 +4878,13 @@ async function renderBrannliste(main) {
       pg.querySelector('#vgListe').innerHTML = rader.length ? rader.map((e) => {
         const av = !kan(e);
         const m = merknad(e);
-        return `<label style="display:flex;align-items:center;gap:12px;padding:10px 26px;border-bottom:1px solid #f2f4f6;cursor:${av ? 'default' : 'pointer'};${av ? 'opacity:.5' : ''}">
-          <input type="checkbox" data-id="${e.id}" ${valgt.has(e.id) || e.id === hoved.id ? 'checked' : ''} ${av ? 'disabled' : ''} style="width:18px;height:18px;flex:0 0 auto;accent-color:var(--navy)" />
+        return `<label style="display:flex;align-items:center;gap:12px;padding:10px 26px;border-bottom:1px solid var(--line);cursor:${av ? 'default' : 'pointer'};${av ? 'opacity:.5' : ''}">
+          <input type="checkbox" data-id="${e.id}" ${valgt.has(e.id) || e.id === hoved.id ? 'checked' : ''} ${av ? 'disabled' : ''} style="width:18px;height:18px;flex:0 0 auto;accent-color:var(--plum)" />
           <div style="flex:1;min-width:0">
-            <div style="font-size:15px;font-weight:700">${esc(e.fullName)}</div>
-            <div style="font-size:13px;color:var(--muted-2);font-weight:600">${[e.className, e.dorm, `Rom ${e.room ?? '–'}`].filter(Boolean).map(esc).join(' · ')}</div>
+            <div style="font-size:15px;font-weight:500">${esc(e.fullName)}</div>
+            <div style="font-size:13px;color:var(--muted-2);font-weight:400">${[e.className, e.dorm, `Rom ${e.room ?? '–'}`].filter(Boolean).map(esc).join(' · ')}</div>
           </div>
-          ${m ? `<span style="font-size:12.5px;font-weight:700;color:var(--muted-2);flex:0 0 auto">${m}</span>` : ''}
+          ${m ? `<span style="font-size:13px;font-weight:400;color:var(--muted-2);flex:0 0 auto">${m}</span>` : ''}
         </label>`;
       }).join('') : '<div style="padding:22px 26px;color:var(--muted-2);font-size:14px">Ingen treff.</div>';
     }
@@ -4941,8 +4931,8 @@ async function renderBrannliste(main) {
     const bg = el(`
       <div class="modal-bg"><div class="modal" style="width:400px">
         <div style="display:flex;align-items:center;justify-content:space-between;padding:22px 26px 14px">
-          <div><div style="font-size:20px;font-weight:800;letter-spacing:-.02em">${esc(s.fullName)}</div>
-            <div style="font-size:13px;color:var(--muted-2);font-weight:600">Rom ${esc(s.room ?? '–')}</div></div>
+          <div><div style="font-size:20px;font-weight:600;">${esc(s.fullName)}</div>
+            <div style="font-size:13px;color:var(--muted-2);font-weight:400">Rom ${esc(s.room ?? '–')}</div></div>
           <button id="close" style="background:none;border:none;cursor:pointer;color:var(--muted-2)"><span style="width:22px;height:22px;display:block">${icon.x}</span></button>
         </div>
         <div style="display:flex;flex-direction:column;gap:10px;padding:4px 26px 24px">
@@ -4963,15 +4953,15 @@ async function renderBrannliste(main) {
     const har = !!s.lateArrival;
     const ukjent = har && !s.lateArrival.expectedAt;
     const valg = (verdi, tittel, ekstra = '') => `
-      <label style="display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border:1.5px solid var(--line-2);border-radius:14px;cursor:pointer;margin-top:10px">
-        <input type="radio" name="laMode" value="${verdi}" ${(verdi === 'unknown') === ukjent ? 'checked' : ''} style="width:20px;height:20px;margin:2px 0 0;flex:0 0 auto;accent-color:var(--navy)" />
-        <div style="flex:1;min-width:0"><div style="font-size:15.5px;font-weight:700">${tittel}</div>${ekstra}</div>
+      <label style="display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border:1px solid var(--line-2);border-radius:8px;cursor:pointer;margin-top:10px">
+        <input type="radio" name="laMode" value="${verdi}" ${(verdi === 'unknown') === ukjent ? 'checked' : ''} style="width:20px;height:20px;margin:2px 0 0;flex:0 0 auto;accent-color:var(--plum)" />
+        <div style="flex:1;min-width:0"><div style="font-size:16px;font-weight:500">${tittel}</div>${ekstra}</div>
       </label>`;
     const bg = el(`
       <div class="modal-bg"><div class="modal" style="width:480px">
-        <div style="display:flex;align-items:center;justify-content:space-between;padding:22px 26px 18px;border-bottom:1px solid #eef0f3">
-          <div><div style="font-size:20px;font-weight:800;letter-spacing:-.02em">Kommer etter fristen</div>
-            <div style="font-size:13px;color:var(--muted-2);font-weight:600">${esc(s.fullName)} · Rom ${esc(s.room ?? '–')}</div></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:22px 26px 18px;border-bottom:1px solid var(--line)">
+          <div><div style="font-size:20px;font-weight:600;">Kommer etter fristen</div>
+            <div style="font-size:13px;color:var(--muted-2);font-weight:400">${esc(s.fullName)} · Rom ${esc(s.room ?? '–')}</div></div>
           <button id="close" style="background:none;border:none;cursor:pointer;color:var(--muted-2)"><span style="width:22px;height:22px;display:block">${icon.x}</span></button>
         </div>
         <div style="padding:18px 26px 22px">
@@ -4979,17 +4969,17 @@ async function renderBrannliste(main) {
           ${valg('time', 'Oppgi tidspunkt', `<input type="time" id="laTime" class="field" value="${esc(s.lateArrival?.expectedAt || '')}" style="height:44px;margin-top:8px;max-width:160px" />`)}
           ${valg('unknown', 'Tidspunkt ukjent')}
           <label style="display:flex;gap:12px;align-items:flex-start;margin-top:18px;cursor:pointer">
-            <input type="checkbox" id="laFlereBoks" style="width:20px;height:20px;margin:1px 0 0;flex:0 0 auto;accent-color:var(--navy)" />
-            <div><div style="font-size:15px;font-weight:700">Gjelder flere elever</div>
+            <input type="checkbox" id="laFlereBoks" style="width:20px;height:20px;margin:1px 0 0;flex:0 0 auto;accent-color:var(--plum)" />
+            <div><div style="font-size:15px;font-weight:500">Gjelder flere elever</div>
               <div style="font-size:13px;color:var(--muted-2);margin-top:2px">Samme klokkeslett for flere – enkeltelever, en hel klasse eller et internat.</div></div>
           </label>
           <div id="laFlere"></div>
-          <p id="laErr" style="color:var(--red-ink);font-size:14px;font-weight:600;margin:14px 0 0;display:none"></p>
+          <p id="laErr" style="color:var(--red-ink);font-size:14px;font-weight:500;margin:14px 0 0;display:none"></p>
         </div>
-        <div style="display:flex;justify-content:flex-end;gap:12px;padding:16px 26px 22px;border-top:1px solid #eef0f3">
-          ${har ? '<button id="remove" class="btn btn-ghost" style="height:46px;padding:0 18px;font-size:14.5px;color:var(--red-ink);margin-right:auto">Fjern merket</button>' : ''}
-          <button id="cancel" class="btn btn-ghost" style="height:46px;padding:0 22px;font-size:14.5px">Avbryt</button>
-          <button id="save" class="btn btn-primary" style="height:46px;padding:0 22px;font-size:14.5px">Lagre</button>
+        <div style="display:flex;justify-content:flex-end;gap:12px;padding:16px 26px 22px;border-top:1px solid var(--line)">
+          ${har ? '<button id="remove" class="btn btn-ghost" style="height:46px;padding:0 18px;font-size:14px;color:var(--red-ink);margin-right:auto">Fjern merket</button>' : ''}
+          <button id="cancel" class="btn btn-ghost" style="height:46px;padding:0 22px;font-size:14px">Avbryt</button>
+          <button id="save" class="btn btn-primary" style="height:46px;padding:0 22px;font-size:14px">Lagre</button>
         </div>
       </div></div>`);
     document.body.appendChild(bg);
@@ -5006,9 +4996,9 @@ async function renderBrannliste(main) {
       if (!ekstra.size) { box.innerHTML = ''; return; }
       const navn = d.dorms.flatMap((x) => x.students).filter((e) => ekstra.has(e.id)).map((e) => esc(e.fullName));
       const liste = navn.length <= 3 ? navn.join(', ') : `${navn.slice(0, 3).join(', ')} og ${navn.length - 3} til`;
-      box.innerHTML = `<div style="margin:10px 0 0 32px;padding:10px 14px;background:#f7f8fa;border:1px solid var(--line);border-radius:12px;font-size:14px;line-height:1.5">
+      box.innerHTML = `<div style="margin:10px 0 0 32px;padding:10px 14px;background:var(--surface);border:1px solid var(--line);border-radius:8px;font-size:14px;line-height:1.5">
         <b>+ ${ekstra.size} ${ekstra.size === 1 ? 'elev' : 'elever'}:</b> ${liste}
-        <a href="#" id="laEndre" style="font-weight:700;color:var(--navy);margin-left:6px">Endre</a></div>`;
+        <a href="#" id="laEndre" style="font-weight:500;color:var(--plum);margin-left:6px">Endre</a></div>`;
       box.querySelector('#laEndre').addEventListener('click', (e) => { e.preventDefault(); åpneVelger(); });
     }
     function åpneVelger() {
@@ -5067,7 +5057,7 @@ async function renderBrannliste(main) {
   chips.querySelectorAll('.chip').forEach((c) => c.addEventListener('click', () => {
     activeFilter = c.dataset.f;
     chips.querySelectorAll('.chip').forEach((x) => { x.style.background = '#fff'; x.style.color = 'var(--slate)'; x.style.border = '1px solid var(--line-2)'; });
-    c.style.background = 'var(--navy)'; c.style.color = '#fff'; c.style.border = '1px solid var(--navy)';
+    c.style.background = 'var(--plum)'; c.style.color = '#fff'; c.style.border = '1px solid var(--plum)';
     draw();
   }));
   chips.querySelector('.chip').click();

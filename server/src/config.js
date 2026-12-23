@@ -20,6 +20,10 @@ function requireEnv(name) {
 export const config = {
   port: Number(process.env.PORT || 3000),
   isProduction: process.env.NODE_ENV === 'production',
+  // Testserveren (Railway-miljøet Staging). Railway setter begge variablene
+  // selv. Der går ingen automatiske e-poster eller varsler ut: databasen kan ha
+  // ekte mottakere liggende, og ingen skal få brannlisten fra en testserver.
+  isStaging: /staging/i.test(`${process.env.RAILWAY_ENVIRONMENT_NAME || ''} ${process.env.RAILWAY_PUBLIC_DOMAIN || ''}`),
   jwtSecret: requireEnv('JWT_SECRET'),
 
   // Adressen appen nås på utenfra. Brukes i e-poster som trenger en klikkbar

@@ -15,10 +15,6 @@ function toast(msg) {
 }
 const go = (hash) => { location.hash = hash; };
 
-function initials(name) {
-  return name.split(' ').filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
-}
-
 // Tidsriktig hilsen basert på klokkeslettet.
 function greeting(d = new Date()) {
   const h = d.getHours();
@@ -61,23 +57,20 @@ function renderLogin() {
   const screen = el(`
     <div class="screen fadein" style="justify-content:center">
       <div class="pad" style="padding:0 26px">
-        <div style="display:flex;align-items:center;gap:11px;margin-bottom:26px">
-          <div style="width:44px;height:44px;border-radius:12px;background:var(--navy);display:flex;align-items:center;justify-content:center;color:#fff"><span style="width:22px;height:22px;display:block">${icon.home}</span></div>
-          <div><div style="font-size:19px;font-weight:800;line-height:1.1">Kongshaug</div><div style="font-size:13px;font-weight:700;color:var(--muted-2)">Musikkgymnas</div></div>
-        </div>
-        <div class="h1" style="font-size:28px">Logg inn</div>
-        <p class="sub" style="margin:8px 0 24px">Elevapp · brannliste og andakt</p>
+        <img src="/shared/logo.svg" alt="Kongshaug" style="width:210px;height:auto;display:block;margin-bottom:48px" />
+        <div class="h1">Logg inn</div>
+        <p class="sub" style="margin:6px 0 24px">Brannliste, andakt og middag for elever.</p>
         <div id="feideBox"></div>
         <form id="loginForm">
           <label class="field-label">Brukernavn</label>
           <input class="field" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required />
           <label class="field-label" style="margin-top:16px">Passord</label>
           <input class="field" name="password" type="password" autocomplete="current-password" required />
-          <p id="err" style="color:var(--red-ink);font-size:14px;font-weight:600;margin:14px 0 0;display:none"></p>
+          <p id="err" style="color:var(--red-ink);font-size:14px;font-weight:500;margin:14px 0 0;display:none"></p>
           <button class="btn btn-primary" type="submit" style="width:100%;height:56px;font-size:17px;margin-top:22px">Logg inn</button>
         </form>
         <p style="font-size:13px;color:var(--muted-2);text-align:center;margin:16px 0 0;line-height:1.5">Elever får utdelt bruker av administrasjonen.</p>
-        <p style="font-size:12.5px;text-align:center;margin:12px 0 0"><a href="/personvern/" target="_blank" style="color:var(--muted-2);font-weight:600">Personvernerklæring</a></p>
+        <p style="font-size:13px;text-align:center;margin:12px 0 0"><a href="/personvern/" target="_blank" style="color:var(--muted-2);font-weight:400">Personvernerklæring</a></p>
       </div>
     </div>`);
   root.appendChild(screen);
@@ -92,7 +85,7 @@ function renderLogin() {
   api('/api/config').then((cfg) => {
     if (!cfg.feide) return;
     screen.querySelector('#feideBox').innerHTML = `
-      <a href="/api/auth/feide/login" class="btn" style="width:100%;height:54px;font-size:16px;background:#1a1a2e;color:#fff;text-decoration:none;margin-bottom:6px">Logg inn med Feide</a>
+      <a href="/api/auth/feide/login" class="btn" style="width:100%;height:54px;font-size:16px;background:var(--plum);color:#fff;text-decoration:none;margin-bottom:6px">Logg inn med Feide</a>
       <div style="display:flex;align-items:center;gap:12px;color:var(--muted-2);font-size:13px;margin:14px 0 18px"><div style="flex:1;height:1px;background:var(--line-2)"></div>eller<div style="flex:1;height:1px;background:var(--line-2)"></div></div>`;
   }).catch(() => {});
   form.addEventListener('submit', async (e) => {
@@ -120,8 +113,8 @@ function renderChangePassword() {
   const screen = el(`
     <div class="screen fadein" style="justify-content:center">
       <div class="pad" style="padding:0 26px">
-        <div style="width:56px;height:56px;border-radius:16px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;margin-bottom:18px"><div style="width:28px;height:28px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div></div>
-        <div class="h1" style="font-size:26px">Velg ditt eget passord</div>
+        <img src="/shared/logo.svg" alt="Kongshaug" style="width:170px;height:auto;display:block;margin-bottom:40px" />
+        <div class="h1">Velg ditt eget passord</div>
         <p class="sub" style="line-height:1.5;margin:10px 0 22px">Du logget inn med et midlertidig passord fra skolen. Velg et nytt passord som bare du kjenner.</p>
         <form id="cpf">
           <label class="field-label">Nytt passord</label>
@@ -129,7 +122,7 @@ function renderChangePassword() {
           <label class="field-label" style="margin-top:16px">Gjenta nytt passord</label>
           <input class="field" name="p2" type="password" autocomplete="new-password" required />
           <p class="sub" style="margin:10px 2px 0">Minst 8 tegn.</p>
-          <p id="err" style="color:var(--red-ink);font-size:14px;font-weight:600;margin:14px 0 0;display:none"></p>
+          <p id="err" style="color:var(--red-ink);font-size:14px;font-weight:500;margin:14px 0 0;display:none"></p>
           <button class="btn btn-primary" type="submit" style="width:100%;height:56px;font-size:17px;margin-top:22px">Lagre og fortsett</button>
         </form>
       </div>
@@ -153,14 +146,14 @@ function renderChangePassword() {
 
 // Bunn-navigasjon
 function tabbar(active) {
-  const tab = (id, label, ic, hash) => `
-    <button class="tab ${active === id ? 'active' : ''}" data-go="${hash}">${ic}<span>${label}</span></button>`;
+  const tab = (id, label, ic, hash, farge) => `
+    <button class="tab ${active === id ? 'active' : ''}" ${active === id ? 'aria-current="page"' : ''} style="--dot:var(--${farge})" data-go="${hash}">${ic}<span>${label}</span></button>`;
   const bar = el(`<div class="tabbar">
-    ${tab('home', 'Hjem', icon.home, '/')}
-    ${tab('brann', 'Brannliste', icon.flame, '/brannliste')}
-    ${tab('andakt', 'Andakt', icon.book, '/andakt')}
-    ${tab('middag', 'Middag', icon.food, '/middag')}
-    ${tab('internat', 'Internat', icon.broom, '/internat')}
+    ${tab('home', 'Hjem', icon.home, '/', 'plum')}
+    ${tab('brann', 'Brannliste', icon.flame, '/brannliste', 'dot-coral')}
+    ${tab('andakt', 'Andakt', icon.book, '/andakt', 'dot-blue')}
+    ${tab('middag', 'Middag', icon.food, '/middag', 'dot-yellow')}
+    ${tab('internat', 'Internat', icon.broom, '/internat', 'dot-green')}
   </div>`);
   bar.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => go(b.dataset.go)));
   return bar;
@@ -172,32 +165,22 @@ async function renderDashboard() {
   const today = ymd(new Date());
   const screen = el(`<div class="screen fadein"><div style="flex:1;overflow:auto" class="noscroll" id="body"></div></div>`);
   const body = screen.querySelector('#body');
+  const rad = (id, navn, farge, hash) => `
+    <button class="rad" data-go="${hash}"><span class="note" style="--dot:var(--dot-${farge})"></span>
+      <div><div class="navn">${navn}</div><div class="verdi" id="${id}">Laster…</div></div><span class="chev">${icon.next}</span></button>`;
   body.innerHTML = `
-    <div class="pad" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:8px">
-      <div style="flex:1;min-width:0"><div class="h1" style="font-size:24px">${greeting()}, ${user.fullName.split(' ')[0]}</div>
-        <div class="sub" style="font-weight:700;color:var(--muted-2)">${formatDateLong(today)}</div></div>
-      <div style="width:42px;height:42px;border-radius:50%;background:#dbe4ef;color:var(--navy);display:flex;align-items:center;justify-content:center;font-weight:800;flex:0 0 auto">${initials(user.fullName)}</div>
-    </div>
-    <div style="padding:0 22px"><div id="geo" class="banner pill-grey">Sjekker posisjon…</div></div>
-    <div id="guestStatus" style="padding:0 22px"></div>
-    <div id="dutyBanners" style="padding:0 22px"></div>
-    <div id="todayMenu" style="padding:0 22px"></div>
-    <div class="pad" style="display:flex;flex-direction:column;gap:14px;padding-top:16px">
-      <div class="card" data-go="/brannliste" style="cursor:pointer">
-        <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px">
-          <div style="width:50px;height:50px;border-radius:15px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center"><span style="width:26px;height:26px;display:block">${icon.flame}</span></div>
-          <div style="flex:1"><div style="font-size:18px;font-weight:800">Brannliste i kveld</div><div id="fireSub" class="sub" style="color:var(--muted-2);font-weight:600">Meld deg til stede</div></div>
-        </div>
-        <div id="fireStatus"><span class="pill pill-grey">Laster…</span></div>
+    <div class="pad" style="padding-top:26px">
+      <div class="h1" style="font-size:27px">${greeting()}, ${esc(user.fullName.split(' ')[0])}</div>
+      <div class="sub" style="margin-top:3px">${formatDateLong(today)}</div>
+      <div id="guestStatus"></div>
+      <div id="dutyBanners"></div>
+      <div class="dag" style="margin-top:22px">
+        ${rad('fireStatus', 'Brannliste i kveld', 'coral', '/brannliste')}
+        ${rad('andaktStatus', 'Andakt i dag', 'blue', '/andakt')}
+        <div id="todayMenu" style="display:contents"></div>
       </div>
-      <div class="card" data-go="/andakt" style="cursor:pointer">
-        <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px">
-          <div style="width:50px;height:50px;border-radius:15px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center"><span style="width:26px;height:26px;display:block">${icon.book}</span></div>
-          <div style="flex:1"><div style="font-size:18px;font-weight:800">Andakt i dag</div><div class="sub" style="color:var(--muted-2);font-weight:600">Skann på storskjerm</div></div>
-        </div>
-        <div id="andaktStatus"><span class="pill pill-grey">Laster…</span></div>
-      </div>
-      <button class="btn btn-ghost" id="logout" style="height:48px;margin-top:6px">Logg ut</button>
+      <div id="geo" class="status" style="margin-top:14px">Sjekker posisjon…</div>
+      <div style="margin-top:34px"><button class="linkbtn" id="logout" style="font-size:15px;padding:8px 0">Logg ut</button></div>
     </div>`;
   screen.appendChild(tabbar('home'));
   root.appendChild(screen);
@@ -208,26 +191,17 @@ async function renderDashboard() {
   });
 
   // Status
+  const status = (tone, tekst) => `<span class="status ${tone}" style="font-size:15px">${tekst}</span>`;
   api('/api/firelist/status').then((s) => {
-    let html;
-    if (s.homeDweller) {
-      html = `<span class="pill pill-grey" style="background:#e7edf5;color:var(--navy)">${icon.home} Hjemmeboer</span>`;
-      // «Meld deg til stede» gjelder ikke en som bor hjemme.
-      body.querySelector('#fireSub').textContent = 'Du står som hjemme hver natt';
-    }
-    else if (s.status === 'present') html = `<span class="pill pill-green">${icon.check} Registrert ${formatTime(s.checkedAt)}</span>`;
-    else if (s.status === 'away') html = `<span class="pill pill-grey" style="background:#e7edf5;color:var(--navy)">${icon.home} Meldt borte i natt</span>`;
-    else html = `<span class="pill pill-red"><span class="dot" style="background:var(--red)"></span> Ikke registrert</span>`;
-    body.querySelector('#fireStatus').innerHTML = html;
+    body.querySelector('#fireStatus').innerHTML = s.homeDweller ? 'Du står som hjemme hver natt'
+      : s.status === 'present' ? status('green', `Registrert kl. ${formatTime(s.checkedAt)}`)
+      : s.status === 'away' ? 'Meldt borte i natt'
+      : status('red', 'Ikke registrert');
   });
   api('/api/andakt/status').then((s) => {
-    const map = {
-      present: `<span class="pill pill-green">${icon.check} Registrert ${formatTime(s.checkedAt)}</span>`,
-      late: `<span class="pill pill-amber">${icon.warn} Registrert for sent</span>`,
-    };
-    body.querySelector('#andaktStatus').innerHTML = s.registered
-      ? map[s.status]
-      : `<span class="pill pill-grey"><span class="dot" style="background:var(--muted-2)"></span> Ikke registrert ennå</span>`;
+    body.querySelector('#andaktStatus').innerHTML = !s.registered ? 'Ikke registrert ennå'
+      : s.status === 'late' ? status('amber', 'Registrert for sent')
+      : status('green', `Registrert kl. ${formatTime(s.checkedAt)}`);
   });
 
   // Ukestjeneste: tydelig kort i tjenesteuken, diskret varsel uken før. Samme
@@ -241,19 +215,14 @@ async function renderDashboard() {
         const d = svar[i];
         if (d?.thisWeek) {
           denne.push(`
-            <div class="card" data-go="${cfg.href}" style="cursor:pointer;margin-top:14px;border-color:var(--amber);background:var(--amber-bg)">
-              <div style="display:flex;align-items:center;gap:14px">
-                <div style="width:50px;height:50px;border-radius:15px;background:var(--amber-ink);color:#fff;display:flex;align-items:center;justify-content:center;flex:0 0 auto">${cfg.ic}</div>
-                <div style="flex:1;min-width:0">
-                  <div style="font-size:17px;font-weight:800;color:var(--amber-ink)">Du har ${cfg.liten} denne uken</div>
-                  <div style="font-size:13.5px;font-weight:600;color:var(--amber-ink);opacity:.85;margin-top:2px">Uke ${d.thisWeek.isoWeek} · ${formatWeekRange(d.thisWeek.weekStart, d.thisWeek.weekEnd)}${dutyPartners(d.thisWeek)}${dutyTaskSummary(d.thisWeek)}</div>
-                </div>
-              </div>
+            <div class="banner pill-amber" data-go="${cfg.href}" style="cursor:pointer;margin-top:14px;border:1px solid var(--amber-line)">
+              <div><div style="font-size:16px;font-weight:600">Du har ${cfg.liten} denne uken</div>
+                <div style="margin-top:2px">Uke ${d.thisWeek.isoWeek} · ${formatWeekRange(d.thisWeek.weekStart, d.thisWeek.weekEnd)}${dutyPartners(d.thisWeek)}${dutyTaskSummary(d.thisWeek)}</div></div>
             </div>`);
         } else if (d?.nextWeek) {
           neste.push(`
-            <div class="banner pill-grey" data-go="${cfg.href}" style="cursor:pointer;margin-top:12px;background:#e7edf5;color:var(--navy)">
-              ${cfg.ic} Du har ${cfg.liten} neste uke · uke ${d.nextWeek.isoWeek}
+            <div class="banner pill-grey" data-go="${cfg.href}" style="cursor:pointer;margin-top:14px">
+              Du har ${cfg.liten} neste uke · uke ${d.nextWeek.isoWeek}
             </div>`);
         }
       });
@@ -282,19 +251,16 @@ async function renderDashboard() {
   api('/api/menus/today').then((t) => {
     if (!t.dinner && !t.guard) return; // ingenting å vise
     const box = body.querySelector('#todayMenu');
-    const row = (ic, label, value, sub) => `
-      <div style="display:flex;align-items:flex-start;gap:12px;padding:12px 0">
-        <div style="font-size:22px;line-height:1;flex:0 0 auto;margin-top:1px">${ic}</div>
-        <div style="flex:1;min-width:0">
-          <div style="font-size:12.5px;font-weight:700;color:var(--muted-2);text-transform:uppercase;letter-spacing:.04em">${label}</div>
-          <div style="font-size:15.5px;font-weight:700;margin-top:2px;line-height:1.35">${value}</div>
-          ${sub ? `<div class="sub" style="font-size:12.5px;margin-top:2px">${sub}</div>` : ''}
-        </div>
-      </div>`;
-    const parts = [];
-    if (t.dinner) parts.push(row('🍽️', 'Middag i dag', esc(t.dinner.dishes.join(', ')), t.dinner.note ? esc(t.dinner.note) : ''));
-    if (t.guard) parts.push(row('🌙', 'Internatvakt i natt', esc(t.guard.name), ''));
-    box.innerHTML = `<div class="card" style="border-radius:18px;margin-top:14px;padding:6px 18px">${parts.join('<div style="border-top:1px solid var(--line)"></div>')}</div>`;
+    // Middagen fører til Middag-fanen; internatvakten er bare til opplysning.
+    const deler = [];
+    if (t.dinner) deler.push(`
+      <button class="rad" data-go="/middag"><span class="note" style="--dot:var(--dot-yellow)"></span>
+        <div><div class="navn">Middag</div><div class="verdi">${esc(t.dinner.dishes.join(', '))}${t.dinner.note ? `<br>${esc(t.dinner.note)}` : ''}</div></div><span class="chev">${icon.next}</span></button>`);
+    if (t.guard) deler.push(`
+      <div class="rad"><span class="note" style="--dot:var(--dot-green)"></span>
+        <div><div class="navn">Internatvakt i natt</div><div class="verdi">${esc(t.guard.name)}</div></div></div>`);
+    box.innerHTML = deler.join('');
+    box.querySelector('[data-go]')?.addEventListener('click', () => go('/middag'));
   }).catch(() => {});
 
   // GPS-banner
@@ -363,24 +329,24 @@ function dutyTaskSummary(week, meId = user.id) {
   const mine = week.students.filter((s) => s.id === meId && s.task);
   if (!mine.length) return '';
   const signert = mine.filter((s) => s.done).length;
-  const status = signert === mine.length ? 'alt signert ✓' : `${signert} av ${mine.length} signert`;
+  const status = signert === mine.length ? 'alt signert' : `${signert} av ${mine.length} signert`;
   return `<br>${esc(mine.map((s) => s.task.title).join(', '))} · ${status}`;
 }
 
 async function updateGeoBanner(node) {
   try {
     await getPosition();
-    node.className = 'banner pill-green';
-    node.innerHTML = `${icon.pin} Posisjon funnet · sjekkes ved registrering`;
+    node.className = 'status green';
+    node.textContent = 'Posisjon funnet – sjekkes når du registrerer deg';
   } catch (ex) {
-    node.className = 'banner pill-red';
-    node.innerHTML = `${icon.pin} ${ex.message}`;
+    node.className = 'status red';
+    node.textContent = ex.message;
   }
 }
 
 // Felles topplinje for underskjermer
 function subHeader(title, back = '/') {
-  const h = el(`<div class="topbar"><button data-back style="background:none;border:none;padding:0;display:flex">${icon.back}</button><span style="font-size:16px;font-weight:700">${title}</span></div>`);
+  const h = el(`<div class="topbar"><button data-back aria-label="Tilbake">${icon.back}</button><span>${title}</span></div>`);
   h.querySelector('[data-back]').addEventListener('click', () => go(back));
   return h;
 }
@@ -426,11 +392,10 @@ async function fireForm(body, status) {
       <p class="sub" style="line-height:1.5;margin:10px 0 22px">Kryss av så vi vet hvem som er på skolen i natt ved brann.</p>
       <div id="geobox"></div>
       <div style="margin-top:auto;padding-bottom:24px">
-        <button class="btn btn-green" id="present" style="width:100%;height:62px;font-size:19px" disabled>${icon.check} Jeg er til stede</button>
+        <button class="btn btn-green" id="present" style="width:100%;height:60px;font-size:18px" disabled>Jeg er til stede</button>
         <p id="hint" class="sub" style="text-align:center;margin:14px 0 12px">Sjekker posisjon…</p>
         <button class="btn btn-ghost" id="away" style="width:100%;height:52px">Jeg er ikke på skolen i natt</button>
-        <button id="plan" style="background:none;border:none;color:var(--navy);font-weight:700;font-size:14px;width:100%;margin-top:14px;cursor:pointer">📅 Planlegg fravær fremover</button>
-        <button id="guest" style="background:none;border:none;color:var(--navy);font-weight:700;font-size:14px;width:100%;margin-top:12px;cursor:pointer">👤 Meld gjest på internatet</button>
+        <div style="display:flex;justify-content:center;gap:24px;margin-top:20px;font-size:15px"><button class="linkbtn" id="plan">Planlegg fravær</button><button class="linkbtn" id="guest">Meld gjest</button></div>
       </div>
     </div>`);
   body.appendChild(content);
@@ -448,9 +413,7 @@ async function fireForm(body, status) {
     // Utenfor vinduet: knappen er deaktivert, med nedtelling / stengt-melding.
     // Vi ber ikke om posisjon før vinduet faktisk er åpent.
     const msg = win.state === 'before' ? `Registrering åpner kl. ${win.opensAt}` : `Registreringen stengte kl. ${win.closesAt}`;
-    geobox.innerHTML = `<div class="banner" style="padding:16px;border-radius:18px;background:#e7edf5;color:var(--navy)">
-      <div style="width:44px;height:44px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;flex:0 0 auto"><div style="width:24px;height:24px">${icon.clock}</div></div>
-      <div style="flex:1"><div style="font-size:16px;font-weight:800">${msg}</div><div style="font-size:13px;font-weight:600">Åpent kl. ${win.opensAt}–${win.closesAt}</div></div></div>`;
+    geobox.innerHTML = `<div class="banner pill-grey">${icon.clock}<div><b>${msg}</b><br>Åpent kl. ${win.opensAt}–${win.closesAt}</div></div>`;
     btn.disabled = true;
     hint.textContent = win.state === 'before'
       ? `Du kan melde deg til stede mellom kl. ${win.opensAt} og ${win.closesAt}.`
@@ -458,15 +421,11 @@ async function fireForm(body, status) {
   } else {
     try {
       coords = await getPosition();
-      geobox.innerHTML = `<div class="banner pill-green" style="padding:16px;border-radius:18px">
-        <div style="width:44px;height:44px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;flex:0 0 auto"><span style="width:22px;height:22px;display:block">${icon.pin}</span></div>
-        <div style="flex:1"><div style="font-size:16px;font-weight:800">Posisjon funnet</div><div style="font-size:13px;font-weight:600">Bekreftes mot skolens område</div></div></div>`;
+      geobox.innerHTML = '<div class="status green">Posisjon funnet – bekreftes mot skolens område</div>';
       btn.disabled = false;
       hint.textContent = `Meld deg til stede før kl. ${win.closesAt}.`;
     } catch (ex) {
-      geobox.innerHTML = `<div class="banner pill-red" style="padding:16px;border-radius:18px">
-        <div style="width:44px;height:44px;border-radius:50%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;flex:0 0 auto"><span style="width:22px;height:22px;display:block">${icon.x}</span></div>
-        <div style="flex:1"><div style="font-size:16px;font-weight:800">${ex.message}</div></div></div>`;
+      geobox.innerHTML = `<div class="banner pill-red">${icon.pin}<div><b>${ex.message}</b></div></div>`;
       hint.textContent = 'Du må gi tilgang til posisjon for å melde deg til stede.';
     }
   }
@@ -477,11 +436,9 @@ async function fireForm(body, status) {
       const r = await api('/api/firelist/checkin', { method: 'POST', body: coords });
       fireConfirmed(body, r);
     } catch (ex) {
-      btn.disabled = false; btn.innerHTML = `${icon.check} Jeg er til stede`;
+      btn.disabled = false; btn.textContent = 'Jeg er til stede';
       if (ex.code === 'offsite') {
-        geobox.innerHTML = `<div class="banner pill-red" style="padding:16px;border-radius:18px">
-          <div style="width:44px;height:44px;border-radius:50%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;flex:0 0 auto"><span style="width:22px;height:22px;display:block">${icon.x}</span></div>
-          <div style="flex:1"><div style="font-size:16px;font-weight:800">Du er ikke på skolens område</div><div style="font-size:13px;font-weight:600">Kan ikke registrere herfra</div></div></div>`;
+        geobox.innerHTML = `<div class="banner pill-red">${icon.pin}<div><b>Du er ikke på skolens område</b><br>Kan ikke registrere herfra</div></div>`;
         btn.disabled = true;
         hint.textContent = 'Du må være innenfor skolens område for å melde deg til stede.';
       } else if (ex.code === 'closed') {
@@ -503,13 +460,11 @@ function fireConfirmed(body, data) {
   clearFireBody(body);
   body.appendChild(el(`
     <div style="flex:1;display:flex;flex-direction:column">
-      <div class="pad fadein" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">
-        <div style="width:104px;height:104px;border-radius:50%;background:var(--green-bg);display:flex;align-items:center;justify-content:center;margin-bottom:24px">
-          <div style="width:74px;height:74px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center"><div style="width:42px;height:42px">${icon.check}</div></div></div>
-        <div class="h1" style="font-size:26px">Du er registrert</div>
-        <p class="sub" style="line-height:1.5;margin:10px 0 18px">på brannlisten for natt til<br>${formatDateLong(shiftDate(data.nightDate, 1))}</p>
-        <div class="pill pill-grey" style="background:#fff;border:1px solid var(--line-2)">${icon.clock} Registrert kl. ${formatTime(data.checkedAt)}</div>
-        <p class="sub" style="margin:22px 0 0">God natt. Sov godt. 🌙</p>
+      <div class="tilstand fadein">
+        <div class="tegn" style="color:var(--green)">${icon.check}</div>
+        <div class="h1">Du er registrert</div>
+        <p>Du står på brannlisten for natt til ${formatDateLong(shiftDate(data.nightDate, 1))}.</p>
+        <p>Registrert kl. ${formatTime(data.checkedAt)}. God natt, sov godt.</p>
       </div>
       <div class="pad"><button class="btn btn-ghost" id="toaway" style="width:100%;height:48px">Jeg er likevel ikke på skolen</button></div>
     </div>`));
@@ -526,12 +481,11 @@ function fireHome(body) {
   clearFireBody(body);
   body.appendChild(el(`
     <div style="flex:1;display:flex;flex-direction:column">
-      <div class="pad fadein" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">
-        <div style="width:104px;height:104px;border-radius:50%;background:#e7edf5;display:flex;align-items:center;justify-content:center;margin-bottom:20px">
-          <div style="width:74px;height:74px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center"><div style="width:40px;height:40px">${icon.home}</div></div></div>
-        <div class="h1" style="font-size:26px">Du bor hjemme</div>
-        <p class="sub" style="line-height:1.5;margin:10px 0 8px">Du står registrert som <b>hjemme</b> på brannlisten og som at du <b>ikke spiser</b> på skolen – hver dag.<br>Du trenger ikke krysse av for noe her.</p>
-        <p class="sub">Skal du likevel sove på internatet eller spise middag på skolen, gi beskjed til internatleder.</p>
+      <div class="tilstand fadein">
+        <div class="tegn">${icon.home}</div>
+        <div class="h1">Du bor hjemme</div>
+        <p>Du står som <b>hjemme</b> på brannlisten og som at du <b>ikke spiser</b> på skolen, hver dag. Du trenger ikke krysse av for noe her.</p>
+        <p>Skal du likevel sove på internatet eller spise middag på skolen, gi beskjed til internatleder.</p>
       </div>
     </div>`));
   sinkKeptNodes(body);
@@ -545,21 +499,19 @@ function fireAway(body, data) {
     : 'Da vet brannvakten at du ikke er i bygget.';
   body.appendChild(el(`
     <div style="flex:1;display:flex;flex-direction:column">
-      <div class="pad fadein" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">
-        <div style="width:104px;height:104px;border-radius:50%;background:#e7edf5;display:flex;align-items:center;justify-content:center;margin-bottom:20px">
-          <div style="width:74px;height:74px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center"><div style="width:40px;height:40px">${icon.home}</div></div></div>
-        <div class="h1" style="font-size:26px">${title}</div>
-        <p class="sub" style="line-height:1.5;margin:10px 0 8px">Du er registrert som <b>ikke på skolen</b> natt til<br>${formatDateLong(shiftDate(data.nightDate, 1))}.</p>
-        <p class="sub">${note}</p>
-        <label style="display:flex;align-items:center;gap:12px;width:100%;margin-top:20px;padding:14px 16px;background:#fff;border:1px solid var(--line);border-radius:14px;cursor:pointer;text-align:left">
+      <div class="tilstand fadein">
+        <div class="tegn">${icon.home}</div>
+        <div class="h1">${title}</div>
+        <p>Du er registrert som <b>ikke på skolen</b> natt til ${formatDateLong(shiftDate(data.nightDate, 1))}.</p>
+        <p>${note}</p>
+        <label style="display:flex;align-items:center;gap:12px;width:100%;margin-top:26px;padding:14px 16px;background:#fff;border:1px solid var(--line);border-radius:8px;cursor:pointer;text-align:left">
           <input type="checkbox" id="noDinner" ${data.noDinner ? 'checked' : ''} style="width:22px;height:22px;flex:0 0 auto" />
-          <div><div style="font-weight:800;font-size:15px">Jeg skal heller ikke ha middag i dag</div><div class="sub" style="font-size:13px">Så slipper kjøkkenet å lage mat til deg.</div></div>
+          <div><div style="font-weight:600;font-size:15px">Jeg skal heller ikke ha middag i dag</div><div class="sub" style="font-size:13px">Så slipper kjøkkenet å lage mat til deg.</div></div>
         </label>
       </div>
       <div class="pad">
-        <button class="btn btn-green" id="here" style="width:100%;height:56px;font-size:18px">${icon.check} Jeg er likevel på skolen</button>
-        <button id="plan" style="background:none;border:none;color:var(--navy);font-weight:700;font-size:14px;width:100%;margin-top:14px;cursor:pointer">📅 Planlegg fravær fremover</button>
-        <button id="guest" style="background:none;border:none;color:var(--navy);font-weight:700;font-size:14px;width:100%;margin-top:12px;cursor:pointer">👤 Meld gjest på internatet</button>
+        <button class="btn btn-green" id="here" style="width:100%;height:56px;font-size:18px">Jeg er likevel på skolen</button>
+        <div style="display:flex;justify-content:center;gap:24px;margin-top:20px;font-size:15px"><button class="linkbtn" id="plan">Planlegg fravær</button><button class="linkbtn" id="guest">Meld gjest</button></div>
       </div>
     </div>`));
   sinkKeptNodes(body);
@@ -579,11 +531,11 @@ function parsedMenuHTML(menu) {
   if (!days.length) return '';
   const dayRows = days.map((d) => `
     <div style="padding:12px 0;border-top:1px solid var(--line)">
-      <div style="font-size:13px;font-weight:800;color:var(--red);text-transform:uppercase;letter-spacing:.03em">${esc(d.day)}</div>
-      <div style="font-size:15px;font-weight:600;color:var(--navy);margin-top:3px;line-height:1.45">${d.dishes.map(esc).join('<br>') || '<span style="color:var(--muted-2);font-weight:500">—</span>'}</div>
-      ${d.note ? `<div class="sub" style="font-size:12.5px;margin-top:3px">${esc(d.note)}</div>` : ''}
+      <div style="font-size:14px;color:var(--muted)">${esc(d.day)}</div>
+      <div style="font-size:16px;margin-top:2px;line-height:1.45">${d.dishes.map(esc).join('<br>') || '<span style="color:var(--muted-2);font-weight:500">—</span>'}</div>
+      ${d.note ? `<div class="sub" style="font-size:13px;margin-top:3px">${esc(d.note)}</div>` : ''}
     </div>`).join('');
-  const note = menu.note ? `<div class="sub" style="font-size:12.5px;margin-top:10px;line-height:1.5">${esc(menu.note)}</div>` : '';
+  const note = menu.note ? `<div class="sub" style="font-size:13px;margin-top:10px;line-height:1.5">${esc(menu.note)}</div>` : '';
   return dayRows + note;
 }
 
@@ -604,11 +556,11 @@ async function fetchLatestNightGuards() {
 function nightGuardsCardHTML(guards) {
   const rows = guards.map((g) => `
     <div style="display:flex;gap:12px;padding:9px 0;border-top:1px solid var(--line)">
-      <div style="flex:0 0 96px;font-size:13px;font-weight:800;color:var(--navy);text-transform:uppercase;letter-spacing:.03em">${esc(g.day)}</div>
-      <div style="flex:1;font-size:15px;font-weight:600;color:var(--navy)">${esc(g.name)}</div>
+      <div style="flex:0 0 96px;font-size:15px;color:var(--muted)">${esc(g.day)}</div>
+      <div style="flex:1;font-size:15px">${esc(g.name)}</div>
     </div>`).join('');
-  return `<div class="card" style="border-radius:16px;margin-top:16px">
-    <div style="font-size:13px;font-weight:800;color:var(--muted-2);text-transform:uppercase;letter-spacing:.04em;display:flex;align-items:center;gap:6px">🌙 Internatvakt denne uken</div>
+  return `<div class="card" style="border-radius:10px;margin-top:16px">
+    <div class="h2" style="margin-bottom:8px">Internatvakt denne uken</div>
     ${rows}
   </div>`;
 }
@@ -616,13 +568,13 @@ function nightGuardsCardHTML(guards) {
 async function renderMenus(menusEl) {
   let d;
   try { d = await api('/api/menus'); } catch { menusEl.innerHTML = ''; return; }
-  if (!d.menus.length) { menusEl.innerHTML = '<p class="sub" style="padding:0 2px">Ingen meny lastet opp ennå.</p>'; return; }
+  if (!d.menus.length) { menusEl.innerHTML = '<p class="sub">Ingen meny lastet opp ennå.</p>'; return; }
 
   menusEl.innerHTML = d.menus.map((m) => `
-    <div class="card" data-menu="${m.id}" style="border-radius:16px;padding:0;margin-bottom:12px;overflow:hidden;border:1px solid var(--line)">
+    <div class="card" data-menu="${m.id}" style="border-radius:10px;padding:0;margin-bottom:12px;overflow:hidden;border:1px solid var(--line)">
       <div style="display:flex;align-items:center;gap:12px;padding:14px 16px">
-        <div style="flex:1;min-width:0"><div style="font-size:16px;font-weight:800">${esc(m.title)}</div>
-          <div class="sub" data-state style="font-size:12.5px">${m.parseStatus === 'pending' ? 'Tolker meny…' : ''}</div></div>
+        <div style="flex:1;min-width:0"><div style="font-size:16px;font-weight:600">${esc(m.title)}</div>
+          <div class="sub" data-state style="font-size:13px">${m.parseStatus === 'pending' ? 'Tolker meny…' : ''}</div></div>
         ${m.hasFile ? `<button data-open="${m.id}" class="btn btn-ghost" style="height:38px;padding:0 14px;font-size:13px;flex:0 0 auto">Åpne PDF</button>` : ''}
       </div>
       <div data-days style="padding:0 16px 4px"></div>
@@ -668,23 +620,23 @@ async function renderDutyPlan(node, kind) {
 
   node.innerHTML = `
     <div class="h1" style="font-size:19px">${cfg.navn}</div>
-    <div class="sub" style="font-weight:700;color:var(--muted-2);margin-top:2px">Uke ${now.isoWeek} · ${formatWeekRange(now.weekStart, now.weekEnd)}</div>
-    <div class="card" style="border-radius:18px;margin-top:10px;padding:6px 0">
+    <div class="sub" style="font-weight:400;color:var(--muted-2);margin-top:2px">Uke ${now.isoWeek} · ${formatWeekRange(now.weekStart, now.weekEnd)}</div>
+    <div class="card" style="border-radius:10px;margin-top:10px;padding:6px 0">
       ${now.students.length ? now.students.map((s, i) => `
         <div style="display:flex;align-items:center;gap:12px;padding:11px 18px;${i ? 'border-top:1px solid var(--line)' : ''}">
-          <span style="flex:1;font-size:15px;font-weight:700">${esc(s.fullName)}${s.id === user.id ? ' <span class="pill pill-amber" style="margin-left:6px">Deg</span>' : ''}
-            ${cfg.hasTasks && s.task ? `<span style="display:block;font-size:12.5px;font-weight:700;color:var(--muted-2);margin-top:2px">${esc(s.task.code)} · ${esc(s.task.title)}</span>` : ''}</span>
+          <span style="flex:1;font-size:15px;font-weight:500">${esc(s.fullName)}${s.id === user.id ? ' <span class="pill pill-amber" style="margin-left:6px">Deg</span>' : ''}
+            ${cfg.hasTasks && s.task ? `<span style="display:block;font-size:13px;font-weight:400;color:var(--muted-2);margin-top:2px">${esc(s.task.code)} · ${esc(s.task.title)}</span>` : ''}</span>
           ${cfg.hasTasks && s.done ? '<span class="pill pill-green">Signert</span>' : ''}
-          <span style="font-size:13px;color:var(--muted-2);font-weight:600">${esc(s.className || '')}</span>
+          <span style="font-size:13px;color:var(--muted-2);font-weight:400">${esc(s.className || '')}</span>
         </div>`).join('')
       : `<div style="padding:16px 18px;color:var(--muted-2);font-size:14px">${cfg.bareEgne ? `Du har ikke ${cfg.liten} denne uken.` : 'Ingen satt opp denne uken.'}</div>`}
     </div>
     ${cfg.hasTasks && minesNå.length ? `
       <div class="h1" style="font-size:16px;margin-top:20px">Dine oppgaver denne uken</div>
       <div id="mineOppgaver"></div>` : ''}
-    ${mine ? `<div class="banner pill-grey" style="margin-top:10px;background:#e7edf5;color:var(--navy)">${icon.clock} ${cfg.neste}: uke ${mine.isoWeek} · ${formatWeekRange(mine.weekStart, mine.weekEnd)}</div>` : ''}
+    ${mine ? `<div class="banner pill-grey" style="margin-top:10px;background:var(--tint);color:var(--plum)">${icon.clock} ${cfg.neste}: uke ${mine.isoWeek} · ${formatWeekRange(mine.weekStart, mine.weekEnd)}</div>` : ''}
     ${upcoming.length ? `
-      <button class="btn btn-ghost" id="planToggle" style="width:100%;height:46px;margin-top:10px;font-size:14.5px">${planTekst(cfg)}</button>
+      <button class="btn btn-ghost" id="planToggle" style="width:100%;height:46px;margin-top:10px;font-size:14px">${planTekst(cfg)}</button>
       <div id="planList" style="display:none;margin-top:10px"></div>` : ''}`;
 
   // Oppgavekortene: hele beskrivelsen, og signering med passord. Biometri finnes
@@ -693,25 +645,25 @@ async function renderDutyPlan(node, kind) {
     const boks = node.querySelector('#mineOppgaver');
     const tegn = () => {
       boks.innerHTML = minesNå.map((s) => `
-        <div class="card" style="border-radius:16px;padding:14px 16px;margin-top:8px;${s.done ? 'background:var(--green-bg);border-color:var(--green-bg)' : 'background:var(--amber-bg);border-color:var(--amber)'}">
-          <div style="font-size:15px;font-weight:800;color:${s.done ? 'var(--green-ink,#0f6b43)' : 'var(--amber-ink)'}">
+        <div class="card" style="border-radius:10px;padding:14px 16px;margin-top:8px;${s.done ? 'background:var(--green-bg);border-color:var(--green-bg)' : 'background:var(--amber-bg);border-color:var(--amber)'}">
+          <div style="font-size:15px;font-weight:600;color:${s.done ? 'var(--green-ink,var(--green-ink))' : 'var(--amber-ink)'}">
             ${s.task ? esc(s.task.title) : 'Internatvask uten oppgave'}
-            ${s.task ? `<span style="font-weight:700;opacity:.8"> · ${esc(s.task.code)}</span>` : ''}
+            ${s.task ? `<span style="font-weight:500;opacity:.8"> · ${esc(s.task.code)}</span>` : ''}
           </div>
-          ${s.task?.description ? `<div style="font-size:14px;line-height:1.55;margin-top:8px;white-space:pre-wrap;color:var(--ink,#1a2230)">${esc(s.task.description)}</div>` : ''}
+          ${s.task?.description ? `<div style="font-size:14px;line-height:1.55;margin-top:8px;white-space:pre-wrap;color:var(--ink,var(--ink))">${esc(s.task.description)}</div>` : ''}
           ${s.done ? `
-            <div style="font-size:13px;font-weight:700;color:var(--green-ink,#0f6b43);margin-top:10px">
-              ✓ Signert ${esc(signaturStempel(s.done.at))} · ${esc(SIGN_METHOD[s.done.method] || s.done.method)}${s.done.method === 'admin' && s.done.by ? ` (${esc(s.done.by)})` : ''}
+            <div style="font-size:13px;font-weight:500;color:var(--green-ink,var(--green-ink));margin-top:10px">
+              Signert ${esc(signaturStempel(s.done.at))} · ${esc(SIGN_METHOD[s.done.method] || s.done.method)}${s.done.method === 'admin' && s.done.by ? ` (${esc(s.done.by)})` : ''}
             </div>` : `
             <div style="margin-top:12px">
-              <div style="font-size:12.5px;color:var(--amber-ink);line-height:1.5;margin-bottom:8px">
+              <div style="font-size:13px;color:var(--amber-ink);line-height:1.5;margin-bottom:8px">
                 Når jobben er gjort, signerer du med passordet ditt. Signaturen står med navnet ditt og klokkeslettet i internatets oversikt.
               </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap">
                 <input type="password" class="field" data-pw="${s.dutyId}" placeholder="Passordet ditt" autocomplete="current-password" style="flex:1;min-width:160px;height:44px" />
                 <button class="btn btn-primary" data-sign="${s.dutyId}" style="height:44px;padding:0 18px">Signer</button>
               </div>
-              <div data-feil="${s.dutyId}" style="font-size:13px;font-weight:600;color:var(--red-ink);margin-top:8px;display:none"></div>
+              <div data-feil="${s.dutyId}" style="font-size:13px;font-weight:500;color:var(--red-ink);margin-top:8px;display:none"></div>
             </div>`}
         </div>`).join('');
 
@@ -744,24 +696,24 @@ async function renderDutyPlan(node, kind) {
     // da leser man hele oppgaven i god tid før uken begynner.
     const linjer = w.students.map((s) => {
       const min = s.id === user.id;
-      const navn = `<span style="font-weight:700">${esc(s.fullName)}</span>${s.task ? `<span style="color:var(--muted-2);font-weight:600"> · ${esc(s.task.title)}</span>` : ''}`;
+      const navn = `<span style="font-weight:500">${esc(s.fullName)}</span>${s.task ? `<span style="color:var(--muted-2);font-weight:400"> · ${esc(s.task.title)}</span>` : ''}`;
       if (!min || !s.task) return `<div style="font-size:14px;margin-top:3px">${navn}</div>`;
       return `
         <div style="margin-top:5px">
           <div style="font-size:14px">${navn}</div>
-          <button type="button" data-les="${s.dutyId}" style="background:none;border:none;padding:0;margin-top:1px;font:inherit;font-size:12.5px;font-weight:700;color:var(--navy);cursor:pointer">Les oppgaven</button>
-          <div data-tekst="${s.dutyId}" style="display:none;font-size:13.5px;line-height:1.55;white-space:pre-wrap;margin-top:6px;padding:10px 12px;background:#fff;border-radius:10px">${esc(s.task.description || 'Ingen beskrivelse er lagt inn på denne oppgaven ennå.')}</div>
+          <button type="button" data-les="${s.dutyId}" style="background:none;border:none;padding:0;margin-top:1px;font:inherit;font-size:13px;font-weight:500;color:var(--plum);cursor:pointer">Les oppgaven</button>
+          <div data-tekst="${s.dutyId}" style="display:none;font-size:14px;line-height:1.55;white-space:pre-wrap;margin-top:6px;padding:10px 12px;background:#fff;border-radius:8px">${esc(s.task.description || 'Ingen beskrivelse er lagt inn på denne oppgaven ennå.')}</div>
         </div>`;
     }).join('');
     return `
-      <div class="card" style="border-radius:14px;padding:12px 16px;margin-bottom:8px;${isMine ? 'border-color:var(--amber);background:var(--amber-bg)' : ''}">
+      <div class="card" style="border-radius:8px;padding:12px 16px;margin-bottom:8px;${isMine ? 'border-color:var(--amber);background:var(--amber-bg)' : ''}">
         <div style="display:flex;align-items:baseline;gap:8px">
-          <span style="font-size:14px;font-weight:800;${isMine ? 'color:var(--amber-ink)' : ''}">Uke ${w.isoWeek}</span>
-          <span style="font-size:12.5px;color:var(--muted-2);font-weight:600">${formatWeekRange(w.weekStart, w.weekEnd)}</span>
+          <span style="font-size:14px;font-weight:600;${isMine ? 'color:var(--amber-ink)' : ''}">Uke ${w.isoWeek}</span>
+          <span style="font-size:13px;color:var(--muted-2);font-weight:400">${formatWeekRange(w.weekStart, w.weekEnd)}</span>
         </div>
         ${cfg.hasTasks && w.students.length
           ? linjer
-          : `<div style="font-size:14.5px;font-weight:600;margin-top:3px;${w.students.length ? (isMine ? 'color:var(--amber-ink)' : '') : 'color:var(--muted-2)'}">${names || 'Ingen satt opp'}</div>`}
+          : `<div style="font-size:14px;font-weight:400;margin-top:3px;${w.students.length ? (isMine ? 'color:var(--amber-ink)' : '') : 'color:var(--muted-2)'}">${names || 'Ingen satt opp'}</div>`}
       </div>`;
   }).join('');
 
@@ -791,8 +743,8 @@ async function renderInternat() {
 
   body.innerHTML = `<div class="pad">
     <div class="h1" style="font-size:24px">Internat</div>
-    <div class="sub" style="font-weight:700;color:var(--muted-2)">${formatDateLong(ymd(new Date()))}</div>
-    <a href="#/internat/prikker" class="btn btn-ghost" style="width:100%;height:52px;margin-top:18px;font-size:16px;color:var(--navy);text-decoration:none">Se mine prikker</a>
+    <div class="sub" style="font-weight:400;color:var(--muted-2)">${formatDateLong(ymd(new Date()))}</div>
+    <a href="#/internat/prikker" class="btn btn-ghost" style="width:100%;height:52px;margin-top:18px;font-size:16px;color:var(--plum);text-decoration:none">Se mine prikker</a>
     <div id="duty" style="margin-top:20px"></div>
   </div>`;
 
@@ -827,22 +779,20 @@ async function renderMinePrikker() {
 
   const har = d.total > 0;
   pad.innerHTML = `
-    <div style="text-align:center;padding:22px 12px;border-radius:20px;background:${har ? 'var(--amber-bg)' : '#eef1f5'};color:${har ? 'var(--amber-ink)' : 'var(--slate)'}">
-      <div style="font-size:44px;font-weight:800;letter-spacing:-1px;line-height:1.1">${prikkTall(d.total)}</div>
-      <div style="font-size:14px;font-weight:700;margin-top:2px">${d.total === 1 ? 'prikk' : 'prikker'} totalt</div>
-    </div>
+    <div style="font-size:44px;font-weight:600;letter-spacing:-.03em;line-height:1.1;color:${har ? 'var(--amber-ink)' : 'var(--ink)'}">${prikkTall(d.total)}</div>
+    <div class="sub">${d.total === 1 ? 'prikk' : 'prikker'} totalt</div>
     ${d.items.length ? `
-      <div style="font-size:11px;font-weight:800;color:var(--muted-2);letter-spacing:.5px;margin:24px 0 8px">OVERSIKT</div>
+      <div style="font-size:17px;font-weight:600;margin:28px 0 10px">Oversikt</div>
       ${d.items.map((x) => `
-        <div class="card" style="display:flex;gap:12px;align-items:flex-start;padding:14px;margin-bottom:8px;border-radius:14px">
-          <span style="flex:0 0 auto;min-width:40px;height:28px;padding:0 9px;border-radius:999px;background:var(--amber-bg);color:var(--amber-ink);display:inline-flex;align-items:center;justify-content:center;font-size:13.5px;font-weight:800">${prikkTall(x.points)}</span>
+        <div class="card" style="display:flex;gap:12px;align-items:flex-start;padding:14px;margin-bottom:8px;border-radius:8px">
+          <span style="flex:0 0 auto;min-width:36px;height:26px;padding:0 8px;border-radius:6px;background:var(--amber-bg);color:var(--amber-ink);display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:600">${prikkTall(x.points)}</span>
           <div style="flex:1;min-width:0">
-            <div style="font-size:15.5px;font-weight:700;line-height:1.35">${esc(x.categoryLabel)}</div>
+            <div style="font-size:16px;font-weight:500;line-height:1.35">${esc(x.categoryLabel)}</div>
             ${x.reason ? `<div style="font-size:14px;color:var(--slate);margin-top:4px;line-height:1.45;white-space:pre-wrap">${esc(x.reason)}</div>` : ''}
-            ${x.category === 'tidligere' ? '' : `<div style="font-size:12.5px;color:var(--muted-2);font-weight:600;margin-top:6px">${formatDateLong(lokalDato(x.createdAt))} kl. ${formatTime(x.createdAt)}</div>`}
+            ${x.category === 'tidligere' ? '' : `<div style="font-size:13px;color:var(--muted-2);font-weight:400;margin-top:6px">${formatDateLong(lokalDato(x.createdAt))} kl. ${formatTime(x.createdAt)}</div>`}
           </div>
         </div>`).join('')}`
-    : '<p class="sub" style="text-align:center;margin-top:24px;font-weight:600">Du har ingen prikker. Bra jobba!</p>'}
+    : '<p class="sub" style="text-align:center;margin-top:24px;font-weight:500">Du har ingen prikker.</p>'}
     <p class="sub" style="font-size:13px;margin-top:18px;line-height:1.5">Mener du at en prikk er feil? Ta det opp med internatleder.</p>`;
 }
 
@@ -857,7 +807,7 @@ async function renderMiddag() {
 
   body.innerHTML = `<div class="pad">
     <div class="h1" style="font-size:24px">Middag</div>
-    <div class="sub" style="font-weight:700;color:var(--muted-2)">${formatDateLong(today)}</div>
+    <div class="sub" style="font-weight:400;color:var(--muted-2)">${formatDateLong(today)}</div>
     <div id="dinner" style="margin-top:16px"></div>
     <div id="duty" style="margin-top:26px"></div>
     <div style="margin-top:26px">
@@ -875,26 +825,18 @@ async function renderMiddag() {
     const s = await api('/api/dinner/status').catch(() => null);
     if (!s) { dinnerEl.innerHTML = ''; return; }
     if (s.homeDweller) {
-      dinnerEl.innerHTML = `<div class="card" style="border-radius:18px;display:flex;align-items:center;gap:14px">
-        <div style="width:50px;height:50px;border-radius:15px;background:#e7edf5;color:var(--navy);display:flex;align-items:center;justify-content:center"><div style="width:26px;height:26px">${icon.home}</div></div>
-        <div><div style="font-size:16px;font-weight:800">Du spiser hjemme</div><div class="sub">Du er registrert som hjemmeboer, og står som at du ikke spiser på skolen. Gi beskjed til internatleder hvis det har endret seg.</div></div></div>`;
+      dinnerEl.innerHTML = `<div class="card"><div class="h2">Du spiser hjemme</div><div class="sub" style="margin-top:3px">Du er registrert som hjemmeboer, og står som at du ikke spiser på skolen. Gi beskjed til internatleder hvis det har endret seg.</div></div>`;
       return;
     }
     if (s.fromPeriod) {
-      dinnerEl.innerHTML = `<div class="card" style="border-radius:18px;display:flex;align-items:center;gap:14px">
-        <div style="width:50px;height:50px;border-radius:15px;background:#e7edf5;color:var(--navy);display:flex;align-items:center;justify-content:center"><div style="width:26px;height:26px">${icon.home}</div></div>
-        <div><div style="font-size:16px;font-weight:800">Meldt av middag i dag</div><div class="sub">Del av et planlagt fravær. Endre det under «Brannliste → Planlegg fravær».</div></div></div>`;
+      dinnerEl.innerHTML = `<div class="card"><div class="h2">Meldt av middag i dag</div><div class="sub" style="margin-top:3px">Del av et planlagt fravær. Endre det under «Brannliste → Planlegg fravær».</div></div>`;
       return;
     }
     dinnerEl.innerHTML = s.optedOut
-      ? `<div class="card" style="border-radius:18px">
-          <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px"><div style="width:50px;height:50px;border-radius:15px;background:var(--red-bg);color:var(--red);display:flex;align-items:center;justify-content:center"><div style="width:24px;height:24px">${icon.x}</div></div>
-          <div><div style="font-size:16px;font-weight:800">Du har meldt fra</div><div class="sub">Du får ikke middag i dag.</div></div></div>
-          <button class="btn btn-primary" id="dinnerToggle" style="width:100%;height:52px">Jeg spiser likevel middag</button></div>`
-      : `<div class="card" style="border-radius:18px">
-          <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px"><div style="width:50px;height:50px;border-radius:15px;background:var(--green-bg);color:var(--green);display:flex;align-items:center;justify-content:center"><div style="width:26px;height:26px">${icon.check}</div></div>
-          <div><div style="font-size:16px;font-weight:800">Du får middag i dag</div><div class="sub">Meld fra hvis du ikke skal spise, så unngår vi matsvinn.</div></div></div>
-          <button class="btn btn-ghost" id="dinnerToggle" style="width:100%;height:52px">Meld fra – jeg spiser ikke i dag</button></div>`;
+      ? `<div class="card"><div class="h2"><span class="status red" style="font-size:inherit">Du er meldt av middag i dag</span></div><div class="sub" style="margin-top:3px">Kjøkkenet lager ikke mat til deg.</div>
+          <button class="btn btn-primary" id="dinnerToggle" style="width:100%;height:48px;font-size:15px;margin-top:16px">Jeg spiser likevel middag</button></div>`
+      : `<div class="card"><div class="h2"><span class="status green" style="font-size:inherit">Du får middag i dag</span></div><div class="sub" style="margin-top:3px">Meld fra hvis du ikke skal spise, så unngår vi matsvinn.</div>
+          <button class="btn btn-ghost" id="dinnerToggle" style="width:100%;height:48px;font-size:15px;margin-top:16px">Jeg spiser ikke i dag</button></div>`;
     dinnerEl.querySelector('#dinnerToggle')?.addEventListener('click', async () => {
       const btn = dinnerEl.querySelector('#dinnerToggle'); btn.disabled = true;
       try {
@@ -920,34 +862,34 @@ async function renderGjest() {
     <div class="pad">
       <div class="h1" style="font-size:22px">Meld gjest på internatet</div>
       <p class="sub" style="line-height:1.5;margin:8px 0 12px">Send en forespørsel til administrasjonen. De tildeler internat og rom til gjesten. Én natt = velg samme dato i begge felt.</p>
-      <div style="background:#e7edf5;color:var(--navy);border-radius:12px;padding:12px 14px;font-size:13.5px;font-weight:600;line-height:1.45;margin-bottom:10px">
-        🌙 Besøket gjelder natten. Velger du <strong>19. juli</strong>, betyr det at gjesten er på internatet <strong>natt til 20. juli</strong>.
+      <div style="background:var(--tint);color:var(--plum);border-radius:8px;padding:12px 14px;font-size:14px;line-height:1.45;margin-bottom:10px">
+        Besøket gjelder natten. Velger du <strong>19. juli</strong>, betyr det at gjesten er på internatet <strong>natt til 20. juli</strong>.
       </div>
-      <div style="background:var(--amber-bg);color:var(--amber-ink);border-radius:12px;padding:12px 14px;font-size:13.5px;font-weight:600;line-height:1.45;margin-bottom:18px">⚠ Du kan ikke ta imot gjesten før besøket er godkjent.</div>
+      <div style="background:var(--amber-bg);color:var(--amber-ink);border-radius:8px;padding:12px 14px;font-size:14px;line-height:1.45;margin-bottom:18px">Du kan ikke ta imot gjesten før besøket er godkjent.</div>
       <div id="gconfirm" style="display:none;margin-bottom:14px"></div>
-      <div class="card" style="border-radius:18px">
+      <div class="card" style="border-radius:10px">
         <label class="field-label">Gjestens navn</label>
         <input class="field" id="gname" placeholder="Fullt navn" />
         <label class="field-label" style="margin-top:14px">Kommentar (valgfritt)</label>
         <input class="field" id="gnote" placeholder="F.eks. foreldre, søsken…" />
         <label class="field-label" style="margin-top:14px">Første kveld</label>
         <input class="field" type="date" id="gfrom" value="${today}" />
-        <div id="gfromVist" style="font-size:12.5px;color:var(--muted-2);font-weight:600;margin-top:5px;min-height:17px"></div>
+        <div id="gfromVist" style="font-size:13px;color:var(--muted-2);font-weight:400;margin-top:5px;min-height:17px"></div>
         <label class="field-label" style="margin-top:14px">Siste kveld</label>
         <input class="field" type="date" id="gto" value="${today}" />
-        <div id="gtoVist" style="font-size:12.5px;color:var(--muted-2);font-weight:600;margin-top:5px;min-height:17px"></div>
-        <div id="gpreview" style="display:none;margin-top:12px;font-size:14px;font-weight:700;color:var(--navy);background:#f2f5f9;border-radius:10px;padding:10px 12px"></div>
-        <p id="gerr" style="color:var(--red-ink);font-size:14px;font-weight:600;margin:12px 0 0;display:none"></p>
+        <div id="gtoVist" style="font-size:13px;color:var(--muted-2);font-weight:400;margin-top:5px;min-height:17px"></div>
+        <div id="gpreview" style="display:none;margin-top:12px;font-size:14px;font-weight:500;color:var(--plum);background:var(--tint);border-radius:8px;padding:10px 12px"></div>
+        <p id="gerr" style="color:var(--red-ink);font-size:14px;font-weight:500;margin:12px 0 0;display:none"></p>
         <button class="btn btn-primary" id="gadd" style="width:100%;height:52px;margin-top:16px">Send til godkjenning</button>
       </div>
-      <div style="font-size:12px;font-weight:800;color:var(--muted-2);text-transform:uppercase;letter-spacing:.04em;margin:24px 6px 10px">Mine gjester</div>
+      <div style="font-size:17px;font-weight:600;margin:30px 0 10px">Mine gjester</div>
       <div id="glist"><span class="pill pill-grey">Laster…</span></div>
     </div>`));
 
   const listEl = body.querySelector('#glist');
   async function load() {
     const d = await api('/api/firelist/guests/me').catch(() => ({ guests: [] }));
-    if (!d.guests.length) { listEl.innerHTML = '<p class="sub" style="padding:0 6px">Ingen gjester meldt.</p>'; return; }
+    if (!d.guests.length) { listEl.innerHTML = '<p class="sub">Ingen gjester meldt.</p>'; return; }
     listEl.innerHTML = d.guests.map((g) => {
       const badge = g.status === 'approved'
         ? '<span class="pill pill-green">Godkjent</span>'
@@ -955,8 +897,8 @@ async function renderGjest() {
       const dates = formatNightRange(g.startDate, g.endDate);
       // Godkjent: vis tildelt internat + rom. Ventende: bare natten/nettene.
       const place = g.status === 'approved' && g.dorm ? `${esc(g.dorm)}${g.room ? ' · rom ' + esc(g.room) : ''} · ` : '';
-      return `<div class="card" style="border-radius:14px;padding:14px 16px;margin-bottom:10px;display:flex;align-items:center;gap:12px">
-        <div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700">${esc(g.guestName)}</div>${g.note ? `<div class="sub" style="font-size:12.5px;font-weight:700;color:var(--slate)">${esc(g.note)}</div>` : ''}<div class="sub" style="font-size:12.5px">${place}${dates}</div><div style="margin-top:6px">${badge}</div></div>
+      return `<div class="card" style="border-radius:8px;padding:14px 16px;margin-bottom:10px;display:flex;align-items:center;gap:12px">
+        <div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:500">${esc(g.guestName)}</div>${g.note ? `<div class="sub" style="font-size:13px;font-weight:500;color:var(--slate)">${esc(g.note)}</div>` : ''}<div class="sub" style="font-size:13px">${place}${dates}</div><div style="margin-top:6px">${badge}</div></div>
         <button data-del="${g.id}" style="background:none;border:none;color:var(--muted-2);padding:6px;cursor:pointer;flex:0 0 auto"><div style="width:20px;height:20px">${icon.x}</div></button>
       </div>`;
     }).join('');
@@ -974,7 +916,7 @@ async function renderGjest() {
     const to = body.querySelector('#gto').value || from;
     if (!from || to < from) { gpreviewEl.style.display = 'none'; return; }
     const n = countNights(from, to);
-    gpreviewEl.textContent = `🌙 ${n} ${n === 1 ? 'natt' : 'netter'} · ${formatNightRange(from, to)}`;
+    gpreviewEl.textContent = `${n} ${n === 1 ? 'natt' : 'netter'} · ${formatNightRange(from, to)}`;
     gpreviewEl.style.display = 'block';
   }
   body.querySelector('#gfrom').addEventListener('change', updateGuestPreview);
@@ -997,9 +939,9 @@ async function renderGjest() {
       await api('/api/firelist/guests/request', { method: 'POST', body: { guestName, note, startDate: from, endDate: to } });
       const n = countNights(from, to);
       gconfirmEl.innerHTML = `
-        <div class="card" style="border-radius:14px;border-color:var(--amber);background:var(--amber-bg);padding:14px 16px">
-          <div style="font-size:15.5px;font-weight:800;color:var(--amber-ink)">✓ Sendt til godkjenning</div>
-          <div style="font-size:13.5px;color:var(--amber-ink);margin-top:3px;line-height:1.45">${esc(guestName)} er meldt inn for ${n} ${n === 1 ? 'natt' : 'netter'}: ${formatNightRange(from, to)}. Du kan ikke ta imot gjesten før administrasjonen har godkjent besøket.</div>
+        <div class="card" style="border-radius:8px;border-color:var(--amber);background:var(--amber-bg);padding:14px 16px">
+          <div style="font-size:16px;font-weight:600;color:var(--amber-ink)">Sendt til godkjenning</div>
+          <div style="font-size:14px;color:var(--amber-ink);margin-top:3px;line-height:1.45">${esc(guestName)} er meldt inn for ${n} ${n === 1 ? 'natt' : 'netter'}: ${formatNightRange(from, to)}. Du kan ikke ta imot gjesten før administrasjonen har godkjent besøket.</div>
         </div>`;
       gconfirmEl.style.display = 'block';
       body.querySelector('#gname').value = ''; body.querySelector('#gnote').value = '';
@@ -1025,37 +967,36 @@ async function renderPlanlegg() {
     <div class="pad">
       <div class="h1" style="font-size:22px">Planlegg fravær</div>
       <p class="sub" style="line-height:1.5;margin:8px 0 12px">Meld på forhånd hvilke netter du er borte fra internatet. Én natt = velg samme dato i begge felt.</p>
-      <div style="background:#e7edf5;color:var(--navy);border-radius:12px;padding:12px 14px;font-size:13.5px;font-weight:600;line-height:1.45;margin-bottom:18px">
-        🌙 Fraværet gjelder natten. Velger du <strong>19. juli</strong>, blir du meldt borte <strong>natt til 20. juli</strong>.
+      <div style="background:var(--tint);color:var(--plum);border-radius:8px;padding:12px 14px;font-size:14px;line-height:1.45;margin-bottom:18px">
+        Fraværet gjelder natten. Velger du <strong>19. juli</strong>, blir du meldt borte <strong>natt til 20. juli</strong>.
       </div>
       <div id="confirm" style="display:none;margin-bottom:14px"></div>
-      <div class="card" style="border-radius:18px">
+      <div class="card" style="border-radius:10px">
         <label class="field-label">Første kveld borte</label>
         <input class="field" type="date" id="from" />
-        <div id="fromVist" style="font-size:12.5px;color:var(--muted-2);font-weight:600;margin-top:5px;min-height:17px"></div>
+        <div id="fromVist" style="font-size:13px;color:var(--muted-2);font-weight:400;margin-top:5px;min-height:17px"></div>
         <label class="field-label" style="margin-top:14px">Siste kveld borte</label>
         <input class="field" type="date" id="to" />
-        <div id="toVist" style="font-size:12.5px;color:var(--muted-2);font-weight:600;margin-top:5px;min-height:17px"></div>
-        <div id="preview" style="display:none;margin-top:12px;font-size:14px;font-weight:700;color:var(--navy);background:#f2f5f9;border-radius:10px;padding:10px 12px"></div>
+        <div id="toVist" style="font-size:13px;color:var(--muted-2);font-weight:400;margin-top:5px;min-height:17px"></div>
+        <div id="preview" style="display:none;margin-top:12px;font-size:14px;font-weight:500;color:var(--plum);background:var(--tint);border-radius:8px;padding:10px 12px"></div>
         <label style="display:flex;align-items:center;gap:12px;margin-top:16px;cursor:pointer">
           <input type="checkbox" id="noDinner" checked style="width:22px;height:22px;flex:0 0 auto" />
-          <div style="font-size:14px;font-weight:700;color:var(--slate)">Jeg skal heller ikke ha middag i perioden</div>
+          <div style="font-size:14px;font-weight:500;color:var(--slate)">Jeg skal heller ikke ha middag i perioden</div>
         </label>
-        <p id="perr" style="color:var(--red-ink);font-size:14px;font-weight:600;margin:12px 0 0;display:none"></p>
+        <p id="perr" style="color:var(--red-ink);font-size:14px;font-weight:500;margin:12px 0 0;display:none"></p>
         <button class="btn btn-primary" id="add" style="width:100%;height:52px;margin-top:16px">Legg til fravær</button>
       </div>
-      <div style="font-size:12px;font-weight:800;color:var(--muted-2);text-transform:uppercase;letter-spacing:.04em;margin:24px 6px 10px">Kommende fravær</div>
+      <div style="font-size:17px;font-weight:600;margin:30px 0 10px">Kommende fravær</div>
       <div id="list"><span class="pill pill-grey">Laster…</span></div>
     </div>`));
 
   const listEl = body.querySelector('#list');
   async function load() {
     const d = await api('/api/firelist/away-periods').catch(() => ({ periods: [] }));
-    if (!d.periods.length) { listEl.innerHTML = '<p class="sub" style="padding:0 6px">Ingen planlagte fravær.</p>'; return; }
+    if (!d.periods.length) { listEl.innerHTML = '<p class="sub">Ingen planlagte fravær.</p>'; return; }
     listEl.innerHTML = d.periods.map((p) => `
-      <div class="card" style="border-radius:14px;padding:14px 16px;margin-bottom:10px;display:flex;align-items:center;gap:12px">
-        <div style="width:38px;height:38px;border-radius:11px;background:#e7edf5;color:var(--navy);display:flex;align-items:center;justify-content:center;flex:0 0 auto"><div style="width:20px;height:20px">${icon.home}</div></div>
-        <div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700">${formatNightRange(p.startDate, p.endDate)}</div><div class="sub" style="font-size:12.5px">${countNights(p.startDate, p.endDate)} ${countNights(p.startDate, p.endDate) === 1 ? 'natt' : 'netter'}${p.noDinner ? ' · 🍽️ uten middag' : ''}</div></div>
+      <div class="card" style="border-radius:8px;padding:14px 16px;margin-bottom:10px;display:flex;align-items:center;gap:12px">
+        <div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:500">${formatNightRange(p.startDate, p.endDate)}</div><div class="sub" style="font-size:13px">${countNights(p.startDate, p.endDate)} ${countNights(p.startDate, p.endDate) === 1 ? 'natt' : 'netter'}${p.noDinner ? ' · uten middag' : ''}</div></div>
         <button data-del="${p.id}" style="background:none;border:none;color:var(--muted-2);padding:6px;cursor:pointer;flex:0 0 auto"><div style="width:20px;height:20px">${icon.x}</div></button>
       </div>`).join('');
     listEl.querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', async () => {
@@ -1073,7 +1014,7 @@ async function renderPlanlegg() {
     const to = body.querySelector('#to').value || from;
     if (!from || to < from) { previewEl.style.display = 'none'; return; }
     const n = countNights(from, to);
-    previewEl.textContent = `🌙 ${n} ${n === 1 ? 'natt' : 'netter'} · ${formatNightRange(from, to)}`;
+    previewEl.textContent = `${n} ${n === 1 ? 'natt' : 'netter'} · ${formatNightRange(from, to)}`;
     previewEl.style.display = 'block';
   }
   body.querySelector('#from').addEventListener('change', updatePreview);
@@ -1097,9 +1038,9 @@ async function renderPlanlegg() {
       // eleven kan se med én gang om de bommet med en dag.
       const n = countNights(from, to);
       confirmEl.innerHTML = `
-        <div class="card" style="border-radius:14px;border-color:var(--green);background:var(--green-bg);padding:14px 16px">
-          <div style="font-size:15.5px;font-weight:800;color:var(--green-ink)">✓ Fraværet er lagret</div>
-          <div style="font-size:13.5px;color:var(--green-ink);margin-top:3px;line-height:1.45">Du er meldt borte ${n} ${n === 1 ? 'natt' : 'netter'}: ${formatNightRange(from, to)}.${noDinner ? ' Du får ikke middag i perioden.' : ' Du får middag som vanlig.'}</div>
+        <div class="card" style="border-radius:8px;border-color:var(--green);background:var(--green-bg);padding:14px 16px">
+          <div style="font-size:16px;font-weight:600;color:var(--green-ink)">Fraværet er lagret</div>
+          <div style="font-size:14px;color:var(--green-ink);margin-top:3px;line-height:1.45">Du er meldt borte ${n} ${n === 1 ? 'natt' : 'netter'}: ${formatNightRange(from, to)}.${noDinner ? ' Du får ikke middag i perioden.' : ' Du får middag som vanlig.'}</div>
         </div>`;
       confirmEl.style.display = 'block';
       body.querySelector('#from').value = ''; body.querySelector('#to').value = '';
@@ -1143,10 +1084,10 @@ async function renderAndakt() {
   const status = await api('/api/andakt/status').catch(() => ({ registered: false }));
   if (status.andaktToday === false) {
     body.appendChild(el(`
-      <div class="pad fadein" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">
-        <div style="width:104px;height:104px;border-radius:50%;background:#eef1f5;display:flex;align-items:center;justify-content:center;margin-bottom:24px"><div style="width:74px;height:74px;border-radius:50%;background:var(--muted-2);color:#fff;display:flex;align-items:center;justify-content:center"><div style="width:38px;height:38px">${icon.book}</div></div></div>
-        <div class="h1" style="font-size:24px">Ingen andakt i dag</div>
-        <p class="sub" style="line-height:1.5;margin:10px 0 0">Det er andakt på ukedager (mandag–fredag).</p>
+      <div class="tilstand fadein">
+        <div class="tegn" style="color:var(--muted-2)">${icon.book}</div>
+        <div class="h1">Ingen andakt i dag</div>
+        <p>Det er andakt på ukedager (mandag–fredag).</p>
       </div>`));
     return;
   }
@@ -1158,10 +1099,10 @@ async function renderAndakt() {
   if (status.qrOpen === false) {
     const before = status.qrState === 'before';
     body.appendChild(el(`
-      <div class="pad fadein" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">
-        <div style="width:104px;height:104px;border-radius:50%;background:${before ? 'var(--amber-bg)' : '#eef1f5'};display:flex;align-items:center;justify-content:center;margin-bottom:24px"><div style="width:74px;height:74px;border-radius:50%;background:${before ? 'var(--amber)' : 'var(--muted-2)'};color:#fff;display:flex;align-items:center;justify-content:center"><div style="width:36px;height:36px">${icon.clock}</div></div></div>
-        <div class="h1" style="font-size:24px">${before ? 'Registrering åpner snart' : 'Andakten er over'}</div>
-        <p class="sub" style="line-height:1.5;margin:10px 0 0">${before ? `Du kan registrere oppmøte på andakt fra kl. ${status.opensAt}.` : `Registreringen stengte kl. ${status.closesAt}.`}</p>
+      <div class="tilstand fadein">
+        <div class="tegn" style="color:var(--muted-2)">${icon.clock}</div>
+        <div class="h1">${before ? 'Registreringen åpner snart' : 'Andakten er over'}</div>
+        <p>${before ? `Du kan registrere oppmøte på andakt fra kl. ${status.opensAt}.` : `Registreringen stengte kl. ${status.closesAt}.`}</p>
       </div>`));
     return;
   }
@@ -1172,11 +1113,11 @@ async function renderAndakt() {
         <div class="h1" style="font-size:22px">Registrer oppmøte på andakt</div>
         <p class="sub" style="margin:8px 0 0">Skann QR-koden som vises på storskjerm.</p>
       </div>
-      <div style="margin:6px 22px;flex:1;min-height:280px;background:#0f1a2b;border-radius:22px;overflow:hidden;position:relative">
+      <div style="margin:6px 22px;flex:1;min-height:280px;background:var(--plum-dark);border-radius:10px;overflow:hidden;position:relative">
         <div id="reader" style="width:100%;height:100%"></div>
-        <div id="scanhint" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#9fb0c6;font-size:14px;font-weight:600;text-align:center;padding:20px">Starter kamera…</div>
+        <div id="scanhint" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#d9ccd3;font-size:14px;text-align:center;padding:20px">Starter kamera…</div>
       </div>
-      <div class="pad"><div id="geo" class="banner pill-grey" style="justify-content:center">Sjekker posisjon…</div></div>
+      <div class="pad"><div id="geo" class="status">Sjekker posisjon…</div></div>
     </div>`);
   body.appendChild(content);
   updateGeoBanner(content.querySelector('#geo'));
@@ -1208,15 +1149,14 @@ async function renderAndakt() {
   }
 }
 
-function centerCard(body, { ring, ink, title, text, btnLabel, onBtn }) {
+function centerCard(body, { farge, ic, title, text, btnLabel, onBtn }) {
   body.querySelectorAll('.topbar ~ *').forEach((n) => n.remove());
   const node = el(`
     <div style="flex:1;display:flex;flex-direction:column">
-      <div class="pad fadein" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">
-        <div style="width:104px;height:104px;border-radius:50%;background:${ring.bg};display:flex;align-items:center;justify-content:center;margin-bottom:24px">
-          <div style="width:74px;height:74px;border-radius:50%;background:${ring.fg};color:#fff;display:flex;align-items:center;justify-content:center"><div style="width:40px;height:40px">${ring.icon}</div></div></div>
-        <div class="h1" style="font-size:24px;color:${ink || 'var(--ink)'}">${title}</div>
-        <div style="margin:12px 0 0;max-width:300px">${text}</div>
+      <div class="tilstand fadein">
+        <div class="tegn" style="color:${farge}">${ic}</div>
+        <div class="h1">${title}</div>
+        ${text}
       </div>
       <div class="pad" style="flex:0 0 auto"><button class="btn btn-primary" id="cardBtn" style="width:100%;height:56px;font-size:17px">${btnLabel}</button></div>
     </div>`);
@@ -1227,17 +1167,16 @@ function centerCard(body, { ring, ink, title, text, btnLabel, onBtn }) {
 function andaktResult(body, status, checkedAt, date) {
   if (status === 'late') {
     return centerCard(body, {
-      ring: { bg: 'var(--amber-bg)', fg: 'var(--amber)', icon: icon.warn },
+      farge: 'var(--amber)', ic: icon.warn,
       title: 'Registrert etter fristen',
-      text: `<div class="banner pill-amber" style="text-align:left"><div>Oppmøtet ditt kl. ${formatTime(checkedAt)} er etter fristen og kan telle som fravær.</div></div>`,
+      text: `<p>Oppmøtet ditt kl. ${formatTime(checkedAt)} er etter fristen og kan telle som fravær.</p>`,
       btnLabel: 'Ferdig', onBtn: () => go('/'),
     });
   }
   return centerCard(body, {
-    ring: { bg: 'var(--green-bg)', fg: 'var(--green)', icon: icon.check },
+    farge: 'var(--green)', ic: icon.check,
     title: 'Oppmøte registrert',
-    text: `<p class="sub" style="line-height:1.5">Andakt · ${formatDateLong(date)}</p>
-      <div class="pill pill-grey" style="background:#fff;border:1px solid var(--line-2);margin-top:8px">${icon.clock} Registrert kl. ${formatTime(checkedAt)}</div>`,
+    text: `<p>Andakt ${formatDateLong(date)}, kl. ${formatTime(checkedAt)}.</p>`,
     btnLabel: 'Ferdig', onBtn: () => go('/'),
   });
 }
@@ -1247,14 +1186,13 @@ function andaktError(body, code, message) {
   const expired = code === 'expired';
   const closed = code === 'closed';
   centerCard(body, {
-    ring: closed
-      ? { bg: 'var(--amber-bg)', fg: 'var(--amber)', icon: icon.clock }
-      : { bg: 'var(--red-bg)', fg: 'var(--red)', icon: offsite ? icon.pin : icon.x },
+    farge: closed ? 'var(--amber)' : 'var(--red)',
+    ic: closed ? icon.clock : offsite ? icon.pin : icon.x,
     title: offsite ? 'Du er ikke på skolens område'
       : closed ? 'Registreringen er stengt'
       : expired ? 'QR-koden er ikke gyldig lenger'
       : 'Ugyldig QR-kode',
-    text: `<p class="sub" style="line-height:1.5">${message}</p>`,
+    text: `<p>${message}</p>`,
     btnLabel: closed ? 'Tilbake' : offsite ? 'Prøv igjen' : 'Skann på nytt',
     onBtn: () => renderAndakt(),
   });

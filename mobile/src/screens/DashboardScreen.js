@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { View, Text, ScrollView, StyleSheet, RefreshControl, Pressable } from 'react-native';
 import { api, resolveCampusStatus } from '../api';
-import { C, formatTime, formatDateLong, formatDateShort, formatWeekRange, initials, todayStr, greeting } from '../theme';
-import { Card, Pill, Banner, Button, campusBanner } from '../ui';
+import { C, formatTime, formatDateLong, formatDateShort, formatWeekRange, todayStr, greeting } from '../theme';
+import { Card, Banner, Status, Note, Icon, campusBanner } from '../ui';
 import { DUTY_KINDS } from '../DutyPlan';
 import Versjon from '../Versjon';
 import OvingModal from './OvingModal';
@@ -33,7 +33,7 @@ function dutyTaskSummary(week, meId) {
   if (!mine.length) return '';
   const signert = mine.filter((s) => s.done).length;
   const status = signert === mine.length
-    ? ' · alt signert ✓'
+    ? ' · alt signert'
     : ` · ${signert} av ${mine.length} signert`;
   return `\n${mine.map((s) => s.task.title).join(', ')}${status}`;
 }
@@ -77,21 +77,18 @@ export default function DashboardScreen({ user, onLogout, goTo }) {
 
   const onRefresh = async () => { setRefreshing(true); await load(); setRefreshing(false); };
 
-  const firePill = fire == null
-    ? <Pill text="Laster…" />
-    : fire.status === 'present'
-      ? <Pill tone="green" text={`Registrert ${formatTime(fire.checkedAt)}`} />
-      : fire.status === 'away'
-        ? <Pill tone="grey" text="🏠 Meldt borte i natt" />
-        : <Pill tone="red" text="Ikke registrert" />;
-
-  const andaktPill = andakt == null
-    ? <Pill text="Laster…" />
-    : !andakt.registered
-      ? <Pill text="Ikke registrert ennå" />
-      : andakt.status === 'late'
-        ? <Pill tone="amber" text="Registrert for sent" />
-        : <Pill tone="green" text={`Registrert ${formatTime(andakt.checkedAt)}`} />;
+  // Én statuslinje per rad i dagslista: [tone, tekst]. Uten tone er det bare en
+  // opplysning, ikke noe som er godt eller galt.
+  const brann = fire == null ? [null, 'Laster…']
+    : fire.status === 'present' ? ['green', `Registrert kl. ${formatTime(fire.checkedAt)}`]
+      : fire.status === 'away' ? [null, 'Meldt borte i natt']
+        : ['red', 'Ikke registrert'];
+  const andaktStatus = andakt == null ? [null, 'Laster…']
+    : !andakt.registered ? [null, 'Ikke registrert ennå']
+      : andakt.status === 'late' ? ['amber', 'Registrert for sent']
+        : ['green', `Registrert kl. ${formatTime(andakt.checkedAt)}`];
+  const dinner = todayMenu?.dinner;
+  const guard = todayMenu?.guard;
 
   return (
     <ScrollView
@@ -99,15 +96,8 @@ export default function DashboardScreen({ user, onLogout, goTo }) {
       contentContainerStyle={{ padding: 22, paddingBottom: 40 }}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
     >
-      <View style={styles.head}>
-        <View style={{ flex: 1, marginRight: 12 }}>
-          <Text style={styles.h1}>{greeting()}, {user.fullName.split(' ')[0]}</Text>
-          <Text style={styles.date}>{formatDateLong(today)}</Text>
-        </View>
-        <View style={styles.avatar}><Text style={{ color: C.navy, fontWeight: '800' }}>{initials(user.fullName)}</Text></View>
-      </View>
-
-      <View style={{ marginBottom: 16 }}><Banner tone={geo.tone} text={geo.text} /></View>
+      <Text style={styles.h1}>{greeting()}, {user.fullName.split(' ')[0]}</Text>
+      <Text style={styles.date}>{formatDateLong(today)}</Text>
 
       {/* Gjeste-status: venter på godkjenning / godkjent med tildelt rom. */}
       {guests.map((g) => {
@@ -122,8 +112,8 @@ export default function DashboardScreen({ user, onLogout, goTo }) {
           <Pressable key={g.id} style={{ marginBottom: 12 }} onPress={() => goTo('brann')}>
             <Banner tone={approved ? 'green' : 'amber'}
               text={approved
-                ? `✓ Gjest godkjent: ${g.guestName} · ${place}${dates}`
-                : `🕑 Gjest venter på godkjenning: ${g.guestName}`} />
+                ? `Gjest godkjent: ${g.guestName} · ${place}${dates}`
+                : `Gjest venter på godkjenning: ${g.guestName}`} />
           </Pressable>
         );
       })}
@@ -139,106 +129,57 @@ export default function DashboardScreen({ user, onLogout, goTo }) {
         if (d?.thisWeek) {
           return (
             <Card key={kind} style={styles.dutyCard} onPress={() => goTo(cfg.tab)}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-                <View style={[styles.cardIcon, { backgroundColor: C.amberInk }]}><Text style={{ fontSize: 24 }}>{cfg.emoji}</Text></View>
-                <View style={{ flex: 1 }}>
-                  <Text style={[styles.cardTitle, { color: C.amberInk }]}>Du har {cfg.liten} denne uken</Text>
-                  <Text style={styles.dutySub}>
-                    Uke {d.thisWeek.isoWeek} · {formatWeekRange(d.thisWeek.weekStart, d.thisWeek.weekEnd)}
-                    {dutyPartners(d.thisWeek, user.id)}
-                    {dutyTaskSummary(d.thisWeek, user.id)}
-                  </Text>
-                </View>
-              </View>
+              <Text style={styles.dutyTitle}>Du har {cfg.liten} denne uken</Text>
+              <Text style={styles.dutySub}>
+                Uke {d.thisWeek.isoWeek} · {formatWeekRange(d.thisWeek.weekStart, d.thisWeek.weekEnd)}
+                {dutyPartners(d.thisWeek, user.id)}
+                {dutyTaskSummary(d.thisWeek, user.id)}
+              </Text>
             </Card>
           );
         }
         if (d?.nextWeek) {
           return (
             <View key={kind} style={{ marginBottom: 14 }}>
-              <Banner text={`${cfg.emoji} Du har ${cfg.liten} neste uke · uke ${d.nextWeek.isoWeek}`} />
+              <Banner text={`Du har ${cfg.liten} neste uke · uke ${d.nextWeek.isoWeek}`} />
             </View>
           );
         }
         return null;
       })}
 
-      {/* Øvekonkurranse: bare synlig mens en konkurranse faktisk pågår. Den
-          arrangeres av og til, og et kort som står tomt resten av året ville
-          bare vært støy på hjemskjermen.
-          Er konkurransen fryst, blir kortet stående ut perioden – forsvant det,
-          ville elevene trodd at konkurransen var avlyst. inPeriod er ny; || active
-          holder kortet på plass mot en server som ikke sender feltet ennå. */}
-      {practice?.competition?.active || practice?.competition?.inPeriod ? (
-        <Card style={styles.ovingCard} onPress={() => setOvingOpen(true)}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-            <View style={[styles.cardIcon, { backgroundColor: C.navy }]}><Text style={{ fontSize: 24 }}>🎻</Text></View>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.cardTitle}>Øvekonkurranse</Text>
-              <Text style={styles.ovingSub}>
-                {practice.competition.frozen
-                  ? '🧊 Fryst av skolen – stillingen står stille'
-                  : practice.pending
-                    ? 'Du har en økt som pågår – trykk for å fortsette'
-                    : practice.totalSeconds
-                      ? `Du har øvd ${practiceTotal(practice.totalSeconds)} så langt`
-                      : 'Start en økt og få tiden registrert'}
-              </Text>
-            </View>
-          </View>
-        </Card>
-      ) : null}
+      {/* Dagens liste: én rad per ting eleven skal forholde seg til. */}
+      <View style={styles.dag}>
+        <Rad farge={C.dotCoral} navn="Brannliste i kveld" tone={brann[0]} verdi={brann[1]} onPress={() => goTo('brann')} forst />
+        <Rad farge={C.dotBlue} navn="Andakt i dag" tone={andaktStatus[0]} verdi={andaktStatus[1]} onPress={() => goTo('andakt')} />
+        {dinner ? (
+          <Rad farge={C.dotYellow} navn="Middag" onPress={() => goTo('middag')}
+            verdi={dinner.dishes.join(', ') + (dinner.note ? `\n${dinner.note}` : '')} />
+        ) : null}
+        {guard ? <Rad farge={C.dotGreen} navn="Internatvakt i natt" verdi={guard.name} /> : null}
+        {/* Øvekonkurranse: bare synlig mens en konkurranse faktisk pågår. Den
+            arrangeres av og til, og en rad som står tom resten av året ville
+            bare vært støy på hjemskjermen.
+            Er konkurransen fryst, blir raden stående ut perioden – forsvant den,
+            ville elevene trodd at konkurransen var avlyst. inPeriod er ny; || active
+            holder raden på plass mot en server som ikke sender feltet ennå. */}
+        {practice?.competition?.active || practice?.competition?.inPeriod ? (
+          <Rad farge={C.plum} navn="Øvekonkurranse" onPress={() => setOvingOpen(true)}
+            verdi={practice.competition.frozen
+              ? 'Fryst av skolen – stillingen står stille'
+              : practice.pending
+                ? 'Du har en økt som pågår – trykk for å fortsette'
+                : practice.totalSeconds
+                  ? `Du har øvd ${practiceTotal(practice.totalSeconds)} så langt`
+                  : 'Start en økt og få tiden registrert'} />
+        ) : null}
+      </View>
 
-      {/* I dag: middagsrett + nattens internatvakt, fra ukemenyen. */}
-      {todayMenu && (todayMenu.dinner || todayMenu.guard) ? (
-        <Card style={{ marginBottom: 14, paddingVertical: 6 }}>
-          {todayMenu.dinner ? (
-            <View style={styles.todayRow}>
-              <Text style={styles.todayIcon}>🍽️</Text>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.todayLabel}>Middag i dag</Text>
-                <Text style={styles.todayValue}>{todayMenu.dinner.dishes.join(', ')}</Text>
-                {todayMenu.dinner.note ? <Text style={styles.todaySub}>{todayMenu.dinner.note}</Text> : null}
-              </View>
-            </View>
-          ) : null}
-          {todayMenu.dinner && todayMenu.guard ? <View style={styles.todayDivider} /> : null}
-          {todayMenu.guard ? (
-            <View style={styles.todayRow}>
-              <Text style={styles.todayIcon}>🌙</Text>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.todayLabel}>Internatvakt i natt</Text>
-                <Text style={styles.todayValue}>{todayMenu.guard.name}</Text>
-              </View>
-            </View>
-          ) : null}
-        </Card>
-      ) : null}
+      <Status tone={geo.tone} text={geo.text} size={14} style={{ marginTop: 14 }} />
 
-      <Card style={{ marginBottom: 14 }} onPress={() => goTo('brann')}>
-        <View style={styles.cardHead}>
-          <View style={styles.cardIcon}><Text style={{ fontSize: 24 }}>🔥</Text></View>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.cardTitle}>Brannliste i kveld</Text>
-            <Text style={styles.cardSub}>Meld deg til stede</Text>
-          </View>
-        </View>
-        {firePill}
-      </Card>
-
-      <Card onPress={() => goTo('andakt')}>
-        <View style={styles.cardHead}>
-          <View style={styles.cardIcon}><Text style={{ fontSize: 22 }}>📖</Text></View>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.cardTitle}>Andakt i dag</Text>
-            <Text style={styles.cardSub}>Skann på storskjerm</Text>
-          </View>
-        </View>
-        {andaktPill}
-      </Card>
-
-      <Button title="Logg ut" onPress={onLogout} color="#fff" textColor={C.slate}
-        style={{ marginTop: 24, borderWidth: 1.5, borderColor: '#d3dae2', height: 48 }} />
+      <Pressable onPress={onLogout} hitSlop={10} style={{ marginTop: 34, alignSelf: 'flex-start' }}>
+        <Text style={styles.loggUt}>Logg ut</Text>
+      </Pressable>
 
       {/* Hvilken app og hvilken oppdatering som kjører. Diskret, men det gjør
           «hvilken versjon har du?» til et spørsmål eleven kan svare på. */}
@@ -249,23 +190,30 @@ export default function DashboardScreen({ user, onLogout, goTo }) {
   );
 }
 
+// Uten onPress er raden bare en opplysning, og får ingen pil.
+function Rad({ farge, navn, tone, verdi, onPress, forst }) {
+  return (
+    <Pressable onPress={onPress} disabled={!onPress}
+      style={({ pressed }) => [styles.rad, forst && { borderTopWidth: 0 }, pressed && { backgroundColor: C.tint }]}>
+      <Note color={farge} />
+      <View style={{ flex: 1 }}>
+        <Text style={styles.radNavn}>{navn}</Text>
+        {tone ? <Status tone={tone} text={verdi} /> : <Text style={styles.radVerdi}>{verdi}</Text>}
+      </View>
+      {onPress ? <Icon name="next" size={20} color={C.muted2} /> : null}
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
-  head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 },
-  h1: { fontSize: 24, fontWeight: '800', color: C.ink, letterSpacing: -0.5 },
-  date: { fontSize: 13, fontWeight: '700', color: C.muted2, marginTop: 2 },
-  avatar: { width: 42, height: 42, borderRadius: 21, backgroundColor: '#dbe4ef', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
-  cardHead: { flexDirection: 'row', alignItems: 'center', gap: 14, marginBottom: 14 },
-  cardIcon: { width: 50, height: 50, borderRadius: 15, backgroundColor: C.navy, alignItems: 'center', justifyContent: 'center' },
-  cardTitle: { fontSize: 18, fontWeight: '800', color: C.ink },
-  cardSub: { fontSize: 13, color: C.muted2, fontWeight: '600', marginTop: 2 },
-  dutyCard: { marginBottom: 14, backgroundColor: C.amberBg, borderColor: C.amber },
-  ovingCard: { marginBottom: 14 },
-  ovingSub: { fontSize: 13, color: C.muted, fontWeight: '600', marginTop: 3, lineHeight: 18 },
-  dutySub: { fontSize: 13, color: C.amberInk, fontWeight: '600', marginTop: 3, lineHeight: 18 },
-  todayRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingVertical: 12 },
-  todayIcon: { fontSize: 22, lineHeight: 26 },
-  todayLabel: { fontSize: 12.5, fontWeight: '700', color: C.muted2, letterSpacing: 0.4, textTransform: 'uppercase' },
-  todayValue: { fontSize: 15.5, fontWeight: '700', color: C.ink, marginTop: 2, lineHeight: 21 },
-  todaySub: { fontSize: 12.5, color: C.muted, marginTop: 2 },
-  todayDivider: { height: 1, backgroundColor: C.line },
+  h1: { fontSize: 27, fontWeight: '600', color: C.ink, letterSpacing: -0.5 },
+  date: { fontSize: 15, color: C.muted, marginTop: 3, marginBottom: 20 },
+  dutyCard: { marginBottom: 12, backgroundColor: C.amberBg, borderColor: C.amberLine, paddingVertical: 14, paddingHorizontal: 16 },
+  dutyTitle: { fontSize: 16, fontWeight: '600', color: C.amberInk },
+  dutySub: { fontSize: 14.5, color: C.amberInk, marginTop: 3, lineHeight: 20 },
+  dag: { backgroundColor: C.card, borderWidth: 1, borderColor: C.line, borderRadius: 10, overflow: 'hidden', marginTop: 6 },
+  rad: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14, paddingHorizontal: 16, borderTopWidth: 1, borderTopColor: C.line },
+  radNavn: { fontSize: 16, fontWeight: '600', color: C.ink, marginBottom: 2 },
+  radVerdi: { fontSize: 15, color: C.muted, lineHeight: 21 },
+  loggUt: { fontSize: 15, color: C.slate, textDecorationLine: 'underline', textDecorationColor: C.line2 },
 });

@@ -82,7 +82,7 @@ export default function OppgaveModal({ visible, onClose, duty, week, base, erMin
 
           {done ? (
             <View style={styles.kvittering}>
-              <Text style={styles.kvitteringTittel}>✓ Signert {stempel(done.at)}</Text>
+              <Text style={styles.kvitteringTittel}>Signert {stempel(done.at)}</Text>
               <Text style={styles.kvitteringSub}>
                 {done.method === 'biometri' ? biometri : (METODE[done.method] || done.method)}
                 {done.method === 'admin' && done.by ? ` · ${done.by}` : ''}
@@ -127,15 +127,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     paddingHorizontal: 20, paddingVertical: 16, borderBottomWidth: 1, borderBottomColor: C.line, backgroundColor: '#fff',
   },
-  title: { flex: 1, fontSize: 19, fontWeight: '800', color: C.ink, letterSpacing: -0.4 },
-  close: { fontSize: 16, fontWeight: '700', color: C.navy },
-  uke: { fontSize: 13, fontWeight: '700', color: C.muted2 },
+  title: { flex: 1, fontSize: 19, fontWeight: '600', color: C.ink, letterSpacing: -0.4 },
+  close: { fontSize: 16, fontWeight: '500', color: C.plum },
+  uke: { fontSize: 13, fontWeight: '400', color: C.muted2 },
   body: { fontSize: 15.5, lineHeight: 23, color: C.ink, marginTop: 14 },
   forklaring: { fontSize: 13.5, lineHeight: 20, color: C.muted, marginTop: 18 },
   kvittering: {
-    marginTop: 20, backgroundColor: C.greenBg, borderRadius: 14, padding: 14,
+    marginTop: 20, backgroundColor: C.greenBg, borderRadius: 8, padding: 14,
   },
-  kvitteringTittel: { fontSize: 15, fontWeight: '800', color: C.green },
-  kvitteringSub: { fontSize: 13, fontWeight: '600', color: C.green, opacity: 0.85, marginTop: 3 },
-  err: { fontSize: 14, fontWeight: '600', color: C.red, lineHeight: 20, marginTop: 16 },
+  kvitteringTittel: { fontSize: 15, fontWeight: '600', color: C.green },
+  kvitteringSub: { fontSize: 13, fontWeight: '500', color: C.green, opacity: 0.85, marginTop: 3 },
+  err: { fontSize: 14, fontWeight: '500', color: C.red, lineHeight: 20, marginTop: 16 },
 });

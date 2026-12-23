@@ -76,7 +76,8 @@ app.use('/api/demerits', demeritRoutes);
 // Håndbøkene (PDF) – kun for innlogget administrator, se routes/handbooks.js.
 app.use('/api/handbooks', handbookRoutes);
 
-app.get('/api/health', (req, res) => res.json({ ok: true }));
+// utsending: bare på testserveren, så det kan sjekkes utenfra at den er taus.
+app.get('/api/health', (req, res) => res.json(config.isStaging ? { ok: true, utsending: 'av' } : { ok: true }));
 
 // ── Nedlastingsside ──────────────────────────────────────────
 // «/distribusjon» er den enkle siden elevene sendes til for å laste ned appen.

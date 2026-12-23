@@ -3,7 +3,7 @@ import { View, Text, Pressable, StyleSheet, KeyboardAvoidingView, Linking } from
 import { api, setToken, BASE_URL } from '../api';
 import { registerForPushNotifications } from '../push';
 import { C } from '../theme';
-import { Button } from '../ui';
+import { Button, Logo } from '../ui';
 import { KeyboardScrollView, TextField } from '../keyboard';
 
 export default function LoginScreen({ onLoggedIn }) {
@@ -36,16 +36,10 @@ export default function LoginScreen({ onLoggedIn }) {
     // selv), og KeyboardScrollView ruller det fokuserte feltet til syne.
     <KeyboardAvoidingView behavior="padding" style={styles.wrap}>
       <KeyboardScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-      <View style={styles.logoRow}>
-        <View style={styles.logo}><Text style={{ color: '#fff', fontSize: 22 }}>🏫</Text></View>
-        <View>
-          <Text style={{ fontSize: 19, fontWeight: '800', color: C.ink }}>Kongshaug</Text>
-          <Text style={{ fontSize: 13, fontWeight: '700', color: C.muted2 }}>Musikkgymnas</Text>
-        </View>
-      </View>
+      <Logo style={{ marginBottom: 48 }} />
 
       <Text style={styles.h1}>Logg inn</Text>
-      <Text style={styles.sub}>Brannliste og andakt · elever og brannvakt</Text>
+      <Text style={styles.sub}>For elever og brannvakt.</Text>
 
       <Text style={styles.label}>Brukernavn</Text>
       <TextField
@@ -84,16 +78,14 @@ export default function LoginScreen({ onLoggedIn }) {
 const styles = StyleSheet.create({
   wrap: { flex: 1, backgroundColor: C.surface },
   scroll: { flexGrow: 1, justifyContent: 'center', padding: 26 },
-  logoRow: { flexDirection: 'row', alignItems: 'center', gap: 11, marginBottom: 26 },
-  logo: { width: 44, height: 44, borderRadius: 12, backgroundColor: C.navy, alignItems: 'center', justifyContent: 'center' },
-  h1: { fontSize: 28, fontWeight: '800', color: C.ink, letterSpacing: -0.5 },
+  h1: { fontSize: 28, fontWeight: '600', color: C.ink, letterSpacing: -0.5 },
   sub: { fontSize: 14, color: C.muted, marginTop: 6, marginBottom: 24 },
-  label: { fontSize: 13, fontWeight: '700', color: C.slate, marginBottom: 6 },
+  label: { fontSize: 13, fontWeight: '500', color: C.slate, marginBottom: 6 },
   input: {
-    height: 54, backgroundColor: '#fff', borderWidth: 1, borderColor: C.line2, borderRadius: 14,
+    height: 54, backgroundColor: '#fff', borderWidth: 1, borderColor: C.line2, borderRadius: 8,
     paddingHorizontal: 16, fontSize: 16, color: C.ink,
   },
-  err: { color: C.redInk, fontSize: 14, fontWeight: '600', marginTop: 14 },
+  err: { color: C.redInk, fontSize: 14, fontWeight: '500', marginTop: 14 },
   foot: { fontSize: 13, color: C.muted2, textAlign: 'center', marginTop: 16, lineHeight: 20 },
-  privacyLink: { fontSize: 12.5, fontWeight: '700', color: C.muted2, textAlign: 'center', marginTop: 12 },
+  privacyLink: { fontSize: 12.5, fontWeight: '400', color: C.muted2, textAlign: 'center', marginTop: 12 },
 });

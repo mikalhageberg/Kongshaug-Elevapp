@@ -23,8 +23,8 @@ export default function CountdownDial({
   stroke = 16,
   remaining,
   total,
-  fill = C.navy,
-  track = '#dbe4ef',
+  fill = C.plum,
+  track = C.line,
   hole = '#fff',
   children,
 }) {
