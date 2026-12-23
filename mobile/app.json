@@ -2,7 +2,7 @@
   "expo": {
     "name": "Kongshaug Elevapp",
     "slug": "kongshaug-elevapp",
-    "version": "1.5.1",
+    "version": "1.6.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "backgroundColor": "#faf9fa",
