@@ -20,12 +20,24 @@ PDF-ene lages med Chrome i headless-modus, som holder CSS-en (sidebrytninger,
 farger, `@page`-marger) lik det du ser i nettleseren:
 
 ```bash
-cd docs && "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless --disable-gpu --no-pdf-header-footer --virtual-time-budget=3000 --print-to-pdf="Kongshaug-Elevapp-brukermanual.pdf" "file://$PWD/elevmanual.html"
+cd docs && "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless --disable-gpu --no-pdf-header-footer --virtual-time-budget=8000 --print-to-pdf="Kongshaug-Elevapp-brukermanual.pdf" "file://$PWD/elevmanual.html"
 ```
 
 ```bash
-cd docs && "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless --disable-gpu --no-pdf-header-footer --virtual-time-budget=3000 --print-to-pdf="Kongshaug-Elevapp-adminhandbok.pdf" "file://$PWD/adminmanual.html"
+cd docs && "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless --disable-gpu --no-pdf-header-footer --virtual-time-budget=8000 --print-to-pdf="Kongshaug-Elevapp-adminhandbok.pdf" "file://$PWD/adminmanual.html"
 ```
+
+Maskinen må være på nett når PDF-ene bygges: skriften (Schibsted Grotesk) hentes
+fra Google Fonts, som på nettsiden. Uten nett faller den tilbake til Helvetica.
+
+## Stilen
+
+Håndbøkene følger nettsiden og appen: farger, knapper og statusmerker er de
+samme som i `public/shared/styles.css`. Stilarket ligger i begge HTML-filene og
+er likt bortsett fra skriftstørrelsen – endrer du den ene, endre den andre.
+Fargeprikkene (`.prikk`) betyr det samme som i menyen: korall for brannliste,
+blå for andakt, gul for middag og kjøkken, grønn for internat. Ikonene er
+kopiert fra `public/shared/api.js`. Ikke bruk emoji.
 
 Filnavnene er ikke valgfrie: de står i `HANDBOOKS` i
 `server/src/routes/handbooks.js`, sammen med tittelen og beskrivelsen som vises
@@ -39,7 +51,7 @@ som **inline SVG** (ingen bildefil) i `.cover .qrrow .kort` i både
 Skal den peke et annet sted, lag en ny og bytt ut `<svg>`-en begge steder:
 
 ```bash
-cd server && node -e "require('qrcode').toString('https://elevapp.online/distribusjon',{type:'svg',errorCorrectionLevel:'H',margin:4,color:{dark:'#1e3a5f',light:'#ffffff00'}},(e,s)=>console.log(e||s))"
+cd server && node -e "require('qrcode').toString('https://elevapp.online/distribusjon',{type:'svg',errorCorrectionLevel:'H',margin:4,color:{dark:'#32021f',light:'#ffffff00'}},(e,s)=>console.log(e||s))"
 ```
 
 Husk å rette adressen som står i klartekst under koden i samme slengen – den er

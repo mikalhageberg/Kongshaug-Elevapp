@@ -3,254 +3,180 @@
 <head>
 <meta charset="utf-8">
 <title>Kongshaug Elevapp – håndbok for administrasjonen</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  @page {
-    size: A4;
-    margin: 18mm 16mm 16mm 16mm;
-  }
+  /* Samme uttrykk som nettsiden og appen (public/shared/styles.css). Stilen er
+     lik i begge håndbøkene: endrer du den ene, endre den andre. */
+  @page { size: A4; margin: 17mm 20mm 14mm 20mm; }
   @page :first { margin: 0; }
 
   :root {
-    --navy: #1e3a5f;
-    --ink: #16202c;
-    --slate: #3f5064;
-    --muted: #5b6b7c;
-    --muted2: #8494a5;
-    --line: #dde4ec;
-    --line2: #c9d4e0;
-    --surface: #f5f7fa;
-    --green: #1f8a4c;
-    --greenbg: #e8f6ee;
-    --amber: #b8860b;
-    --amberbg: #fdf4e0;
-    --red: #c0392b;
-    --redbg: #fdeceb;
+    --plum: #32021f;
+    --coral: #f26848; --blue: #0100f4; --green-dot: #00ac5d; --yellow: #eacf00;
+    --ink: #23161d; --slate: #51444b; --muted: #6a5d64; --muted2: #776a71;
+    --line: #eae6e8; --line2: #d9d2d6; --tint: #f3eff1;
+    --green: #0b7d49; --greenbg: #eaf5ef; --greenink: #0a653b;
+    --amberbg: #faf6e4; --amberink: #655800;
+    --redbg: #fdf1ed; --redink: #a5351a;
   }
 
   * { box-sizing: border-box; }
   html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   body {
-    margin: 0;
-    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-    font-size: 10.1pt;
-    line-height: 1.48;
-    color: var(--ink);
+    margin: 0; color: var(--ink);
+    font-family: "Schibsted Grotesk", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 10pt; line-height: 1.48;
   }
 
   /* ---------- Forside ---------- */
   .cover {
-    height: 297mm;
-    padding: 34mm 22mm 20mm 22mm;
-    background: var(--navy);
-    color: #fff;
-    page-break-after: always;
-    display: flex;
-    flex-direction: column;
+    height: 297mm; padding: 26mm 20mm 18mm 20mm; background: #fff;
+    page-break-after: always; display: flex; flex-direction: column;
   }
-  .cover .logo {
-    width: 62px; height: 62px; border-radius: 18px;
-    background: rgba(255,255,255,.14);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 30px; margin-bottom: 26mm;
-  }
-  .cover h1 {
-    font-size: 34pt; line-height: 1.08; margin: 0 0 6mm 0;
-    letter-spacing: -1px; font-weight: 800;
-  }
-  .cover .sub { font-size: 14pt; color: #b9cbe0; margin: 0 0 3mm 0; font-weight: 600; }
-  .cover .school { font-size: 11pt; color: #93aec9; }
+  .cover .logo svg { display: block; width: 74mm; height: auto; }
   .cover .spacer { flex: 1; }
-  .cover .qrrow {
-    display: flex; align-items: center; gap: 6mm;
-    border-top: 1px solid rgba(255,255,255,.22);
-    padding-top: 7mm; margin-bottom: 7mm;
-  }
-  .cover .qrrow .kort {
-    flex: 0 0 auto; width: 30mm; height: 30mm;
-    background: #fff; border-radius: 8px; padding: 2mm;
-  }
+  .cover h1 { font-size: 40pt; line-height: 1.04; margin: 0 0 6mm 0; letter-spacing: -1.4px; font-weight: 600; color: var(--plum); }
+  .cover .sub { font-size: 13pt; color: var(--slate); margin: 0; max-width: 130mm; line-height: 1.45; }
+  .cover .qrrow { display: flex; align-items: center; gap: 7mm; margin: 22mm 0 12mm 0; }
+  .cover .qrrow .kort { flex: 0 0 auto; width: 31mm; height: 31mm; margin-left: -2.5mm; }
   .cover .qrrow .kort svg { display: block; width: 100%; height: 100%; }
-  .cover .qrrow .tekst { font-size: 11pt; font-weight: 700; line-height: 1.45; color: #dbe7f3; }
-  .cover .qrrow .tekst span { display: block; font-size: 9.5pt; font-weight: 600; color: #9db6cf; margin-top: 1.5mm; }
-
+  .cover .qrrow .tekst { font-size: 11.5pt; font-weight: 600; line-height: 1.45; }
+  .cover .qrrow .tekst span { display: block; font-size: 9.6pt; font-weight: 400; color: var(--muted); margin-top: 1mm; }
   .cover .foot {
-    border-top: 1px solid rgba(255,255,255,.22);
-    padding-top: 6mm; font-size: 9.5pt; color: #a9c0d6;
+    border-top: 1px solid var(--line2); padding-top: 5mm; font-size: 9.4pt; color: var(--muted);
     display: flex; justify-content: space-between;
-  }
-  .cover .kicker {
-    display: inline-block; align-self: flex-start;
-    border: 1.5px solid rgba(255,255,255,.35); border-radius: 999px;
-    padding: 4px 14px; font-size: 9pt; font-weight: 700;
-    letter-spacing: .8px; text-transform: uppercase; margin-bottom: 8mm;
   }
 
   /* ---------- Typografi ---------- */
-  h2 {
-    font-size: 17pt; color: var(--navy); margin: 0 0 3mm 0;
-    letter-spacing: -.4px; font-weight: 800;
-    padding-bottom: 2.5mm; border-bottom: 2px solid var(--navy);
-  }
-  h2 .num {
-    display: inline-block; min-width: 9mm; color: var(--muted2);
-    font-size: 13pt; font-weight: 800;
-  }
-  h3 {
-    font-size: 11.8pt; color: var(--ink); margin: 5.5mm 0 2mm 0; font-weight: 800;
-  }
-  h4 { font-size: 10.4pt; color: var(--slate); margin: 5mm 0 1.5mm 0; font-weight: 800; }
+  h2 { font-size: 23pt; line-height: 1.15; color: var(--plum); margin: 0 0 4mm 0; letter-spacing: -.6px; font-weight: 600; }
+  h2 .num { display: block; font-size: 10.5pt; line-height: 1.4; letter-spacing: 0; font-weight: 500; color: var(--muted2); margin-bottom: 1.5mm; }
+  h3 { font-size: 12.6pt; line-height: 1.3; margin: 7mm 0 2mm 0; font-weight: 600; letter-spacing: -.1px; }
+  h4 { font-size: 10.6pt; margin: 3mm 0 .4mm 0; font-weight: 600; }
   p { margin: 0 0 3mm 0; }
-  ul, ol { margin: 0 0 3mm 0; padding-left: 5.5mm; }
+  ul, ol { margin: 0 0 3mm 0; padding-left: 5mm; }
   li { margin-bottom: 1.4mm; }
-  strong { font-weight: 700; }
-  .lead { font-size: 11pt; color: var(--muted); margin-bottom: 4mm; }
+  li::marker { color: var(--muted2); }
+  strong { font-weight: 600; }
+  code { font-family: inherit; font-weight: 500; background: var(--tint); border-radius: 3px; padding: .2mm 1.2mm; }
+  .lead { font-size: 11.6pt; line-height: 1.5; color: var(--slate); margin-bottom: 5mm; }
+  .note { font-size: 9.3pt; color: var(--muted); }
+
+  /* Notehodet fra logoen: samme farge per del av appen som i menyen. */
+  .prikk { display: inline-block; width: 2.9mm; height: 2.1mm; border-radius: 50%; transform: rotate(-24deg); margin: 0 1.6mm 0 .4mm; }
+  .ikon { display: inline-block; width: 4.4mm; height: 4.4mm; vertical-align: -.9mm; margin-right: 1.4mm; }
+  .fane { font-weight: 600; }
 
   section { page-break-before: always; }
-  section.cont { page-break-before: auto; }
   .avoid { page-break-inside: avoid; }
-  h3, h4 { page-break-after: avoid; }
-  .box, tr, ol.steps > li, .tabbar, .grid2 { page-break-inside: avoid; }
+  h2, h3, h4, .lead { page-break-after: avoid; }
+  .box, tr, ol.steps > li, .tabbar, .grid2, .dag { page-break-inside: avoid; }
   thead { display: table-header-group; }
   tbody tr:first-child { page-break-before: avoid; }
 
   /* ---------- Innhold ---------- */
-  .toc { margin-top: 4mm; }
-  .toc a, .toc div.row {
-    display: flex; align-items: baseline; gap: 3mm;
-    padding: 1.7mm 0; border-bottom: 1px dotted var(--line2);
-    color: var(--ink); text-decoration: none;
-  }
-  .toc .n { color: var(--navy); font-weight: 800; min-width: 8mm; }
+  .toc { margin-top: 2mm; border-top: 1px solid var(--line); }
+  .toc div.row { display: flex; align-items: baseline; padding: 1.55mm 0; border-bottom: 1px solid var(--line); }
+  .toc .n { color: var(--muted2); min-width: 9mm; }
   .toc .t { font-weight: 600; }
   .toc .d { flex: 1; }
-  .toc .desc { color: var(--muted2); font-size: 9pt; }
+  .toc .desc { color: var(--muted); }
 
   /* ---------- Bokser ---------- */
-  .box {
-    border: 1px solid var(--line); background: #fff; border-radius: 10px;
-    padding: 4mm 5mm; margin: 0 0 4mm 0;
-  }
-  .box.tip { background: var(--surface); border-color: var(--line2); }
-  .box.warn { background: var(--amberbg); border-color: #ecd9a5; }
-  .box.warn .h { color: #8a6508; }
-  .box.ok { background: var(--greenbg); border-color: #b8e2c9; }
-  .box.ok .h { color: #15693a; }
-  .box.stop { background: var(--redbg); border-color: #f3c3bd; }
-  .box.stop .h { color: #9c2f22; }
-  .box .h { font-weight: 800; font-size: 10.4pt; margin-bottom: 1.5mm; display: block; }
+  .box { border: 1px solid var(--line2); border-radius: 7px; padding: 3.6mm 4.6mm; margin: 0 0 4mm 0; }
+  .box.tip { background: var(--tint); border-color: transparent; }
+  .box.warn { background: var(--amberbg); border-color: transparent; }
+  .box.warn .h { color: var(--amberink); }
+  .box.ok { background: var(--greenbg); border-color: transparent; }
+  .box.ok .h { color: var(--greenink); }
+  .box.stop { background: var(--redbg); border-color: transparent; }
+  .box.stop .h { color: var(--redink); }
+  .box .h { font-weight: 600; margin-bottom: 1mm; display: block; }
   .box p:last-child, .box ul:last-child { margin-bottom: 0; }
 
   /* ---------- Steg ---------- */
   ol.steps { list-style: none; padding: 0; counter-reset: step; margin-bottom: 4mm; }
-  ol.steps > li {
-    counter-increment: step; position: relative;
-    padding: 0 0 3mm 10mm; margin: 0;
-  }
-  ol.steps > li::before {
-    content: counter(step);
-    position: absolute; left: 0; top: 0;
-    width: 6.5mm; height: 6.5mm; border-radius: 50%;
-    background: var(--navy); color: #fff;
-    font-size: 8.5pt; font-weight: 800;
-    display: flex; align-items: center; justify-content: center;
-  }
-  ol.steps > li .st { font-weight: 700; display: block; }
+  ol.steps > li { counter-increment: step; position: relative; padding: 0 0 2.6mm 8mm; margin: 0; }
+  ol.steps > li::before { content: counter(step); position: absolute; left: 0; top: 0; font-weight: 600; color: var(--muted2); }
+  ol.steps > li .st { font-weight: 600; display: block; }
 
   /* ---------- Tabeller ---------- */
-  table { width: 100%; border-collapse: collapse; margin: 0 0 3.5mm 0; font-size: 9.3pt; }
-  th {
-    text-align: left; background: var(--navy); color: #fff;
-    padding: 2.2mm 3mm; font-weight: 700; font-size: 9pt;
-    letter-spacing: .3px;
-  }
-  td { padding: 1.9mm 3mm; border-bottom: 1px solid var(--line); vertical-align: top; }
-  tbody tr:nth-child(odd) td { background: #fafbfd; }
-  td.k { font-weight: 700; color: var(--navy); white-space: nowrap; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 4.5mm 0; font-size: 9.6pt; line-height: 1.45; }
+  th { text-align: left; color: var(--muted); font-weight: 500; font-size: 9pt; padding: 0 4mm 1.6mm 0; border-bottom: 1px solid var(--line2); vertical-align: bottom; }
+  td { padding: 2.1mm 4mm 2.1mm 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th:last-child, td:last-child { padding-right: 0; }
+  td.k { font-weight: 600; }
+  td.k .note { font-weight: 400; }
 
   /* ---------- Skjermelementer ---------- */
-  .pill {
-    display: inline-block; border-radius: 999px; padding: 1.2mm 3.4mm;
-    font-size: 8.8pt; font-weight: 700; border: 1px solid;
-  }
-  .pill.green { background: var(--greenbg); color: #15693a; border-color: #b8e2c9; }
-  .pill.amber { background: var(--amberbg); color: #8a6508; border-color: #ecd9a5; }
-  .pill.red { background: var(--redbg); color: #9c2f22; border-color: #f3c3bd; }
-  .pill.grey { background: #eef1f5; color: var(--muted); border-color: var(--line2); }
-  .banner {
-    display: block; border-radius: 8px; padding: 2.4mm 3.4mm;
-    font-size: 9.4pt; font-weight: 700; margin-bottom: 2mm; border: 1px solid;
-  }
-  .banner.green { background: var(--greenbg); color: #15693a; border-color: #b8e2c9; }
-  .banner.red { background: var(--redbg); color: #9c2f22; border-color: #f3c3bd; }
-  .banner.grey { background: #eef1f5; color: var(--muted); border-color: var(--line2); }
-  .banner.amber { background: var(--amberbg); color: #8a6508; border-color: #ecd9a5; }
-  .btn {
-    display: inline-block; background: var(--navy); color: #fff;
-    border-radius: 8px; padding: 1.8mm 4mm; font-weight: 700; font-size: 9.4pt;
-  }
+  .pill { display: inline-block; border-radius: 5px; padding: .5mm 2.2mm; font-size: 8.9pt; font-weight: 500; }
+  .banner { display: block; border-radius: 6px; padding: 2.5mm 3.6mm; font-size: 9.6pt; margin-bottom: 2mm; }
+  .pill.green, .banner.green { background: var(--greenbg); color: var(--greenink); }
+  .pill.amber, .banner.amber { background: var(--amberbg); color: var(--amberink); }
+  .pill.red, .banner.red { background: var(--redbg); color: var(--redink); }
+  .pill.grey, .banner.grey { background: var(--tint); color: var(--slate); }
+  /* Status i appen: farget prikk og tekst, uten flate bak. */
+  .status { display: block; position: relative; padding-left: 4.6mm; color: var(--muted); font-weight: 500; }
+  .status::before { content: ''; position: absolute; left: 0; top: 1.75mm; width: 2mm; height: 2mm; border-radius: 50%; background: currentColor; }
+  .status.green { color: var(--greenink); } .status.red { color: var(--redink); } .status.amber { color: var(--amberink); }
+  .btn { display: inline-block; background: var(--plum); color: #fff; border: 1px solid transparent; border-radius: 6px; padding: 1mm 3.4mm; font-weight: 500; font-size: 9.3pt; }
   .btn.green { background: var(--green); }
-  .btn.ghost { background: #fff; color: var(--slate); border: 1.5px solid var(--line2); }
+  .btn.ghost { background: #fff; color: var(--ink); border-color: var(--line2); }
 
-  .tabbar {
-    display: flex; border: 1px solid var(--line2); border-radius: 12px;
-    overflow: hidden; margin-bottom: 4mm; background: #fff;
-  }
-  .tabbar div {
-    flex: 1; text-align: center; padding: 3mm 1mm; font-size: 8.6pt;
-    font-weight: 700; color: var(--muted); border-right: 1px solid var(--line);
-  }
-  .tabbar div:last-child { border-right: 0; }
-  .tabbar div span { display: block; font-size: 15pt; margin-bottom: 1mm; }
-  .tabbar div.active { color: var(--navy); background: var(--surface); }
+  .tabbar { display: flex; border: 1px solid var(--line2); border-radius: 8px; margin-bottom: 5mm; padding: 2.6mm 0 2.2mm; }
+  .tabbar div { flex: 1; text-align: center; font-size: 8.8pt; color: var(--muted2); }
+  .tabbar .prikk { display: block; margin: 0 auto 1.4mm; background: transparent; }
+  .tabbar .ikon { display: block; width: 6.4mm; height: 6.4mm; margin: 0 auto 1mm; }
+  .tabbar div.active { color: var(--plum); font-weight: 600; }
+
+  .dag { border: 1px solid var(--line2); border-radius: 8px; width: 74mm; flex: 0 0 auto; }
+  .hjem { display: flex; gap: 8mm; align-items: flex-start; margin-bottom: 4mm; page-break-inside: avoid; }
+  .hjem table { margin: 0; }
+  .dag > div { display: flex; align-items: baseline; padding: 2.4mm 4mm; border-top: 1px solid var(--line); }
+  .dag > div:first-child { border-top: 0; }
+  .dag .prikk { flex: 0 0 auto; margin-right: 3mm; }
+  .dag b { display: block; font-weight: 600; }
+
+  .side { float: left; margin-right: 8mm; width: 62mm; border: 1px solid var(--line2); border-radius: 8px; padding: 3mm 2.4mm; margin-bottom: 4mm; font-size: 9.6pt; page-break-inside: avoid; }
+  .side span { display: flex; align-items: center; padding: .9mm 2.4mm; border-radius: 5px; color: var(--slate); }
+  .side span.on { background: var(--tint); color: var(--plum); font-weight: 600; }
+  .side .prikk { padding: 0; margin: 0 2.4mm 0 0; border-radius: 50%; }
+  .side hr { border: 0; margin: 1.6mm 0; }
 
   .grid2 { display: flex; gap: 4mm; margin-bottom: 4mm; }
   .grid2 > * { flex: 1; margin-bottom: 0 !important; }
 
-  .kicker-sm {
-    font-size: 8.4pt; font-weight: 800; letter-spacing: .8px;
-    text-transform: uppercase; color: var(--muted2); margin-bottom: 1.5mm;
-  }
-  .note { font-size: 9.2pt; color: var(--muted); }
-  .side {
-    display: flex; border: 1px solid var(--line2); border-radius: 12px;
-    overflow: hidden; margin-bottom: 4mm; background: var(--navy); color: #fff;
-    flex-wrap: wrap; padding: 3mm 3mm;
-  }
-  .side span {
-    font-size: 8.8pt; font-weight: 700; color: #cbd8e8;
-    padding: 1.6mm 3mm; border-radius: 7px;
-  }
-  .side span.on { background: rgba(255,255,255,.16); color: #fff; }
-  .end {
-    margin-top: 8mm; padding-top: 4mm; border-top: 1px solid var(--line);
-    font-size: 9pt; color: var(--muted2); text-align: center;
-  }
+  .valg { margin: 2.5mm 0; }
+  .valg > div { display: flex; align-items: baseline; gap: 3mm; flex-wrap: wrap; padding: 1.6mm 0; border-top: 1px solid rgba(101,88,0,.2); }
+  .valg .hvem { min-width: 18mm; }
+  .valg .hva { font-weight: 600; }
+  .valg .eng { font-size: 9pt; color: var(--muted); }
+
+  .end { margin-top: 9mm; font-size: 9pt; color: var(--muted2); }
 </style>
 </head>
 <body>
 <!-- ═══════════════ FORSIDE ═══════════════ -->
 <div class="cover">
-  <div class="logo">🗂️</div>
-  <div class="kicker">Håndbok for administrasjonen</div>
-  <h1>Kongshaug<br>Elevapp</h1>
-  <p class="sub">Brannliste · andakt · gjester · kjøkken · internat · varsler</p>
-  <p class="school">Kongshaug Musikkgymnas · adminsiden for ansatte</p>
+  <div class="logo"><svg xmlns="http://www.w3.org/2000/svg" id="Layer_1" viewBox="0 0 925.7 208.5"><defs><style>      .cover .st0 {        fill: #f26848;      }      .cover .st1 {        fill: #00ac5d;      }      .cover .st2 {        fill: #0100f4;      }      .cover .st3 {        fill-rule: evenodd;      }      .cover .st3, .cover .st4 {        fill: #32021f;      }      .cover .st5 {        fill: #eacf00;      }    </style></defs><path class="st2" d="M12,63.1c6.6,0,12-5.6,12-12.5s-5.4-12.5-12-12.5S0,43.7,0,50.6s5.4,12.5,12,12.5Z"></path><path class="st4" d="M12.5,25.1c6.9,0,12.5-5.6,12.5-12.5S19.4,0,12.5,0,0,5.7,0,12.6s5.6,12.5,12.5,12.5Z"></path><path class="st4" d="M217.3,48.7c18,18,17.8,47.2-.4,65.4-18.2,18.2-47.4,18.3-65.4.4s-17.8-47.2.4-65.4c18.2-18.2,47.4-18.3,65.4-.4ZM215.9,50.1c-8.2-8.2-28.9-.8-46.3,16.6-17.4,17.4-24.8,38.1-16.6,46.3,8.2,8.2,28.9.8,46.3-16.6,17.4-17.4,24.8-38.1,16.6-46.3Z"></path><path class="st4" d="M334,128.1h-25v-47h0c-.1-24.3-9.5-44-21-44s-20.9,19.7-21,44v47h-25v-47c.3-25.5,20.8-46,46-46s45.7,20.5,46,46h0v47Z"></path><path class="st4" d="M732.8,35.1h25v47h0c.1,24.3,9.5,44,21,44s20.9-19.7,21-44v-47h25v47c-.3,25.5-20.8,46-46,46s-45.7-20.5-46-46h0v-47Z"></path><path class="st4" d="M905.5,46.1c14.9,14.9,14.8,39.3-.3,54.4-15.1,15.1-39.4,15.2-54.4.3-14.9-14.9-14.8-39.3.3-54.4,15.1-15.1,39.4-15.2,54.4-.3ZM904.3,47.3c-6.8-6.8-24.1-.6-38.5,13.8-14.4,14.4-20.6,31.7-13.8,38.5,6.8,6.8,24,.6,38.5-13.8,14.4-14.4,20.6-31.7,13.8-38.5Z"></path><path class="st4" d="M895.4,110.4s5,4,5,7c0,4.9-3.3,7.3-12.5,8.7l-16.4,2.6c-28.2,4.5-37.8,20.4-37.8,37.5s6,27,17,33.8h0c.3.2.6.4.9.5,2.7,1.6,5.7,2.9,9,4,6.1,2.3,10.2,2.7,17.2,3.6,4.3.5,10.9.8,16.8,0,5.9-.8,12.1-2.6,17.1-6.3,9.1-6.8,11.6-15.9,11.1-23.8-.3-4.2-1.1-11-6.8-18.3-5.2-6.6-11.8-9.6-17.8-10.9,9.7-2.8,16.3-9.4,16.3-19.3,0-14.1-18-19.3-18.1-19.3l-.9.3ZM886.9,151.1c6.3,0,18.6.3,26.6,10.4,5.2,6.7,5.9,12.8,6.2,16.7.5,7.1-1.7,15.2-9.9,21.2-4.5,3.3-10.1,5-15.7,5.7-5.6.7-11.1.5-15.3,0-9.6-1.1-17-5-23-12.4-2.1-3.8-3.2-8.2-3.2-13.1,0-15.8,9-24.9,25.5-27.5l5.9-.9h2.9Z"></path><path class="st5" d="M925.7,21.6c0,5.2-6.3,9.5-14,9.5-7.7,0-14-4.3-14-9.5s6.3-9.5,14-9.5,14,4.3,14,9.5h0Z"></path><path class="st0" d="M671,54.3c0,4.9-5.8,8.8-13,8.8-7.2,0-13-4-13-8.8s5.8-8.8,13-8.8,13,4,13,8.8h0Z"></path><path class="st4" d="M413.7,46.1c14.9,14.9,14.8,39.3-.3,54.4s-39.4,15.2-54.4.3c-14.9-14.9-14.8-39.3.3-54.4,15.1-15.1,39.4-15.2,54.4-.3ZM412.5,47.3c-6.8-6.8-24.1-.6-38.5,13.8-14.4,14.4-20.6,31.7-13.8,38.5,6.8,6.8,24.1.6,38.5-13.8s20.6-31.7,13.8-38.5Z"></path><path class="st1" d="M434,21.6c0,5.2-6.3,9.5-14,9.5-7.7,0-14-4.3-14-9.5s6.3-9.5,14-9.5,14,4.3,14,9.5h0Z"></path><path class="st4" d="M412,110.4s5,4,5,7c0,4.9-3.3,7.3-12.5,8.7l-16.4,2.6c-28.2,4.5-37.8,20.4-37.8,37.5,0,27.9,18.7,41.3,49.9,41.8v-1c-19.3-.7-31.1-11.3-31.1-27.4s9-24.9,25.5-27.5c5.1-.8,10.1-1.5,15.2-2.4,12.3-1.9,21-8.9,21-20.3,0-14.1-18-19.3-18.1-19.3l-.9.3Z"></path><path class="st4" d="M464.7,49.5c8.8-14.7,28.5-19.2,46.1-8.7,17.2,10.3,22.8,28.1,14.3,42.3-4.8,8-13.4,10.9-20.5,6.6-5.6-3.4-6.8-9.4-4.2-13.9,3.6-6,8.4-5.5,12.9-5,4.1.5,8,.8,10.7-3.8,4-6.7-3.5-16.6-11-21.6-9.9-5.9-20.9-.4-24.5,9.5-3.4,11.2-2.1,23-2.5,29.3v90.7s0,0,0,0c0,.1,0,.2,0,.4v1.1h0c0,6.7-.2,11.2-3.7,17-8.8,14.7-28.5,19.2-46.1,8.7-17.2-10.3-22.8-28.1-14.3-42.3,4.8-8,13.4-10.9,20.5-6.6,5.6,3.4,6.8,9.4,4.2,13.9-3.6,6-8.4,5.5-12.9,5-4.1-.5-8-.8-10.7,3.8-4,6.7,3.5,16.6,11,21.6,9.9,5.9,20.9.4,24.5-9.5,3.4-11.2,2.1-23,2.5-29.3v-90.7s0,0,0,0c0-.1,0-.2,0-.4v-1.1h0c0-6.7.2-11.2,3.7-17Z"></path><path class="st4" d="M55,128.1h-16V0h16v128ZM63,128.1h-4V0h4v128ZM84.2,59.5l57.3,68.5h-33.5l-39-49.4-1-1.5L122,0h4l-41.8,59.4Z"></path><path class="st4" d="M544,0v128h-4V0h4ZM564,46.9c6-7.4,14.3-11.9,23.5-11.9,18.5,0,33.5,18.6,33.5,41.5v73c0,12,8.2,12,13.4,13.6,7.2,2.3,11.7,8.2,10.4,13.1v.3c-1.7,5-8.9,7.1-16.1,4.7-6.3-2-10.5-6.7-10.6-11.2v-69.5c0-11-1.1-19.2-3.8-25.5-4.7-10.8-13.3-18-23.2-18-14.7,0-26.6,16-27,36h0v35h-16V0h16v46.9Z"></path><path class="st3" d="M678.1,35c23.6,0,35.5,13.1,35.5,31.7v47.1c0,4.8,2.1,7.1,5.4,7.1s3.8-.6,5.9-2.7v1.3c-3.3,5.5-8.9,8.7-17.1,8.7s-16.5-4.4-17.8-14.9c-4.4,7.9-13.6,14.9-28.4,14.9s-30.8-10.8-30.8-27.5,14.2-29.9,32.8-29.9,22,6.3,26.3,13.6v-19.1c0-1.3,0-2.6-.1-3.8v-1.2h-.1c-1.5-14-8.6-20.8-21.6-21.4-6,0-12.2,2.3-15.2,4.1v-1.8c6.5-3.9,13.9-6,25.3-6ZM668.6,75.8c-12.4,0-21.3,6.6-21.3,23.6s7.5,24.7,20.5,24.7,18.2-3.8,22.1-12.8c0-.5,0-1,0-1.6v-10.7c0,0,0-3.8,0-5.1v-7.1c-3.8-8-11.7-11-21.3-11Z"></path></svg></div>
   <div class="spacer"></div>
+  <h1>Håndbok for<br>administrasjonen</h1>
+  <p class="sub">Brannliste · andakt · gjester · kjøkken · internat · varsler</p>
   <div class="qrrow">
-    <div class="kort"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 45" shape-rendering="crispEdges"><path stroke="#1e3a5f" d="M4 4.5h7m3 0h5m2 0h1m2 0h2m4 0h1m3 0h7M4 5.5h1m5 0h1m11 0h1m6 0h2m3 0h1m5 0h1M4 6.5h1m1 0h3m1 0h1m1 0h6m4 0h4m3 0h2m3 0h1m1 0h3m1 0h1M4 7.5h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h2m1 0h4m1 0h3m1 0h1m1 0h2m1 0h1m1 0h3m1 0h1M4 8.5h1m1 0h3m1 0h1m4 0h1m2 0h1m5 0h2m1 0h1m2 0h1m3 0h1m1 0h3m1 0h1M4 9.5h1m5 0h1m2 0h2m1 0h1m2 0h3m1 0h1m2 0h1m1 0h1m5 0h1m5 0h1M4 10.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M13 11.5h1m1 0h1m1 0h2m3 0h3m1 0h1m2 0h1m1 0h2M7 12.5h2m1 0h2m1 0h2m1 0h3m3 0h2m3 0h3m2 0h1m4 0h2M6 13.5h1m4 0h1m1 0h1m1 0h1m2 0h1m1 0h1m1 0h1m2 0h1m3 0h1m3 0h2m1 0h2M4 14.5h1m2 0h1m1 0h4m1 0h2m1 0h4m1 0h5m2 0h1m3 0h4m1 0h3M4 15.5h1m1 0h2m1 0h1m1 0h2m1 0h2m4 0h1m3 0h4m2 0h2m1 0h2m2 0h2m1 0h1M6 16.5h2m2 0h1m6 0h2m1 0h1m1 0h1m3 0h1m5 0h1m1 0h1m2 0h1m2 0h1M4 17.5h3m1 0h1m5 0h1m1 0h1m1 0h1m2 0h3m1 0h2m3 0h4m2 0h1m1 0h2M4 18.5h3m1 0h3m1 0h3m1 0h2m1 0h2m1 0h1m1 0h1m2 0h1m1 0h4m1 0h1m2 0h4M4 19.5h2m3 0h1m6 0h1m2 0h5m3 0h2m1 0h3m1 0h1m2 0h4M7 20.5h4m1 0h2m1 0h1m1 0h1m1 0h3m1 0h5m1 0h1m1 0h1m1 0h3m2 0h1m1 0h1M4 21.5h6m1 0h2m1 0h2m4 0h2m5 0h2m2 0h1m1 0h1m1 0h1m1 0h3M6 22.5h2m2 0h6m1 0h2m1 0h1m1 0h4m4 0h2m1 0h5m2 0h1M4 23.5h4m3 0h1m1 0h1m1 0h2m1 0h2m2 0h1m1 0h1m1 0h2m1 0h5m1 0h3m1 0h1M4 24.5h4m2 0h4m1 0h2m2 0h2m1 0h3m3 0h1m1 0h1m1 0h3m1 0h2m2 0h1M4 25.5h2m2 0h1m2 0h2m3 0h1m1 0h2m1 0h2m2 0h1m1 0h1m1 0h1m1 0h3m1 0h3M4 26.5h1m2 0h2m1 0h1m4 0h5m3 0h2m1 0h1m2 0h1m1 0h1m4 0h1m1 0h1m1 0h1M5 27.5h1m2 0h1m2 0h2m1 0h3m3 0h2m3 0h5m1 0h3m1 0h1m1 0h3M4 28.5h3m1 0h5m2 0h3m4 0h3m1 0h1m1 0h2m5 0h3m1 0h1M4 29.5h1m2 0h2m2 0h1m1 0h2m1 0h1m2 0h2m1 0h1m6 0h2m3 0h1m2 0h2M4 30.5h5m1 0h1m1 0h1m1 0h1m1 0h3m1 0h4m3 0h5m2 0h4m1 0h2M4 31.5h1m2 0h1m1 0h1m1 0h1m7 0h1m1 0h2m1 0h1m1 0h2m4 0h2m1 0h1m2 0h1M4 32.5h1m2 0h2m1 0h2m2 0h2m2 0h1m9 0h2m1 0h7M12 33.5h1m1 0h3m2 0h6m4 0h1m1 0h2m3 0h4M4 34.5h7m1 0h2m1 0h1m1 0h1m2 0h1m1 0h1m1 0h2m1 0h1m1 0h2m1 0h1m1 0h1m1 0h3m1 0h1M4 35.5h1m5 0h1m2 0h1m1 0h4m1 0h2m2 0h2m1 0h3m1 0h2m3 0h2m2 0h1M4 36.5h1m1 0h3m1 0h1m1 0h3m1 0h1m3 0h5m1 0h1m3 0h7m2 0h1M4 37.5h1m1 0h3m1 0h1m1 0h1m5 0h2m1 0h1m4 0h1m1 0h1m1 0h1m1 0h1m1 0h1m3 0h1M4 38.5h1m1 0h3m1 0h1m2 0h2m2 0h1m2 0h6m1 0h1m7 0h2m2 0h2M4 39.5h1m5 0h1m7 0h1m1 0h1m3 0h5m1 0h1m6 0h4M4 40.5h7m2 0h3m1 0h1m2 0h2m2 0h2m1 0h1m4 0h2m2 0h1m3 0h1"/></svg></div>
+    <div class="kort"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 45" shape-rendering="crispEdges"><path stroke="#32021f" d="M4 4.5h7m3 0h5m2 0h1m2 0h2m4 0h1m3 0h7M4 5.5h1m5 0h1m11 0h1m6 0h2m3 0h1m5 0h1M4 6.5h1m1 0h3m1 0h1m1 0h6m4 0h4m3 0h2m3 0h1m1 0h3m1 0h1M4 7.5h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h2m1 0h4m1 0h3m1 0h1m1 0h2m1 0h1m1 0h3m1 0h1M4 8.5h1m1 0h3m1 0h1m4 0h1m2 0h1m5 0h2m1 0h1m2 0h1m3 0h1m1 0h3m1 0h1M4 9.5h1m5 0h1m2 0h2m1 0h1m2 0h3m1 0h1m2 0h1m1 0h1m5 0h1m5 0h1M4 10.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M13 11.5h1m1 0h1m1 0h2m3 0h3m1 0h1m2 0h1m1 0h2M7 12.5h2m1 0h2m1 0h2m1 0h3m3 0h2m3 0h3m2 0h1m4 0h2M6 13.5h1m4 0h1m1 0h1m1 0h1m2 0h1m1 0h1m1 0h1m2 0h1m3 0h1m3 0h2m1 0h2M4 14.5h1m2 0h1m1 0h4m1 0h2m1 0h4m1 0h5m2 0h1m3 0h4m1 0h3M4 15.5h1m1 0h2m1 0h1m1 0h2m1 0h2m4 0h1m3 0h4m2 0h2m1 0h2m2 0h2m1 0h1M6 16.5h2m2 0h1m6 0h2m1 0h1m1 0h1m3 0h1m5 0h1m1 0h1m2 0h1m2 0h1M4 17.5h3m1 0h1m5 0h1m1 0h1m1 0h1m2 0h3m1 0h2m3 0h4m2 0h1m1 0h2M4 18.5h3m1 0h3m1 0h3m1 0h2m1 0h2m1 0h1m1 0h1m2 0h1m1 0h4m1 0h1m2 0h4M4 19.5h2m3 0h1m6 0h1m2 0h5m3 0h2m1 0h3m1 0h1m2 0h4M7 20.5h4m1 0h2m1 0h1m1 0h1m1 0h3m1 0h5m1 0h1m1 0h1m1 0h3m2 0h1m1 0h1M4 21.5h6m1 0h2m1 0h2m4 0h2m5 0h2m2 0h1m1 0h1m1 0h1m1 0h3M6 22.5h2m2 0h6m1 0h2m1 0h1m1 0h4m4 0h2m1 0h5m2 0h1M4 23.5h4m3 0h1m1 0h1m1 0h2m1 0h2m2 0h1m1 0h1m1 0h2m1 0h5m1 0h3m1 0h1M4 24.5h4m2 0h4m1 0h2m2 0h2m1 0h3m3 0h1m1 0h1m1 0h3m1 0h2m2 0h1M4 25.5h2m2 0h1m2 0h2m3 0h1m1 0h2m1 0h2m2 0h1m1 0h1m1 0h1m1 0h3m1 0h3M4 26.5h1m2 0h2m1 0h1m4 0h5m3 0h2m1 0h1m2 0h1m1 0h1m4 0h1m1 0h1m1 0h1M5 27.5h1m2 0h1m2 0h2m1 0h3m3 0h2m3 0h5m1 0h3m1 0h1m1 0h3M4 28.5h3m1 0h5m2 0h3m4 0h3m1 0h1m1 0h2m5 0h3m1 0h1M4 29.5h1m2 0h2m2 0h1m1 0h2m1 0h1m2 0h2m1 0h1m6 0h2m3 0h1m2 0h2M4 30.5h5m1 0h1m1 0h1m1 0h1m1 0h3m1 0h4m3 0h5m2 0h4m1 0h2M4 31.5h1m2 0h1m1 0h1m1 0h1m7 0h1m1 0h2m1 0h1m1 0h2m4 0h2m1 0h1m2 0h1M4 32.5h1m2 0h2m1 0h2m2 0h2m2 0h1m9 0h2m1 0h7M12 33.5h1m1 0h3m2 0h6m4 0h1m1 0h2m3 0h4M4 34.5h7m1 0h2m1 0h1m1 0h1m2 0h1m1 0h1m1 0h2m1 0h1m1 0h2m1 0h1m1 0h1m1 0h3m1 0h1M4 35.5h1m5 0h1m2 0h1m1 0h4m1 0h2m2 0h2m1 0h3m1 0h2m3 0h2m2 0h1M4 36.5h1m1 0h3m1 0h1m1 0h3m1 0h1m3 0h5m1 0h1m3 0h7m2 0h1M4 37.5h1m1 0h3m1 0h1m1 0h1m5 0h2m1 0h1m4 0h1m1 0h1m1 0h1m1 0h1m1 0h1m3 0h1M4 38.5h1m1 0h3m1 0h1m2 0h2m2 0h1m2 0h6m1 0h1m7 0h2m2 0h2M4 39.5h1m5 0h1m7 0h1m1 0h1m3 0h5m1 0h1m6 0h4M4 40.5h7m2 0h3m1 0h1m2 0h2m2 0h2m1 0h1m4 0h2m2 0h1m3 0h1"/></svg></div>
     <div class="tekst">Skann for å laste ned appen
       <span>elevapp.online/distribusjon · samme app for elever og vakter – logg inn med adminkontoen for vaktappen</span>
     </div>
   </div>
   <div class="foot">
     <span>Alle sidene i admin, forklart – med rutinene rundt</span>
-    <span>Versjon 1.5</span>
+    <span>Versjon 1.6</span>
   </div>
 </div>
 
 <!-- ═══════════════ INNHOLD ═══════════════ -->
 <section class="cont">
-  <h2><span class="num">&nbsp;</span>Innhold</h2>
+  <h2>Innhold</h2>
   <p class="lead">Denne håndboken dekker adminsiden – nettsiden ansatte bruker. Elevenes side av systemet er beskrevet i <em>brukermanualen for elever</em>. Er du ny, les kapittel 1–3 og 14 først.</p>
   <div class="toc">
     <div class="row"><span class="n">1</span><span class="d"><span class="t">Kom i gang</span> <span class="desc">– tilgang, innlogging, sidemenyen</span></span></div>
@@ -278,15 +204,15 @@
   </ul>
 
   <div class="box warn">
-    <span class="h">⚠ Handlinger som ikke kan angres</span>
+    <span class="h">Handlinger som ikke kan angres</span>
     <p>Fire steder i admin sletter data for godt: <strong>slette bruker</strong>, <strong>slette uke fra andaktsarkivet</strong>, <strong>nullstille øvekonkurransen</strong> og <strong>«Kjør sletting nå»</strong> under Innstillinger. Alle spør først – les spørsmålet før du bekrefter.</p>
   </div>
 </section>
 
 <!-- ═══════════════ 1 KOM I GANG ═══════════════ -->
 <section>
-  <h2><span class="num">1</span>Kom i gang</h2>
-  <p class="lead">Adminsiden er bare for ansatte. Elever kommer ikke inn – logger en elevkonto seg på, blir den avvist med beskjed om at appen er for elever.</p>
+  <h2><span class="num">Kapittel 1</span>Kom i gang</h2>
+  <p class="lead">Adminsiden er bare for ansatte. Elever kommer ikke inn – logger en elevkonto seg på, blir den avvist med beskjed om at kontoen ikke har administrator-tilgang.</p>
 
   <h3>1.1 Åpne adminsiden</h3>
   <ol class="steps">
@@ -303,13 +229,17 @@
 
   <h3>1.2 Sidemenyen</h3>
   <div class="side">
-    <span class="on">Dashboard</span><span>Elever</span><span>Administratorer</span><span>Brannliste</span><span>Gjester</span><span>Andakt / QR</span><span>Kjøkken</span><span>Internat</span><span>Øvekonkurranse</span><span>Varsler</span><span>Innstillinger</span>
+    <span class="on">Dashboard</span><hr>
+    <span><i class="prikk" style="background:var(--coral)"></i>Brannliste</span><span><i class="prikk" style="background:var(--blue)"></i>Andakt / QR</span><span><i class="prikk" style="background:var(--yellow)"></i>Kjøkken</span><span><i class="prikk" style="background:var(--coral)"></i>Gjester</span><hr>
+    <span><i class="prikk" style="background:var(--green-dot)"></i>Internat</span><span><i class="prikk" style="background:var(--blue)"></i>Øvekonkurranse</span><hr>
+    <span>Elever</span><span>Administratorer</span><span>Varsler</span><span>Håndbøker</span><span>Innstillinger</span>
   </div>
+  <p>Det dere bruker hver dag ligger øverst. Fargeprikkene er de samme som i elevappen: korall for brannliste, blått for andakt, gult for mat og grønt for internat.</p>
   <p>Nederst i menyen står navnet ditt og en knapp for å logge ut. Kommer det inn en besøksforespørsel fra en elev, får <strong>Gjester</strong> et rødt tall i menyen.</p>
   <p class="note">Andaktsarkivet har ingen egen menyoppføring – det nås fra Andakt-siden. Storskjermvisningen åpnes i et eget vindu.</p>
   <p class="note">For superbrukere er <strong>Internat</strong> en nedtrekksmeny med to sider: <strong>Internattjenester</strong> (vasken) og <strong>Prikkesystem</strong>. Vanlige administratorer har bare internattjenestene, og ser «Internat» som en vanlig lenke.</p>
 
-  <h3>1.3 Kontoer og sikkerhet</h3>
+  <h3 style="clear:both;page-break-before:always;margin-top:0">1.3 Kontoer og sikkerhet</h3>
   <ul>
     <li>Innloggingen varer i <strong>12 timer</strong>, deretter må du logge inn på nytt.</li>
     <li>Passord lagres aldri i klartekst – heller ikke ditt. Ingen, heller ikke en annen administrator, kan lese passordet ditt; de kan bare sette et nytt.</li>
@@ -320,21 +250,21 @@
 
 <!-- ═══════════════ 2 DASHBOARD ═══════════════ -->
 <section>
-  <h2><span class="num">2</span>Dashboard</h2>
+  <h2><span class="num">Kapittel 2</span>Dashboard</h2>
   <p class="lead">Forsiden er dagens status. Den svarer på tre spørsmål: hvem er i bygget i natt, hvem var på andakten, og hvor mange kontoer er i bruk.</p>
 
   <h3>2.1 De tre nøkkeltallene</h3>
   <table>
-    <thead>    <tr><th style="width:30%">Kort</th><th>Hva det viser</th></tr></thead>
+    <thead>    <tr><th style="width:30%">Tall</th><th>Hva det viser</th></tr></thead>
     <tbody>
-    <tr><td class="k">🔥 På skolen i natt</td><td>Antall registrerte av totalt, med en fremdriftsstripe. Under står <strong>hvor mange som mangler</strong> og hvor mange som har meldt seg borte.</td></tr>
-    <tr><td class="k">📖 Andakt i dag</td><td>Antall til stede, antall fravær, og hvor mange elever det er totalt.</td></tr>
-    <tr><td class="k">👥 Aktive brukere</td><td>Antall aktive elevkontoer, og hvor mange som er deaktivert.</td></tr>
+    <tr><td class="k">På skolen i natt</td><td>Antall registrerte av totalt. Under står <strong>hvor mange som mangler</strong> og hvor mange som har meldt seg borte.</td></tr>
+    <tr><td class="k">Andakt i dag</td><td>Antall til stede, antall fravær, og hvor mange elever det er totalt.</td></tr>
+    <tr><td class="k">Aktive brukere</td><td>Antall aktive elevkontoer, og hvor mange som er deaktivert.</td></tr>
     </tbody>
   </table>
 
   <h3>2.2 «Ikke registrert på brannlisten i kveld»</h3>
-  <p>Under nøkkeltallene ligger listen som betyr noe om kvelden: elevene som verken har krysset seg til stede eller meldt seg borte, med internat og romnummer. Er alle registrert, står det <em>«Alle elever er registrert 🎉»</em> i grønt.</p>
+  <p>Under nøkkeltallene ligger listen som betyr noe om kvelden: elevene som verken har krysset seg til stede eller meldt seg borte, med internat og romnummer. Er alle registrert, står det <em>«Alle elever er registrert»</em> i grønt.</p>
   <p class="note">Listen er ikke klikkbar – gå til <strong>Brannliste</strong> for å sette status manuelt.</p>
 
   <h3>2.3 Varsel om gjester</h3>
@@ -346,7 +276,7 @@
 
 <!-- ═══════════════ 3 ELEVER ═══════════════ -->
 <section>
-  <h2><span class="num">3</span>Elever</h2>
+  <h2><span class="num">Kapittel 3</span>Elever</h2>
   <p class="lead">Alle elevkontoer opprettes her. Det finnes ingen selvregistrering – en elev kan ikke lage seg konto selv.</p>
 
   <h3>3.1 Listen</h3>
@@ -368,7 +298,7 @@
   </ol>
 
   <div class="box warn">
-    <span class="h">⚠ Brukernavnet kan ikke endres etterpå</span>
+    <span class="h">Brukernavnet kan ikke endres etterpå</span>
     <p>Ved redigering er brukernavnfeltet låst. Skal en elev ha nytt brukernavn, må kontoen opprettes på nytt – og da mister du historikken. Sjekk stavemåten før du oppretter.</p>
   </div>
 
@@ -489,7 +419,7 @@
 
 <!-- ═══════════════ 4 ADMINISTRATORER ═══════════════ -->
 <section>
-  <h2><span class="num">4</span>Administratorer</h2>
+  <h2><span class="num">Kapittel 4</span>Administratorer</h2>
   <p class="lead">Ansattkontoer. Samme liste som for elever, men uten klasse, internat og instrument. Administratorer finnes i to nivåer: <strong>superbruker</strong> og vanlig.</p>
 
   <h3>4.1 Superbruker eller vanlig administrator</h3>
@@ -543,7 +473,7 @@
 
 <!-- ═══════════════ 5 BRANNLISTE ═══════════════ -->
 <section>
-  <h2><span class="num">5</span>Brannliste</h2>
+  <h2><span class="num"><i class="prikk" style="background:var(--coral)"></i>Kapittel 5</span>Brannliste</h2>
   <p class="lead">Kveldens oversikt, sortert på internat. Dette er siden brannvakten går etter – og den eneste siden der du kan overstyre elevenes egne registreringer.</p>
 
   <h3>5.1 Slik leser du siden</h3>
@@ -558,23 +488,23 @@
   <table>
     <thead>    <tr><th style="width:24%">Farge</th><th>Betyr</th></tr></thead>
     <tbody>
-    <tr><td class="k">🟢 Grønn</td><td>Krysset seg til stede.</td></tr>
-    <tr><td class="k">🔵 Mørkeblå</td><td>Meldt seg borte i natt.</td></tr>
-    <tr><td class="k">🔴 Rød</td><td>Ikke registrert. Raden har lys rød bakgrunn.</td></tr>
-    <tr><td class="k">🟡 Gul rad</td><td>En gjest – merket «Gjest hos <em>elevnavn</em>» med rom.</td></tr>
-    <tr><td class="k">⚪ Grå rad</td><td>En hjemmeboer. Disse står i et eget, nedtonet kort <strong>nederst</strong> på siden – ikke i internatene, og ikke med i tellerne.</td></tr>
+    <tr><td class="k"><span class="status" style="color:var(--green)"><span style="color:var(--ink)">Grønn</span></span></td><td>Krysset seg til stede.</td></tr>
+    <tr><td class="k"><span class="status" style="color:var(--plum)"><span style="color:var(--ink)">Plomme</span></span></td><td>Meldt seg borte i natt.</td></tr>
+    <tr><td class="k"><span class="status" style="color:var(--redink)"><span style="color:var(--ink)">Rød</span></span></td><td>Ikke registrert. Raden har lys rød bakgrunn.</td></tr>
+    <tr><td class="k">Gul rad</td><td>En gjest – merket «Gjest hos <em>elevnavn</em>» med rom.</td></tr>
+    <tr><td class="k">Grå rad</td><td>En hjemmeboer. Disse står i et eget, nedtonet kort <strong>nederst</strong> på siden – ikke i internatene, og ikke med i tellerne.</td></tr>
     </tbody>
   </table>
 
   <h3>5.2 Sette status manuelt</h3>
-  <p>Hver elevrad har tre store knapper til høyre:</p>
+  <p>Hver elevrad har fire store knapper til høyre. Den som gjelder nå, er fylt med farge – de andre er hvite:</p>
   <table>
     <thead>    <tr><th style="width:24%">Knapp</th><th>Setter eleven til</th></tr></thead>
     <tbody>
-    <tr><td class="k">✓ grønn</td><td>Til stede. Hold pekeren over knappen for å se klokkeslettet eleven eventuelt registrerte seg.</td></tr>
-    <tr><td class="k">🏠 blå</td><td>Borte i natt.</td></tr>
-    <tr><td class="k">✕ rød</td><td>Fjerner registreringen – eleven står som «ikke registrert» igjen.</td></tr>
-    <tr><td class="k">🕘 gul</td><td>Gir to valg: <strong>Utvid fristen</strong> – merker at eleven <strong>kommer etter fristen</strong>, med et klokkeslett eleven er ventet eller «Tidspunkt ukjent» (se boksen under) – eller <strong>Tildel prikker</strong> (10.6). Knappen er fylt gul når eleven alt har merket.</td></tr>
+    <tr><td class="k"><svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Hake</td><td>Til stede (grønn). Hold pekeren over knappen for å se klokkeslettet eleven eventuelt registrerte seg.</td></tr>
+    <tr><td class="k"><svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5"/><path d="M6 9v10.5h12V9"/></svg>Hus</td><td>Borte i natt (plomme).</td></tr>
+    <tr><td class="k"><svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/></svg>Kryss</td><td>Fjerner registreringen (rød) – eleven står som «ikke registrert» igjen.</td></tr>
+    <tr><td class="k"><svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Klokke</td><td>Gir to valg: <strong>Utvid fristen</strong> – merker at eleven <strong>kommer etter fristen</strong>, med et klokkeslett eleven er ventet eller «Tidspunkt ukjent» (se boksen under) – eller <strong>Tildel prikker</strong> (10.6). Knappen er fylt gul når eleven alt har merket.</td></tr>
     </tbody>
   </table>
   <div class="box">
@@ -616,7 +546,7 @@
     <p>Hvert trykk på «Til stede» skriver rett i brannlisten. Tar noen en runde «bare for å prøve funksjonen», blir elever som ennå ikke har registrert seg selv stående som til stede fordi noen trykket – ikke fordi elevene selv har registrert seg. Da er lista verdiløs akkurat den natten den trengs.</p>
     <p>Appen spør derfor om bekreftelse før oppropet starter. Skal dere øve på funksjonen, gjør det utenom kveldens innsjekk, og rydd opp etterpå med «Fjern»-knappen på radene.</p>
   </div>
-  <p><strong>Varslingssenter.</strong> Fanen «Varsler» i appen viser varslene vakten har fått – uleste med farget kant og et tall på fanen. Et push-varsel er flyktig: det kan komme mens telefonen ligger i lommen, bli sveipet bort, eller ha gått ut før vakten rakk å skanne koden. Her blir de liggende. Varselet lagres også når utsendingen feiler eller vakten ikke har appen installert, så et varsel som aldri nådde låseskjermen finnes likevel. Både vaktvarselet og beskjeder sendt med «Send til alle» havner der.</p>
+  <p><strong>Varslingssenter.</strong> Fanen «Varsler» i appen viser varslene vakten har fått – uleste med en prikk ved siden av og et tall på fanen. Et push-varsel er flyktig: det kan komme mens telefonen ligger i lommen, bli sveipet bort, eller ha gått ut før vakten rakk å skanne koden. Her blir de liggende. Varselet lagres også når utsendingen feiler eller vakten ikke har appen installert, så et varsel som aldri nådde låseskjermen finnes likevel. Både vaktvarselet og beskjeder sendt med «Send til alle» havner der.</p>
   <p><strong>Siden starter tom når vakten begynner</strong>, regnet fra klokkeslettet koden ble skannet. Gårsdagens varsler er ikke vaktens problem i kveld, og en side som allerede er full gjør at kveldens ene viktige beskjed drukner. De eldre er ikke borte – de ligger under «Tidligere vakter» nederst, og blir liggende i 30 dager (13.4).</p>
   <p class="note">Varselet om hvem som mangler etter stengetid slås på under Varsler (12.3).</p>
 
@@ -628,7 +558,7 @@
 
 <!-- ═══════════════ 6 GJESTER ═══════════════ -->
 <section>
-  <h2><span class="num">6</span>Gjester</h2>
+  <h2><span class="num"><i class="prikk" style="background:var(--coral)"></i>Kapittel 6</span>Gjester</h2>
   <p class="lead">Gjester som overnatter skal stå på brannlisten. Siden har to deler: forespørsler fra elever som venter på svar, og gjester dere legger inn selv.</p>
 
   <h3>6.1 Godkjenne en forespørsel</h3>
@@ -648,7 +578,7 @@
     <li><span class="st">Første natt og siste natt → «Legg til gjest»</span></li>
   </ol>
   <div class="box warn">
-    <span class="h">🌙 Datoene er netter, ikke dager</span>
+    <span class="h">Datoene er netter, ikke dager</span>
     <p>«Siste natt» er den siste natten gjesten faktisk sover på internatet – gjesten reiser <strong>morgenen etter</strong>. Velger du samme dato i begge felt, er det ett døgn (én natt).</p>
   </div>
 
@@ -661,7 +591,7 @@
 
 <!-- ═══════════════ 7 ANDAKT / QR ═══════════════ -->
 <section>
-  <h2><span class="num">7</span>Andakt / QR</h2>
+  <h2><span class="num"><i class="prikk" style="background:var(--blue)"></i>Kapittel 7</span>Andakt / QR</h2>
   <p class="lead">Her styrer dere QR-koden elevene skanner, og følger oppmøtet i sanntid. Siden oppdaterer seg selv hvert femte sekund – du trenger ikke laste den på nytt.</p>
 
   <h3>7.1 QR-kortet</h3>
@@ -678,7 +608,7 @@
   <p>Koden bytter seg selv ut med noen sekunders mellomrom, så et avfotografert skjermbilde slutter å virke. Knappen <strong>«Ugyldiggjør koder nå»</strong> nullstiller alle koder umiddelbart – bruk den hvis dere mistenker at noen deler et bilde av skjermen.</p>
 
   <h3>7.2 Storskjerm</h3>
-  <p><strong>«Åpne storskjerm»</strong> gir en ren visning til projektor eller TV: skolens navn, dato, en stor QR-kode og teksten «Skann koden for å registrere oppmøte». Den oppdaterer seg selv, og viser «QR-koden vises snart» / «Andakten er over» / «Ingen andakt i dag» utenom vinduet. Trykk <strong>Lukk</strong> oppe til høyre for å gå tilbake.</p>
+  <p><strong>«Åpne storskjerm»</strong> gir en ren visning til projektor eller TV: skolens logo, dato, en stor QR-kode og teksten «Skann koden for å registrere oppmøte». Den oppdaterer seg selv, og viser «QR-koden vises snart» / «Andakten er over» / «Ingen andakt i dag» utenom vinduet. Trykk <strong>Lukk</strong> oppe til høyre for å gå tilbake.</p>
   <div class="box tip">
     <span class="h">Rutine som funker</span>
     <p>Åpne storskjermen i et eget nettleservindu på maskinen som styrer projektoren, og la den stå. Den henter ny kode av seg selv hver dag – ingen trenger å gjøre noe før andakten.</p>
@@ -686,13 +616,13 @@
 
   <h3>7.3 Oppmøtelisten</h3>
   <p>Til høyre ligger to faner: <strong>Til stede</strong> og <strong>Ikke møtt</strong>, med antall i hver. Til stede-listen viser klokkeslett, og «For sent ·» foran tiden for dem som kom etter fristen.</p>
-  <p>Hver rad har tre knapper, akkurat som på brannlisten:</p>
+  <p>Hver rad har tre knapper, og den som gjelder nå er fylt med farge:</p>
   <table>
     <thead>    <tr><th style="width:24%">Knapp</th><th>Setter eleven til</th></tr></thead>
     <tbody>
-    <tr><td class="k">✓ grønn</td><td>Til stede.</td></tr>
-    <tr><td class="k">! gul</td><td>For sent.</td></tr>
-    <tr><td class="k">✕ rød</td><td>Fjerner registreringen – eleven står som fravær.</td></tr>
+    <tr><td class="k"><svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Hake</td><td>Til stede (grønn).</td></tr>
+    <tr><td class="k"><svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.8v5"/><path d="M12 16h.01"/></svg>Utropstegn</td><td>For sent (gul).</td></tr>
+    <tr><td class="k"><svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/></svg>Kryss</td><td>Fjerner registreringen (rød) – eleven står som fravær.</td></tr>
     </tbody>
   </table>
   <p class="note">Bruk dette for eleven som glemte telefonen, eller som satt der uten å rekke å skanne. Endringen slår inn i ukesrapporten med én gang.</p>
@@ -704,7 +634,7 @@
 
 <!-- ═══════════════ 8 ANDAKTSARKIV ═══════════════ -->
 <section>
-  <h2><span class="num">8</span>Andaktsarkiv</h2>
+  <h2><span class="num"><i class="prikk" style="background:var(--blue)"></i>Kapittel 8</span>Andaktsarkiv</h2>
   <p class="lead">Så snart en uke er over, fryses rapporten over hvem som var borte og hvem som kom for sent. Arkivet nås fra knappen <strong>«Arkivet»</strong> på Andakt-siden.</p>
 
   <h3>8.1 Hvorfor rapportene fryses</h3>
@@ -718,7 +648,7 @@
   </ul>
 
   <div class="box stop">
-    <span class="h">⚠ Å slette en uke sletter også registreringene</span>
+    <span class="h">Å slette en uke sletter også registreringene</span>
     <p>Registreringene uken bygger på fjernes i samme operasjon – ellers ville uken kommet rett tilbake i arkivet neste gang det fylles på. Det er altså en <strong>endelig</strong> sletting av andaktsdataene for den uken. Funksjonen er ment for testuker fra før appen ble tatt i bruk.</p>
   </div>
 
@@ -735,7 +665,7 @@
 
 <!-- ═══════════════ 9 KJØKKEN ═══════════════ -->
 <section>
-  <h2><span class="num">9</span>Kjøkken</h2>
+  <h2><span class="num"><i class="prikk" style="background:var(--yellow)"></i>Kapittel 9</span>Kjøkken</h2>
   <p class="lead">Siden samler tre ting: hvor mange som spiser i dag, hvem som har kjøkkentjeneste, og ukemenyen elevene ser i appen.</p>
 
   <h3>9.1 Dagens middagstall</h3>
@@ -780,7 +710,7 @@
   <ol class="steps">
     <li><span class="st">Gi menyen en tittel</span> For eksempel «Uke 29».</li>
     <li><span class="st">Last opp PDF-en</span> Eller trykk «+ Legg til uten PDF» og skriv inn dagene selv.</li>
-    <li><span class="st">Vent på tolkningen</span> Statusen går fra <em>Tolker…</em> til <em>Tolket ✓</em>. Feiler den, står det «Tolkning feilet» – da kan du legge inn dagene manuelt.</li>
+    <li><span class="st">Vent på tolkningen</span> Statusen går fra <em>Tolker…</em> til <em>Tolket</em>. Feiler den, står det «Tolkning feilet» – da kan du legge inn dagene manuelt.</li>
     <li><span class="st">Kontrollér mot PDF-en</span> Tolkningen gjøres av OpenAI, og siden minner deg på å sjekke den. Trykk <strong>Rediger</strong> for å rette dager, retter, merknader og internatvakt.</li>
   </ol>
   <p>Elevene ser dagens rett på hjemskjermen, hele uken under «Middag», og kan åpne den opprinnelige PDF-en. Internatvaktene vises både på hjemskjermen og på brannlisteskjermen i appen.</p>
@@ -788,7 +718,7 @@
 
 <!-- ═══════════════ 10 INTERNAT ═══════════════ -->
 <section>
-  <h2><span class="num">10</span>Internat</h2>
+  <h2><span class="num"><i class="prikk" style="background:var(--green-dot)"></i>Kapittel 10</span>Internat</h2>
   <p class="lead">Internatvasken fungerer som kjøkkentjenesten – samme ukevisning, samme import – men i tillegg har den <strong>oppgaver</strong> og <strong>signaturer</strong>. Superbrukere finner også <strong>Prikkesystem</strong> her (10.5–10.9).</p>
   <p class="note">Superbrukere velger side i nedtrekksmenyen under Internat: <strong>Internattjenester</strong> (10.1–10.4) eller <strong>Prikkesystem</strong>.</p>
 
@@ -843,7 +773,7 @@
   <table>
     <thead>    <tr><th style="width:26%">Det du ser</th><th>Hva du kan gjøre</th></tr></thead>
     <tbody>
-    <tr><td class="k"><span class="pill green">✓ Signert …</span></td><td>Hold pekeren over for å se hvem, når og hvordan. <strong>«Angre»</strong> fjerner signaturen.</td></tr>
+    <tr><td class="k"><span class="pill green">Signert …</span></td><td>Hold pekeren over for å se hvem, når og hvordan. <strong>«Angre»</strong> fjerner signaturen.</td></tr>
     <tr><td class="k"><span class="pill grey">Ikke signert</span></td><td><strong>«Signer»</strong> signerer på vegne av eleven – for eleven uten telefon, eller som glemte det. Ditt navn lagres på signaturen.</td></tr>
     </tbody>
   </table>
@@ -891,7 +821,7 @@
   <p><strong>Se historikk</strong> åpner et vindu med elevens gjeldende prikker øverst. Hver linje viser antall, hendelse, begrunnelse, <strong>«Tildelt av»</strong> og dato. Elever ser aldri hvem som ga prikkene – det gjør bare superbrukere.</p>
   <ul>
     <li><strong>Endre</strong> – bytt hendelse, antall eller begrunnelse. Du kan skrive hvorfor den endres; det havner bare i loggen.</li>
-    <li><strong>🗑</strong> – slett én tildeling som ble feil. Du kan skrive en grunn.</li>
+    <li><strong>Søppelbøtta</strong> – slett én tildeling som ble feil. Du kan skrive en grunn.</li>
   </ul>
   <p>Under prikkene ligger <strong>endringsloggen</strong>: alt som er gitt, endret, slettet og nullstilt, med hvem som gjorde det og når. For endringer står det hva som ble endret, f.eks. «Prikker: 2 → 1».</p>
 
@@ -924,7 +854,7 @@
 
 <!-- ═══════════════ 11 ØVEKONKURRANSE ═══════════════ -->
 <section>
-  <h2><span class="num">11</span>Øvekonkurranse</h2>
+  <h2><span class="num"><i class="prikk" style="background:var(--blue)"></i>Kapittel 11</span>Øvekonkurranse</h2>
   <p class="lead">Elevene konkurrerer om å øve mest på hovedinstrumentet i en avgrenset periode. Hele konkurransen styres herfra – og den er usynlig i elevappen til dere åpner den.</p>
 
   <h3>11.1 Sette opp konkurransen</h3>
@@ -940,7 +870,7 @@
 
   <div class="box ok">
     <span class="h">Datoene styrer hva elevene i det hele tatt ser</span>
-    <p>Er dagen i dag <strong>utenfor</strong> perioden – eller er ingen periode satt opp, eller konkurransen deaktivert (se 11.3) – dukker øvekonkurransen ikke opp i elevappen i det hele tatt. Kortet er borte fra hjemskjermen, og det finnes ingen annen vei inn til stoppeklokken. Dere trenger altså ikke gjøre noe for å rydde den bort når konkurransen er over: den forsvinner av seg selv dagen etter sluttdatoen.</p>
+    <p>Er dagen i dag <strong>utenfor</strong> perioden – eller er ingen periode satt opp, eller konkurransen deaktivert (se 11.3) – dukker øvekonkurransen ikke opp i elevappen i det hele tatt. Raden er borte fra hjemskjermen, og det finnes ingen annen vei inn til stoppeklokken. Dere trenger altså ikke gjøre noe for å rydde den bort når konkurransen er over: den forsvinner av seg selv dagen etter sluttdatoen.</p>
     <p>Serveren sjekker det samme en gang til når en økt startes og når den registreres, så en app som skulle finne på å spørre likevel, får nei.</p>
   </div>
 
@@ -950,7 +880,7 @@
     <thead>    <tr><th style="width:34%">Tilstand</th><th>Hva den betyr</th></tr></thead>
     <tbody>
     <tr><td class="k">Konkurransen er åpen</td><td>Datoen er innenfor perioden, og ingen har fryst. Kortet viser siste dag og hvor mange dager det er igjen.</td></tr>
-    <tr><td class="k">🧊 Konkurransen er fryst</td><td>Stanset manuelt. Kortet viser hvem som frøs den, og når.</td></tr>
+    <tr><td class="k">Konkurransen er fryst</td><td>Stanset manuelt. Kortet viser hvem som frøs den, og når.</td></tr>
     <tr><td class="k">Konkurransen er ikke i gang</td><td>Datoen er utenfor perioden. Frysing er fortsatt mulig, hvis dere vil at den skal holdes stengt selv om datoene senere blir endret.</td></tr>
     </tbody>
   </table>
@@ -960,10 +890,10 @@
     <p>Skal konkurransen avsluttes før tiden, eller settes på vent, er frysing det riktige verktøyet. Datoene bestemmer nemlig også <strong>hvilke økter som teller med i stillingen</strong> – flytter dere sluttdatoen bakover, forsvinner øktene etter den nye datoen ut av resultatet. Frysing rører verken perioden eller resultatene.</p>
   </div>
   <p><strong>«Lås opp»</strong> åpner igjen med én gang, uten bekreftelse. En økt som sto og gikk da dere frøs, kan registreres etterpå – så lenge det er innenfor det vanlige døgnet en økt får leve. Både frysing og opptining logges på serveren med hvem som gjorde det.</p>
-  <p class="note">Elevene ser konkurransen på hjemskjermen mens den er fryst, med teksten «Fryst av skolen – stillingen står stille». Den blir stående ut perioden med vilje: forsvant kortet, ville elevene trodd konkurransen var avlyst.</p>
+  <p class="note">Elevene ser konkurransen på hjemskjermen mens den er fryst, med teksten «Fryst av skolen – stillingen står stille». Den blir stående ut perioden med vilje: forsvant raden, ville elevene trodd konkurransen var avlyst.</p>
 
   <h3>11.3 Deaktivere konkurransen</h3>
-  <p>Øverst på siden ligger et kort som viser om konkurransen er aktivert, med knappen <strong>«Deaktiver»</strong>. En deaktivert konkurranse finnes ikke for elevene, <strong>selv om dagens dato er innenfor perioden</strong>: kortet er borte fra hjemskjermen, øveskjermen sier at ingen konkurranse er satt opp, og serveren nekter både å starte og å registrere økter. Datoene, innstillingene og resultatene blir liggende urørt, og stillingen vises fortsatt her i admin.</p>
+  <p>Øverst på siden ligger et kort som viser om konkurransen er aktivert, med knappen <strong>«Deaktiver»</strong>. En deaktivert konkurranse finnes ikke for elevene, <strong>selv om dagens dato er innenfor perioden</strong>: raden er borte fra hjemskjermen, øveskjermen sier at ingen konkurranse er satt opp, og serveren nekter både å starte og å registrere økter. Datoene, innstillingene og resultatene blir liggende urørt, og stillingen vises fortsatt her i admin.</p>
   <table>
     <thead>    <tr><th style="width:34%">Situasjon</th><th>Bruk</th></tr></thead>
     <tbody>
@@ -995,7 +925,7 @@
 
   <h3>11.6 Nullstille konkurransen</h3>
   <div class="box stop">
-    <span class="h">⚠ Sletter alle økter og alle bilder, for alle elever</span>
+    <span class="h">Sletter alle økter og alle bilder, for alle elever</span>
     <p>Knappen <strong>«Nullstill…»</strong> nederst på siden fjerner alle øveøkter og dokumentasjonsbilder. Perioden og innstillingene beholdes – det er resultatene som nullstilles. Bekreftelsen viser hvor mange økter og bilder som forsvinner, og krever at du skriver <strong>NULLSTILL</strong> for hånd. Handlingen logges på serveren med hvem som utførte den.</p>
   </div>
   <p class="note">Bruk den mellom to konkurranser, eller etter en testperiode – aldri midt i en pågående konkurranse.</p>
@@ -1003,7 +933,7 @@
 
 <!-- ═══════════════ 12 VARSLER ═══════════════ -->
 <section>
-  <h2><span class="num">12</span>Varsler</h2>
+  <h2><span class="num">Kapittel 12</span>Varsler</h2>
   <p class="lead">Push-varsler til telefonene. Tre automatiske, og én du skriver selv. Varslene når bare dem som har appen installert og har tillatt varsler.</p>
 
   <div class="box">
@@ -1043,19 +973,19 @@
     <li><span class="st">Trykk «Send til alle»</span></li>
   </ol>
   <div class="box warn">
-    <span class="h">⚠ Det finnes ingen angreknapp</span>
+    <span class="h">Det finnes ingen angreknapp</span>
     <p>Varselet går ut med én gang til alle som har appen – elevene, og ansatte som har den installert som brannvakt – og kan ikke trekkes tilbake. Les korrektur før du sender – og hold det til beskjeder som faktisk haster. Varsler som kommer for ofte, blir skrudd av av elevene, og da mister også brannliste-påminnelsen effekten sin.</p>
   </div>
 </section>
 
 <!-- ═══════════════ 13 INNSTILLINGER ═══════════════ -->
 <section>
-  <h2><span class="num">13</span>Innstillinger</h2>
+  <h2><span class="num">Kapittel 13</span>Innstillinger</h2>
   <p class="lead">Her settes fristene, tidsvinduene, e-postutsendingene, lagringstiden og prikkekategoriene. Alt lagres automatisk – det finnes ingen lagreknapp.</p>
   <div class="box">
     <span class="h">Banneret øverst sier om alt er lagret</span>
     <p>Avkrysninger og klokkeslett lagres med en gang de endres; tekst og tall et lite øyeblikk etter at du har sluttet å skrive. Banneret øverst på siden viser status:</p>
-    <p><span class="pill grey">Lagrer …</span> &nbsp;en endring er på vei &nbsp;·&nbsp; <span class="pill green">✓ Alle endringer er lagret</span> &nbsp;·&nbsp; <span class="pill red">Ikke lagret: …</span> &nbsp;en verdi ble avvist – meldingen sier hva som må rettes. Endringen er ikke lagret før banneret er grønt igjen.</p>
+    <p><span class="pill grey">Lagrer …</span> &nbsp;en endring er på vei &nbsp;·&nbsp; <span class="pill green">Alle endringer er lagret</span> &nbsp;·&nbsp; <span class="pill red">Ikke lagret: …</span> &nbsp;en verdi ble avvist – meldingen sier hva som må rettes. Endringen er ikke lagret før banneret er grønt igjen.</p>
   </div>
 
   <h3>13.1 Andakt</h3>
@@ -1162,7 +1092,7 @@
 
 <!-- ═══════════════ 14 RUTINER ═══════════════ -->
 <section>
-  <h2><span class="num">14</span>Rutiner gjennom året</h2>
+  <h2><span class="num">Kapittel 14</span>Rutiner gjennom året</h2>
   <p class="lead">Systemet gjør mesteparten selv. Dette er det som faktisk krever en ansatt.</p>
 
   <h3>14.1 Hver dag</h3>
@@ -1207,7 +1137,7 @@
 
 <!-- ═══════════════ 15 FEILSØKING ═══════════════ -->
 <section>
-  <h2><span class="num">15</span>Feilsøking og vanlige spørsmål</h2>
+  <h2><span class="num">Kapittel 15</span>Feilsøking og vanlige spørsmål</h2>
 
   <h3>15.1 Feilsøking</h3>
   <table>
@@ -1264,7 +1194,7 @@
 
 <!-- ═══════════════ 16 HURTIGREFERANSE ═══════════════ -->
 <section>
-  <h2><span class="num">16</span>Hurtigreferanse</h2>
+  <h2><span class="num">Kapittel 16</span>Hurtigreferanse</h2>
   <p class="lead">Hvor du gjør hva. Heng den gjerne opp ved kontor-PC-en.</p>
 
   <table>
@@ -1287,7 +1217,7 @@
     <tr><td class="k">legge inn ukemenyen</td><td>Kjøkken → Ukemeny → Last opp PDF</td></tr>
     <tr><td class="k">sette opp vaskeoppgaver</td><td>Internat → Oppgaver → Ny oppgave</td></tr>
     <tr><td class="k">signere vask for en elev uten telefon</td><td>Internat → uken → Signer</td></tr>
-    <tr><td class="k">gi en elev prikker</td><td>Brannliste → 🕘 på raden → Tildel prikker, eller Internat → Prikkesystem → Tildel prikker</td></tr>
+    <tr><td class="k">gi en elev prikker</td><td>Brannliste → klokka på raden → Tildel prikker, eller Internat → Prikkesystem → Tildel prikker</td></tr>
     <tr><td class="k">se, endre eller slette en elevs prikker</td><td>Internat → Prikkesystem → Se historikk</td></tr>
     <tr><td class="k">legge inn prikker fra papirlista</td><td>Internat → Prikkesystem → Importer tidligere prikker</td></tr>
     <tr><td class="k">endre prikkekategoriene</td><td>Innstillinger → Prikkekategorier (lagres automatisk)</td></tr>
