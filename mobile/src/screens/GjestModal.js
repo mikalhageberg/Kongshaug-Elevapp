@@ -2,7 +2,8 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { Modal, View, Text, Pressable, KeyboardAvoidingView, StyleSheet } from 'react-native';
 import { api } from '../api';
 import { C, ymd, todayStr, formatNightRange, countNights } from '../theme';
-import { Button, useSheetInsets, Icon } from '../ui';
+import { Button, useSheetInsets, useSheetTastatur, Icon } from '../ui';
+import { Overgang, Inn, Utvid } from '../bevegelse';
 import { KeyboardScrollView, TextField } from '../keyboard';
 
 const MONTHS = ['januar', 'februar', 'mars', 'april', 'mai', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'desember'];
@@ -35,6 +36,7 @@ export default function GjestModal({ visible, onClose, user }) {
   const [err, setErr] = useState(null);
   const [confirmation, setConfirmation] = useState(null);
   const sheetInsets = useSheetInsets();
+  const tastatur = useSheetTastatur();
   const today = todayStr();
 
   const load = useCallback(async () => {
@@ -100,10 +102,10 @@ export default function GjestModal({ visible, onClose, user }) {
 
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onClose} presentationStyle="pageSheet">
-      <KeyboardAvoidingView behavior="padding" style={[styles.wrap, sheetInsets]}>
+      <KeyboardAvoidingView behavior="padding" keyboardVerticalOffset={tastatur} style={[styles.wrap, sheetInsets]}>
         <View style={styles.head}>
           <Text style={styles.title}>Meld gjest</Text>
-          <Pressable onPress={onClose} hitSlop={12}><Icon name="x" size={26} color={C.slate} /></Pressable>
+          <Pressable onPress={onClose} hitSlop={12} accessibilityRole="button" accessibilityLabel="Lukk"><Icon name="x" size={26} color={C.slate} /></Pressable>
         </View>
 
         {/* Hele innholdet – forklaring, skjema, kalender og listen – ligger i
@@ -133,6 +135,8 @@ export default function GjestModal({ visible, onClose, user }) {
             <Pressable onPress={() => shift(1)} hitSlop={10} style={{ paddingHorizontal: 12, paddingVertical: 4 }}><Text style={styles.nav}>›</Text></Pressable>
           </View>
           <View style={styles.weekRow}>{WD.map((w) => <Text key={w} style={styles.wd} maxFontSizeMultiplier={1.4}>{w}</Text>)}</View>
+          {/* Neste måned kommer fra høyre, forrige fra venstre. */}
+          <Overgang indeks={view.y * 12 + view.m} avstand={28}>
           {weeks.map((week, w) => (
             <View key={w} style={styles.grid}>
               {week.map((d, i) => {
@@ -140,7 +144,8 @@ export default function GjestModal({ visible, onClose, user }) {
                 const edge = d && (d === start || d === end);
                 return (
                   <Pressable key={i} disabled={disabled} onPress={() => tapDay(d)} style={styles.cell}>
-                    <View style={[styles.cellInner, cellBg(d)]}>
+                    <View style={styles.cellInner}>
+                      {cellBg(d) ? <Inn key={edge ? 'ende' : 'mellom'} skala={0.7} tid={180} style={[StyleSheet.absoluteFill, { borderRadius: 10 }, cellBg(d)]} /> : null}
                       {d ? <Text style={[styles.cellText, disabled && { color: C.line2 }, edge && { color: '#fff' }]} maxFontSizeMultiplier={1.4}>{Number(d.slice(8))}</Text> : null}
                     </View>
                   </Pressable>
@@ -148,6 +153,7 @@ export default function GjestModal({ visible, onClose, user }) {
               })}
             </View>
           ))}
+          </Overgang>
 
           {guests.length > 0 && (
             <>
@@ -175,14 +181,14 @@ export default function GjestModal({ visible, onClose, user }) {
         </KeyboardScrollView>
 
         <View style={styles.footer}>
-          {confirmation ? (
+          <Utvid åpen={!!confirmation}>{confirmation ? (
             <View style={styles.confirm}>
               <Text style={styles.confirmTitle}>Sendt til godkjenning</Text>
               <Text style={styles.confirmBody}>
                 {confirmation.guestName} er meldt inn for {confirmation.nights} {confirmation.nights === 1 ? 'natt' : 'netter'}: {confirmation.range}. Du kan ikke ta imot gjesten før administrasjonen har godkjent besøket.
               </Text>
             </View>
-          ) : null}
+          ) : null}</Utvid>
           {err ? <View style={styles.errorBox}><Text style={styles.errorText}>{err}</Text></View> : null}
           <Text style={styles.summary}>{summary}</Text>
           <Button title="Send til godkjenning" onPress={submit} loading={busy} disabled={!name.trim() || !start} />

@@ -1,11 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, Animated } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { api, resolveCampusStatus, getFreshPosition } from '../api';
 import { C, formatTime, formatDateLong } from '../theme';
-import { Button, Banner, campusBanner, Status, Tilstand } from '../ui';
+import { Button, campusBanner, Status, Tilstand, Sidetopp, SideSkjelett } from '../ui';
+import { Inn, Noter, usePuls } from '../bevegelse';
 
-export default function AndaktScreen({ user }) {
+export default function AndaktScreen({ user, goTo }) {
   // status: loading | scanning | result
   const [status, setStatus] = useState('loading');
   const [result, setResult] = useState(null); // { kind:'present'|'late'|'error', ... }
@@ -14,6 +15,10 @@ export default function AndaktScreen({ user }) {
   const [win, setWin] = useState(null); // tidsvindu for QR (åpner/stengte kl. …)
   const [bypassBusy, setBypassBusy] = useState(false);
   const scannedRef = useRef(false);
+  // Koden er lest, og vi venter på posisjon og server. Uten et tegn på det så
+  // skjermen ut som om den fortsatt lette, og elevene holdt telefonen oppe.
+  const [registrerer, setRegistrerer] = useState(false);
+  const [nettopp, setNettopp] = useState(false);
 
   // Kun App/Play Store-reviewer-kontoen (serveren bestemmer dette, ikke appen).
   // En reviewer har ingen storskjerm å skanne QR fra, så uten dette ville de
@@ -46,6 +51,7 @@ export default function AndaktScreen({ user }) {
   async function onScan({ data }) {
     if (scannedRef.current) return;
     scannedRef.current = true;
+    setRegistrerer(true);
     // Fersk posisjon i det QR-en skannes. QR-koden er gyldig i et halvt minutt
     // til, så det er tid nok – og da er det eleven som står her nå som
     // registreres, ikke der telefonen var da kameraet ble åpnet.
@@ -62,6 +68,7 @@ export default function AndaktScreen({ user }) {
         method: 'POST',
         body: { token: data, ...coords },
       });
+      setNettopp(true);
       setResult({ kind: r.status, checkedAt: r.checkedAt, date: r.sessionDate });
     } catch (ex) {
       setResult({ kind: 'error', code: ex.code, message: ex.message });
@@ -79,6 +86,7 @@ export default function AndaktScreen({ user }) {
         method: 'POST',
         body: { token: 'app-review', ...coords },
       });
+      setNettopp(true);
       setResult({ kind: r.status, checkedAt: r.checkedAt, date: r.sessionDate });
     } catch (ex) {
       setResult({ kind: 'error', code: ex.code, message: ex.message });
@@ -89,12 +97,13 @@ export default function AndaktScreen({ user }) {
 
   function scanAgain() {
     scannedRef.current = false;
+    setRegistrerer(false);
     setResult(null);
     setStatus('scanning');
   }
 
   if (status === 'loading') {
-    return <View style={styles.center}><Text style={{ color: C.muted }}>Laster…</Text></View>;
+    return <SideSkjelett key="laster" />;
   }
 
   if (status === 'noandakt') {
@@ -121,14 +130,13 @@ export default function AndaktScreen({ user }) {
   }
 
   if (status === 'result') {
-    return <ResultView result={result} onAgain={scanAgain} />;
+    return <ResultView result={result} onAgain={scanAgain} onHjem={() => goTo?.('home')} feiring={nettopp} />;
   }
 
   // scanning
   return (
-    <View style={styles.wrap}>
-      <Text style={styles.h1}>Registrer oppmøte på andakt</Text>
-      <Text style={styles.p}>Skann QR-koden som vises på storskjerm.</Text>
+    <Inn key="skann" style={styles.wrap}>
+      <Sidetopp tittel="Registrer oppmøte" under="Skann QR-koden som vises på storskjerm." style={{ marginBottom: 14 }} />
 
       <View style={styles.scanBox}>
         {permission?.granted ? (
@@ -146,11 +154,16 @@ export default function AndaktScreen({ user }) {
             <Button title="Gi kameratilgang" onPress={requestPermission} style={{ marginTop: 12 }} />
           </View>
         )}
-        <View style={styles.frameTL} /><View style={styles.frameTR} />
-        <View style={styles.frameBL} /><View style={styles.frameBR} />
+        <Siktet leter={!!permission?.granted && !registrerer} />
+        {registrerer ? (
+          <Inn style={styles.registrerer} accessibilityLiveRegion="polite">
+            <Noter farge="#fff" size={15} />
+            <Text style={styles.registrererTekst}>Registrerer oppmøtet ditt</Text>
+          </Inn>
+        ) : null}
       </View>
 
-      <Status tone={geoText.tone} text={geoText.text} size={14} />
+      <Status {...geoText} size={14} />
 
       {canSkipQr ? (
         <>
@@ -160,16 +173,29 @@ export default function AndaktScreen({ user }) {
             style={{ height: 48, borderWidth: 1, borderColor: C.line2 }} />
         </>
       ) : null}
-    </View>
+    </Inn>
   );
 }
 
-function ResultView({ result, onAgain }) {
+// Hjørnene rundt søkefeltet trekker seg svakt sammen og ut mens kameraet leter.
+function Siktet({ leter }) {
+  const v = usePuls(1100, leter);
+  return (
+    <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, {
+      transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [1, 0.955] }) }],
+    }]}>
+      <View style={styles.frameTL} /><View style={styles.frameTR} />
+      <View style={styles.frameBL} /><View style={styles.frameBR} />
+    </Animated.View>
+  );
+}
+
+function ResultView({ result, onAgain, onHjem, feiring }) {
   if (result.kind === 'present' || result.kind === 'late') {
     const late = result.kind === 'late';
     return (
       <View style={styles.center}>
-        <Tilstand icon={late ? 'warn' : 'check'} color={late ? C.amber : C.green}
+        <Tilstand feiring={feiring && !late} icon={late ? 'warn' : 'check'} color={late ? C.amber : C.green}
           title={late ? 'Registrert etter fristen' : 'Oppmøte registrert'}>
           <Text style={styles.sub}>
             {late
@@ -178,7 +204,7 @@ function ResultView({ result, onAgain }) {
           </Text>
         </Tilstand>
         <View style={{ height: 24 }} />
-        <Button title="Ferdig" onPress={onAgain} style={{ alignSelf: 'stretch' }} />
+        <Button title="Ferdig" onPress={onHjem} style={{ alignSelf: 'stretch' }} />
       </View>
     );
   }
@@ -203,7 +229,7 @@ function ResultView({ result, onAgain }) {
         <Text style={styles.sub}>{result.message}</Text>
       </Tilstand>
       <View style={{ height: 24 }} />
-      <Button title={closed ? 'Tilbake' : offsite || nogps || nett ? 'Prøv igjen' : 'Skann på nytt'} onPress={onAgain} style={{ alignSelf: 'stretch' }} />
+      <Button title={closed ? 'Tilbake' : offsite || nogps || nett ? 'Prøv igjen' : 'Skann på nytt'} onPress={closed ? onHjem : onAgain} style={{ alignSelf: 'stretch' }} />
     </View>
   );
 }
@@ -211,9 +237,9 @@ function ResultView({ result, onAgain }) {
 const FR = { position: 'absolute', width: 34, height: 34, borderColor: '#fff' };
 const styles = StyleSheet.create({
   wrap: { flex: 1, padding: 22, backgroundColor: C.surface },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 34, backgroundColor: C.surface },
-  h1: { fontSize: 22, fontWeight: '600', color: C.ink, letterSpacing: -0.5 },
-  p: { fontSize: 14, color: C.muted, marginTop: 8, marginBottom: 12 },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 22, backgroundColor: C.surface },
+  registrerer: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(36,1,22,0.86)', alignItems: 'center', justifyContent: 'center', gap: 22 },
+  registrererTekst: { fontSize: 17, fontWeight: '500', color: '#fff' },
   scanBox: { flex: 1, backgroundColor: C.plumDark, borderRadius: 10, overflow: 'hidden', marginBottom: 16, position: 'relative' },
   frameTL: { ...FR, top: 20, left: 20, borderTopWidth: 4, borderLeftWidth: 4, borderTopLeftRadius: 10 },
   frameTR: { ...FR, top: 20, right: 20, borderTopWidth: 4, borderRightWidth: 4, borderTopRightRadius: 10 },

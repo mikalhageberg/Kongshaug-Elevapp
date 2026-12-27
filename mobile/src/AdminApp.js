@@ -4,6 +4,7 @@ import * as Notifications from 'expo-notifications';
 import { api } from './api';
 import { C } from './theme';
 import { TabBar } from './ui';
+import { Overgang } from './bevegelse';
 import BrannlisteAdminScreen from './screens/admin/BrannlisteAdminScreen';
 import VarslerScreen from './screens/admin/VarslerScreen';
 import VaktScreen from './screens/admin/VaktScreen';
@@ -70,7 +71,7 @@ export default function AdminApp({ user, onLogout, insets }) {
 
   return (
     <View style={{ flex: 1 }}>
-      <View style={{ flex: 1 }}>
+      <Overgang indeks={TABS.findIndex((t) => t.key === tab)} style={{ flex: 1 }}>
         {tab === 'brann' && (
           <BrannlisteAdminScreen key={vaktNøkkel} onNeedWatch={() => bytt('vakt')} />
         )}
@@ -84,7 +85,7 @@ export default function AdminApp({ user, onLogout, insets }) {
             onChanged={() => setVaktNøkkel((n) => n + 1)}
           />
         )}
-      </View>
+      </Overgang>
 
       <TabBar tabs={TABS} active={tab} onSelect={bytt} bottom={insets.bottom} badges={{ varsler: ulest }} />
     </View>

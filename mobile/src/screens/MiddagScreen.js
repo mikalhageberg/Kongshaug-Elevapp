@@ -2,27 +2,34 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { ScrollView, View, Text, Pressable, StyleSheet, Linking } from 'react-native';
 import { api, fileUrl } from '../api';
 import { C, formatDateLong, todayStr } from '../theme';
-import { Button, Card } from '../ui';
+import { Button, Card, Sidetopp } from '../ui';
+import { Inn, Bytt, Utvid, Skjelett } from '../bevegelse';
+import { hentHusket, husk, nåværendeRunde } from '../minne';
 import DutyPlan from '../DutyPlan';
 
 export default function MiddagScreen({ user }) {
-  const [dinner, setDinner] = useState(null);
+  const [dinner, setDinner] = useState(() => hentHusket('middag') || undefined); // undefined = ikke hentet ennå
   const [busy, setBusy] = useState(false);
-  const [menus, setMenus] = useState([]);
-  const [parsed, setParsed] = useState({}); // { [menuId]: { days, note } }
+  const [menus, setMenus] = useState(() => hentHusket('menyer')); // null = ikke hentet ennå
+  const [parsed, setParsed] = useState(() => hentHusket('menydager') || {}); // { [menuId]: { days, note } }
 
   const loadDinner = useCallback(async () => {
-    setDinner(await api('/api/dinner/status').catch(() => null));
+    const runde = nåværendeRunde();
+    const d = await api('/api/dinner/status').catch(() => null);
+    setDinner(d);
+    husk('middag', d, runde);
   }, []);
 
   const loadMenus = useCallback(async () => {
+    const runde = nåværendeRunde();
     const d = await api('/api/menus').catch(() => null);
-    if (!d) return;
+    if (!d) { setMenus((m) => m || []); return; }
     setMenus(d.menus);
+    husk('menyer', d.menus, runde);
     // Hent den tolkede menyen (dag for dag) for hver meny som er ferdig tolket.
     d.menus.filter((m) => m.parseStatus === 'ok').forEach((m) => {
       api(`/api/menus/${m.id}/parsed`)
-        .then((p) => { if (p.status === 'ok' && p.menu) setParsed((cur) => ({ ...cur, [m.id]: p.menu })); })
+        .then((p) => { if (p.status === 'ok' && p.menu) { husk('menydager', { ...hentHusket('menydager'), [m.id]: p.menu }, runde); setParsed((cur) => ({ ...cur, [m.id]: p.menu })); } })
         .catch(() => {});
     });
     // Tolkning pågår? Prøv igjen om litt så dagene dukker opp av seg selv.
@@ -43,8 +50,19 @@ export default function MiddagScreen({ user }) {
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: C.surface }} contentContainerStyle={{ padding: 22, paddingBottom: 40 }}>
-      <Text style={styles.h1}>Middag</Text>
-      <Text style={styles.date}>{formatDateLong(todayStr())}</Text>
+      <Sidetopp tittel="Middag" under={formatDateLong(todayStr())} style={{ marginBottom: 4 }} />
+
+      {/* Samme høyde som kortet som kommer, så resten av siden ikke flytter seg. */}
+      {dinner === undefined ? (
+        <Inn forsinkelse={150}>
+          <Card style={{ marginTop: 16 }}>
+            <Skjelett width="55%" height={17} />
+            <Skjelett width="92%" style={{ marginTop: 14 }} />
+            <Skjelett width="40%" style={{ marginTop: 6 }} />
+            <Skjelett height={48} style={{ marginTop: 14, borderRadius: 8 }} />
+          </Card>
+        </Inn>
+      ) : null}
 
       {dinner && (dinner.fromPeriod ? (
         <Card style={{ marginTop: 16 }}>
@@ -53,6 +71,7 @@ export default function MiddagScreen({ user }) {
         </Card>
       ) : (
         <Card style={{ marginTop: 16 }}>
+          <Bytt nøkkel={String(!!dinner.optedOut)}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 9 }}>
             <View style={[styles.statusPrikk, { backgroundColor: dinner.optedOut ? C.redInk : C.greenInk }]} />
             <Text style={[styles.cardTitle, { color: dinner.optedOut ? C.redInk : C.greenInk }]}>
@@ -60,6 +79,7 @@ export default function MiddagScreen({ user }) {
             </Text>
           </View>
           <Text style={styles.sub}>{dinner.optedOut ? 'Kjøkkenet lager ikke mat til deg.' : 'Meld fra hvis du ikke skal spise, så unngår vi matsvinn.'}</Text>
+          </Bytt>
           <Button
             title={dinner.optedOut ? 'Jeg spiser likevel middag' : 'Jeg spiser ikke i dag'}
             color={dinner.optedOut ? C.plum : '#fff'} textColor={dinner.optedOut ? '#fff' : C.slate}
@@ -74,7 +94,13 @@ export default function MiddagScreen({ user }) {
       <DutyPlan kind="kitchen" user={user} style={{ marginTop: 26 }} />
 
       <Text style={[styles.h1, { fontSize: 19, marginTop: 26 }]}>Ukemeny</Text>
-      {menus.length ? menus.map((m) => {
+      {!menus ? (
+        <Card style={{ marginTop: 12 }}>
+          <Skjelett width="60%" />
+          <Skjelett width="85%" style={{ marginTop: 14 }} />
+          <Skjelett width="72%" style={{ marginTop: 10 }} />
+        </Card>
+      ) : menus.length ? menus.map((m) => {
         const menu = parsed[m.id];
         const days = (menu?.days || []).filter((d) => (d.dishes && d.dishes.length) || d.day);
         return (
@@ -90,7 +116,7 @@ export default function MiddagScreen({ user }) {
                 </Pressable>
               ) : null}
             </View>
-            {days.length ? (
+            <Utvid åpen={days.length > 0}>{days.length ? (
               <View style={{ paddingHorizontal: 16, paddingBottom: 6 }}>
                 {days.map((d, i) => (
                   <View key={i} style={[styles.dayRow, i === 0 && { borderTopWidth: 0 }]}>
@@ -101,7 +127,7 @@ export default function MiddagScreen({ user }) {
                 ))}
                 {menu.note ? <Text style={[styles.dayNote, { marginTop: 10 }]}>{menu.note}</Text> : null}
               </View>
-            ) : null}
+            ) : null}</Utvid>
           </View>
         );
       }) : <Text style={[styles.sub, { marginTop: 8 }]}>Ingen meny lastet opp ennå.</Text>}
@@ -134,7 +160,6 @@ function FristBoks({ kitchenEmailTimes, kitchenEmailAt }) {
 
 const styles = StyleSheet.create({
   h1: { fontSize: 24, fontWeight: '600', color: C.ink, letterSpacing: -0.5 },
-  date: { fontSize: 13, fontWeight: '400', color: C.muted2, marginTop: 2 },
   sub: { fontSize: 14, color: C.muted, lineHeight: 20, marginTop: 6 },
   statusPrikk: { width: 7, height: 7, borderRadius: 3.5 },
   cardTitle: { fontSize: 16, fontWeight: '600', color: C.ink },

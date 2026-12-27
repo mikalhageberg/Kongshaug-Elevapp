@@ -2,7 +2,8 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { View, Text, StyleSheet, Switch, ScrollView, Alert } from 'react-native';
 import { api, resolveCampusStatus, getFreshPosition } from '../api';
 import { C, formatTime, formatDateLong, formatNight, shiftDate } from '../theme';
-import { Button, Banner, Card, Status, Tilstand, campusBanner } from '../ui';
+import { Button, Banner, Card, Status, Tilstand, Sidetopp, SideSkjelett, campusBanner } from '../ui';
+import { Inn, Utvid } from '../bevegelse';
 import PlanleggModal from './PlanleggModal';
 import GjestModal from './GjestModal';
 
@@ -20,8 +21,8 @@ async function fetchLatestNightGuards() {
 }
 
 function NightGuardsCard({ guards }) {
-  if (!guards.length) return null;
   return (
+    <Utvid åpen={guards.length > 0}>
     <Card style={styles.guardCard}>
       <Text style={styles.guardHeader}>Internatvakt denne uken</Text>
       {guards.map((g, i) => (
@@ -31,11 +32,15 @@ function NightGuardsCard({ guards }) {
         </View>
       ))}
     </Card>
+    </Utvid>
   );
 }
 
 export default function BrannlisteScreen({ user }) {
-  const [state, setState] = useState('loading'); // loading | ready | blocked | closed | done | away
+  // henter = vi vet ikke ennå om eleven alt er registrert. loading = vi vet at
+  // skjemaet skal vises, og sjekker posisjonen.
+  const [state, setState] = useState('henter'); // henter | loading | ready | blocked | closed | done | away
+  const [nettopp, setNettopp] = useState(false); // registrert nå, ikke tidligere i kveld
   const [guestOpen, setGuestOpen] = useState(false);
   const [geo, setGeo] = useState(null); // { ok, distance, coords, provisional } | { error }
   const [info, setInfo] = useState(null); // { checkedAt, nightDate }
@@ -123,7 +128,8 @@ export default function BrannlisteScreen({ user }) {
       // ble åpnet. Det er denne koordinaten som havner på brannlisten.
       const coords = await getFreshPosition();
       const r = await api('/api/firelist/checkin', { method: 'POST', body: coords });
-      setInfo({ checkedAt: r.checkedAt, nightDate: r.nightDate }); setState('done');
+      setInfo({ checkedAt: r.checkedAt, nightDate: r.nightDate }); setNettopp(true); setState('done');
+      setBusy(false);
     } catch (ex) {
       if (ex.code === 'offsite') { setState('blocked'); setMsg('Du må være innenfor skolens område for å melde deg til stede.'); }
       else if (ex.code === 'closed') { setBusy(false); refresh(); return; } // vinduet lukket seg – re-synk
@@ -183,12 +189,16 @@ export default function BrannlisteScreen({ user }) {
     </View>
   );
 
+  // Hver tilstand får sin egen key, så skiftet mellom dem toner over.
+  if (state === 'henter') return <SideSkjelett key="henter" />;
+
   // Bekreftet til stede
   if (state === 'done') {
     return (
+      <Inn key="done" style={{ flex: 1 }}>
       <ScrollView style={styles.scrollBg} contentContainerStyle={styles.center}>
         {planModal}
-        <Tilstand icon="check" color={C.green} title="Du er registrert">
+        <Tilstand icon="check" color={C.green} title="Du er registrert" feiring={nettopp}>
           <Text style={styles.doneSub}>Du står på brannlisten for natt til {info ? formatDateLong(shiftDate(info.nightDate, 1)) : ''}.</Text>
           <Text style={styles.doneSub}>Registrert kl. {formatTime(info?.checkedAt)}. God natt, sov godt.</Text>
         </Tilstand>
@@ -197,12 +207,14 @@ export default function BrannlisteScreen({ user }) {
           onPress={markAway} style={{ alignSelf: 'stretch', borderWidth: 1, borderColor: C.line2, height: 48 }} />
         <NightGuardsCard guards={nightGuards} />
       </ScrollView>
+      </Inn>
     );
   }
 
   // Meldt / planlagt borte
   if (state === 'away') {
     return (
+      <Inn key="away" style={{ flex: 1 }}>
       <ScrollView style={styles.scrollBg} contentContainerStyle={styles.center}>
         {planModal}
         <Tilstand icon="home" title={scheduled ? 'Planlagt borte i natt' : 'Meldt borte i natt'}>
@@ -225,17 +237,18 @@ export default function BrannlisteScreen({ user }) {
         {planButton}
         <NightGuardsCard guards={nightGuards} />
       </ScrollView>
+      </Inn>
     );
   }
 
   // Skjema (loading | ready | blocked)
   return (
+    <Inn key="skjema" style={{ flex: 1 }}>
     <ScrollView style={styles.scrollBg} contentContainerStyle={styles.wrap}>
       {planModal}
-      <Text style={styles.h1}>Meld deg til stede i kveld</Text>
-      <Text style={styles.p}>Kryss av så vi vet hvem som er på skolen i natt ved brann.</Text>
+      <Sidetopp tittel="Meld deg til stede i kveld" under="Kryss av så vi vet hvem som er på skolen i natt ved brann." style={{ marginBottom: 12 }} />
 
-      <View style={{ marginTop: 8, gap: 8 }}>
+      <View style={{ gap: 8 }}>
         {win?.lateArrival && !win.lateArrival.expired
           // Vaktens «kommer ca. kl. …» vises hele dagen, også før vinduet
           // åpner, så eleven ser at avtalen er registrert og hva den gir.
@@ -278,14 +291,13 @@ export default function BrannlisteScreen({ user }) {
       {planButton}
       <NightGuardsCard guards={nightGuards} />
     </ScrollView>
+    </Inn>
   );
 }
 
 const styles = StyleSheet.create({
   scrollBg: { flex: 1, backgroundColor: C.surface },
-  wrap: { flexGrow: 1, padding: 24 },
-  h1: { fontSize: 25, fontWeight: '600', color: C.ink, letterSpacing: -0.5 },
-  p: { fontSize: 15, color: C.muted, lineHeight: 22, marginTop: 10 },
+  wrap: { flexGrow: 1, padding: 22 },
   hint: { fontSize: 13, color: C.muted2, textAlign: 'center', marginTop: 14, marginBottom: 10 },
   advarsel: {
     backgroundColor: C.amberBg, borderWidth: 1, borderColor: C.amberLine,
@@ -293,7 +305,7 @@ const styles = StyleSheet.create({
   },
   advarselTittel: { fontSize: 15, fontWeight: '600', color: C.amberInk, marginBottom: 4 },
   advarselTekst: { fontSize: 14, fontWeight: '500', color: C.amberInk, lineHeight: 20 },
-  center: { flexGrow: 1, justifyContent: 'center', padding: 24 },
+  center: { flexGrow: 1, justifyContent: 'center', padding: 22 },
   guardCard: { alignSelf: 'stretch', marginTop: 20, padding: 18 },
   guardHeader: { fontSize: 17, fontWeight: '600', color: C.ink, marginBottom: 6 },
   guardRow: { flexDirection: 'row', paddingVertical: 8, borderTopWidth: 1, borderTopColor: C.line },

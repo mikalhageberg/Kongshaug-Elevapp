@@ -2,10 +2,11 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { View, Text, ScrollView, Pressable, StyleSheet, RefreshControl, Alert, Modal, KeyboardAvoidingView } from 'react-native';
 import { api } from '../../api';
 import { C, formatTime, formatDateLong, shiftDate, senAnkomstTekst } from '../../theme';
-import { Button, Card, Icon, Tilstand } from '../../ui';
+import { Button, Card, Icon, Tilstand, Sidetopp } from '../../ui';
 import { KeyboardScrollView, TextField } from '../../keyboard';
 import OppropScreen from './OppropScreen';
 import { TildelPrikkerModal } from '../../Prikker';
+import { Inn, Trykk, Noter } from '../../bevegelse';
 
 // Brannlisten på telefonen: samme oversikt som adminsiden viser, gruppert på
 // internat, men bygget for en hånd i en mørk gang i stedet for en iPad på et
@@ -113,7 +114,7 @@ export default function BrannlisteAdminScreen({ onNeedWatch }) {
   if (!d) {
     return (
       <View style={styles.midt}>
-        <Text style={{ color: C.muted }}>{feil || 'Laster brannlisten…'}</Text>
+        {feil ? <Text style={{ color: C.muted }}>{feil}</Text> : <Noter />}
         {feil ? <Button title="Prøv igjen" onPress={last} style={{ marginTop: 18, alignSelf: 'stretch' }} /> : null}
       </View>
     );
@@ -145,8 +146,7 @@ export default function BrannlisteAdminScreen({ onNeedWatch }) {
         contentContainerStyle={{ padding: 18, paddingBottom: 30 }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
       >
-        <Text style={styles.h1}>Brannliste</Text>
-        <Text style={styles.date}>Natt til {formatDateLong(shiftDate(d.nightDate, 1))}</Text>
+        <Sidetopp tittel="Brannliste" under={`Natt til ${formatDateLong(shiftDate(d.nightDate, 1))}`} style={{ marginBottom: 0 }} />
 
         <View style={styles.tall}>
           <Tall stor tekst={`${d.present} / ${d.total}`} under="til stede" fg={C.greenInk}
@@ -258,15 +258,19 @@ function ElevRad({ elev, venter, onSett, onValg }) {
           // det den som viser hvor eleven står, ikke hva et trykk vil gjøre.
           const aktiv = k.key === 'clear' ? elev.status === 'missing' : elev.status === k.key;
           return (
-            <Pressable
+            <Trykk
               key={k.key}
+              ned={0.9}
               disabled={venter}
-              accessibilityLabel={k.tittel}
+              accessibilityLabel={`${k.tittel}, ${elev.fullName}`}
+              accessibilityState={{ selected: aktiv, disabled: venter }}
               onPress={() => onSett(elev.id, k.key)}
-              style={[styles.knapp, aktiv ? { backgroundColor: k.farge, borderColor: k.farge } : null]}
+              style={[styles.knapp, aktiv && { borderColor: k.farge }]}
             >
+              {/* Fargen vokser fram i knappen, så man ser at trykket slo inn. */}
+              {aktiv ? <Inn skala={0.6} tid={180} style={[StyleSheet.absoluteFill, { backgroundColor: k.farge, borderRadius: 12 }]} /> : null}
               <Icon name={k.tegn} size={24} color={aktiv ? '#fff' : C.muted2} />
-            </Pressable>
+            </Trykk>
           );
         })}
       </View>
@@ -579,9 +583,7 @@ function Tall({ tekst, under, merk, fg, stor, aktiv, dempet, onPress }) {
 
 const styles = StyleSheet.create({
   midt: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 34, backgroundColor: C.surface },
-  h1: { fontSize: 26, fontWeight: '600', color: C.ink, letterSpacing: -0.6 },
   pc: { fontSize: 16, color: C.muted, lineHeight: 24, marginTop: 10 },
-  date: { fontSize: 14, color: C.muted, marginTop: 5 },
   feil: { color: C.redInk, fontSize: 14, fontWeight: '500', marginTop: 14 },
   senKnapp: {
     marginTop: 9, marginLeft: 20, height: 40, paddingHorizontal: 14, borderRadius: 8,

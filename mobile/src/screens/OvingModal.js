@@ -6,7 +6,7 @@
 // der den var når skjermen åpnes på nytt.
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { Modal, View, Text, Image, Pressable, ScrollView, StyleSheet, ActivityIndicator } from 'react-native';
+import { Modal, View, Text, Image, Pressable, ScrollView, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { CameraView, useCameraPermissions } from 'expo-camera';
@@ -16,6 +16,7 @@ import { api, uploadBase64 } from '../api';
 import { C, formatDateLong } from '../theme';
 import { Button, Card, Banner } from '../ui';
 import CountdownDial from '../CountdownDial';
+import { Inn, Noter } from '../bevegelse';
 
 // «01:23:45» / «12:04» – timer vises først når økten er over en time.
 function klokke(sek) {
@@ -260,6 +261,8 @@ export default function OvingModal({ visible, onClose }) {
               {iOppvarming ? 'Oppvarming' : stoppet ? 'Økten er stoppet' : pauset ? 'På pause' : 'Øver nå'}
             </Text>
 
+            {/* Skiven glir over i stoppeklokken når oppvarmingen er over. */}
+            <Inn key={iOppvarming ? 'skive' : 'klokke'} skala={0.94} tid={360} style={{ alignItems: 'center' }}>
             {iOppvarming ? (
               <View style={{ marginTop: 22, marginBottom: 22 }}>
                 <CountdownDial size={278} stroke={20} remaining={gjenstår} total={oppvarming}>
@@ -270,6 +273,7 @@ export default function OvingModal({ visible, onClose }) {
             ) : (
               <Text style={[styles.stoppeklokkeStor, pauset && { color: C.muted2 }]}>{klokke(nå)}</Text>
             )}
+            </Inn>
 
             <Text style={styles.hjelp}>
               {iOppvarming
@@ -335,7 +339,7 @@ export default function OvingModal({ visible, onClose }) {
         </View>
 
         <ScrollView contentContainerStyle={{ padding: 22, paddingBottom: insets.bottom + 40 }}>
-          {status == null ? <ActivityIndicator color={C.plum} /> : null}
+          {status == null ? <Noter style={{ marginTop: 20 }} /> : null}
 
           {feil ? <View style={{ marginBottom: 14 }}><Banner tone="red" text={feil} /></View> : null}
 
@@ -371,7 +375,7 @@ export default function OvingModal({ visible, onClose }) {
 
           {/* Ingen økt: start en ny. */}
           {!bilde && status ? (
-            <>
+            <Inn y={8}>
               <Card style={{ alignItems: 'center', paddingVertical: 26 }}>
                 <Text style={styles.fase}>Din totaltid</Text>
                 <Text style={styles.total}>{varighet(status.totalSeconds)}</Text>
@@ -390,7 +394,7 @@ export default function OvingModal({ visible, onClose }) {
                   bedt om å ta et bilde som dokumenterer økten.
                 </Text>
               ) : null}
-            </>
+            </Inn>
           ) : null}
 
           {/* Mine økter */}

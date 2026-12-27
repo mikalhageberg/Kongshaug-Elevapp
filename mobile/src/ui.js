@@ -1,7 +1,8 @@
-import React from 'react';
-import { Text, View, Pressable, ActivityIndicator, StyleSheet, Platform, Image } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Text, View, StyleSheet, Platform, Image, Animated } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C } from './theme';
+import { Inn, Bytt, Trykk, Noter, Sprett, Skjelett, usePuls, erRedusert, TID, UT } from './bevegelse';
 
 // Polstring for et fullskjerms-ark (<Modal presentationStyle="pageSheet">).
 // Android tegner arket edge-to-edge, så innholdet må dyttes ned fra
@@ -10,6 +11,14 @@ import { C } from './theme';
 export function useSheetInsets() {
   const insets = useSafeAreaInsets();
   return { paddingTop: Platform.OS === 'android' ? insets.top : 0, paddingBottom: insets.bottom };
+}
+
+// KeyboardAvoidingView måler seg selv fra toppen av arket, ikke skjermen. På iOS
+// begynner arket under statuslinjen, og uten dette tillegget havner knappene i
+// bunnen bak tastaturet.
+export function useSheetTastatur() {
+  const insets = useSafeAreaInsets();
+  return Platform.OS === 'ios' ? insets.top : 0;
 }
 
 // De samme figurene som på nettsiden (public/shared/api.js), som PNG: appen har
@@ -50,69 +59,185 @@ export function Note({ color = C.plum, style }) {
   return <View style={[styles.note, { backgroundColor: color }, style]} />;
 }
 
-// Fanelinjen nederst, felles for elevappen og vaktappen.
-export function TabBar({ tabs, active, onSelect, bottom = 0, badges = {} }) {
+// Sideoverskrift med linjen under, lik på alle faner.
+export function Sidetopp({ tittel, under, style }) {
   return (
-    <View style={[styles.tabbar, { paddingBottom: 6 + bottom }]}>
-      {tabs.map((t) => {
-        const på = active === t.key;
-        const antall = badges[t.key] || 0;
-        return (
-          <Pressable key={t.key} style={styles.tab} onPress={() => onSelect(t.key)}
-            accessibilityRole="tab" accessibilityState={{ selected: på }}>
-            {på ? <Note color={t.farge} style={styles.tabNote} /> : null}
-            <View>
-              <Icon name={t.icon} color={på ? C.plum : C.muted2} />
-              {antall > 0 ? (
-                <View style={styles.badge}><Text style={styles.badgeTekst}>{antall > 9 ? '9+' : antall}</Text></View>
-              ) : null}
-            </View>
-            <Text numberOfLines={1} style={[styles.tabLabel, på && { color: C.plum, fontWeight: '600' }]}>{t.label}</Text>
-          </Pressable>
-        );
-      })}
+    <View style={[{ marginBottom: 20 }, style]}>
+      <Text style={styles.sideTittel} accessibilityRole="header">{tittel}</Text>
+      {under ? <Text style={styles.sideUnder}>{under}</Text> : null}
     </View>
+  );
+}
+
+// Fanelinjen nederst, felles for elevappen og vaktappen. Det er ÉN note, og
+// den hopper fra fane til fane i stedet for å slukkes og tennes. Den skifter
+// farge på veien, siden hver del av appen har sin prikk fra logoen.
+const TAB_KANT = 4;
+export function TabBar({ tabs, active, onSelect, bottom = 0, badges = {} }) {
+  const [bredde, setBredde] = useState(0);
+  const nr = Math.max(0, tabs.findIndex((t) => t.key === active));
+  const plass = useRef(new Animated.Value(nr)).current;
+  const hopp = useRef(new Animated.Value(0)).current;
+  const forrige = useRef(nr);
+
+  useEffect(() => {
+    if (forrige.current === nr) return;
+    forrige.current = nr;
+    if (erRedusert()) { plass.setValue(nr); return; }
+    hopp.setValue(0);
+    Animated.parallel([
+      Animated.timing(plass, { toValue: nr, duration: TID.rolig, easing: UT, useNativeDriver: true }),
+      Animated.sequence([
+        Animated.timing(hopp, { toValue: 1, duration: 110, useNativeDriver: true }),
+        Animated.spring(hopp, { toValue: 0, speed: 16, bounciness: 9, useNativeDriver: true }),
+      ]),
+    ]).start();
+  }, [nr, plass, hopp]);
+
+  const fane = bredde ? (bredde - TAB_KANT * 2) / tabs.length : 0;
+  const midt = (i) => TAB_KANT + fane * (i + 0.5) - 5;
+  return (
+    <View
+      style={[styles.tabbar, { paddingBottom: 6 + bottom }]}
+      onLayout={(e) => setBredde(e.nativeEvent.layout.width)}
+      accessibilityRole="tablist"
+    >
+      {fane ? (
+        <Animated.View pointerEvents="none" style={[styles.tabNote, {
+          transform: [
+            { translateX: plass.interpolate({ inputRange: [0, tabs.length - 1], outputRange: [midt(0), midt(tabs.length - 1)] }) },
+            { translateY: hopp.interpolate({ inputRange: [0, 1], outputRange: [0, -7] }) },
+          ],
+        }]}>
+          {tabs.map((t, i) => (
+            <Animated.View key={t.key} style={[StyleSheet.absoluteFill, {
+              opacity: plass.interpolate({ inputRange: [i - 1, i - 0.5, i + 0.5, i + 1], outputRange: [0, 1, 1, 0], extrapolate: 'clamp' }),
+            }]}>
+              <Note color={t.farge} style={{ width: 10, height: 7 }} />
+            </Animated.View>
+          ))}
+        </Animated.View>
+      ) : null}
+      {tabs.map((t) => (
+        <Fane key={t.key} fane={t} på={active === t.key} antall={badges[t.key] || 0} onPress={() => onSelect(t.key)} />
+      ))}
+    </View>
+  );
+}
+
+function Fane({ fane, på, antall, onPress }) {
+  const v = useRef(new Animated.Value(på ? 1 : 0)).current;
+  useEffect(() => {
+    Animated.timing(v, { toValue: på ? 1 : 0, duration: TID.vanlig, easing: UT, useNativeDriver: true }).start();
+  }, [på, v]);
+  return (
+    <Trykk style={styles.tab} ned={0.92} onPress={onPress} accessibilityRole="tab" accessibilityState={{ selected: på }}
+      accessibilityLabel={antall ? `${fane.label}, ${antall} uleste` : fane.label}>
+      <View>
+        <Icon name={fane.icon} color={C.muted2} />
+        <Animated.View style={[StyleSheet.absoluteFill, { opacity: v }]}><Icon name={fane.icon} color={C.plum} /></Animated.View>
+        {antall > 0 ? (
+          <Inn skala={0.4} style={styles.badge}><Text style={styles.badgeTekst}>{antall > 9 ? '9+' : antall}</Text></Inn>
+        ) : null}
+      </View>
+      <Text numberOfLines={1} style={[styles.tabLabel, på && { color: C.plum }]}>{fane.label}</Text>
+    </Trykk>
   );
 }
 
 // Statusfargen som prikk + tekst, uten flate bak.
 const STATUSFARGE = { green: C.greenInk, red: C.redInk, amber: C.amberInk, grey: C.muted };
-export function Status({ text, tone = 'grey', size = 15, style }) {
+// `puls`: svaret er ikke endelig ennå, og prikken lyser svakt av og på.
+export function Status({ text, tone = 'grey', size = 15, puls = false, style }) {
+  const v = usePuls(700, puls);
   return (
-    <View style={[styles.status, style]}>
-      <View style={[styles.statusDot, { backgroundColor: STATUSFARGE[tone], marginTop: size * 0.45 }]} />
+    // Ny tekst toner inn; samme tekst står stille.
+    <Bytt nøkkel={`${tone}${text}`} style={[styles.status, style]} accessibilityLiveRegion="polite">
+      <Animated.View style={[styles.statusDot, {
+        backgroundColor: STATUSFARGE[tone], marginTop: size * 0.45,
+        opacity: v.interpolate({ inputRange: [0, 1], outputRange: [1, 0.25] }),
+      }]} />
       <Text style={{ flexShrink: 1, color: STATUSFARGE[tone], fontSize: size, lineHeight: size * 1.4 }}>{text}</Text>
-    </View>
+    </Bytt>
   );
 }
 
 // Helskjermsstatus (registrert, borte, stengt …): tegn, overskrift og tekst,
-// venstrestilt og uten flater rundt.
-export function Tilstand({ icon, color = C.plum, title, children, style }) {
+// venstrestilt og uten flater rundt. `feiring` er for det øyeblikket eleven
+// selv nettopp registrerte seg, ikke for å se kvitteringen igjen.
+export function Tilstand({ icon, color = C.plum, title, children, feiring = false, style }) {
   return (
     <View style={[{ alignSelf: 'stretch' }, style]}>
-      {icon ? <Icon name={icon} size={44} color={color} style={{ marginLeft: -5, marginBottom: 16 }} /> : null}
-      <Text style={styles.tilstandTittel}>{title}</Text>
-      {children}
+      {icon ? <Tegn icon={icon} color={color} feiring={feiring} /> : null}
+      <Inn y={10} forsinkelse={90}><Text style={styles.tilstandTittel} accessibilityRole="header">{title}</Text></Inn>
+      <Inn y={10} forsinkelse={150}>{children}</Inn>
     </View>
   );
 }
 
-export function Button({ title, onPress, disabled, loading, color = C.plum, textColor = '#fff', style, fontSize = 17 }) {
+function Tegn({ icon, color, feiring }) {
+  const v = useRef(new Animated.Value(erRedusert() ? 1 : 0)).current;
+  useEffect(() => {
+    const a = Animated.spring(v, { toValue: 1, speed: 11, bounciness: feiring ? 14 : 6, useNativeDriver: true });
+    a.start();
+    return () => a.stop();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   return (
-    <Pressable
-      onPress={disabled || loading ? undefined : onPress}
+    <View style={styles.tegn}>
+      {feiring ? <Sprett /> : null}
+      <Animated.View style={{
+        opacity: v.interpolate({ inputRange: [0, 0.4], outputRange: [0, 1], extrapolate: 'clamp' }),
+        transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.5, 1] }) }],
+      }}>
+        <Icon name={icon} size={44} color={color} />
+      </Animated.View>
+    </View>
+  );
+}
+
+// Skjelett for en hel side, mens vi ikke vet hvilken tilstand den er i. Venter
+// litt før den viser seg: kommer svaret raskt, ser man den aldri.
+export function SideSkjelett({ style }) {
+  return (
+    <Inn forsinkelse={180} style={[{ flex: 1, padding: 22, backgroundColor: C.surface }, style]}>
+      <View accessible accessibilityLabel="Laster">
+        <Skjelett width="72%" height={28} />
+        <Skjelett width="92%" style={{ marginTop: 18 }} />
+        <Skjelett width="58%" style={{ marginTop: 10 }} />
+        <Skjelett height={54} style={{ marginTop: 34, borderRadius: 8 }} />
+      </View>
+    </Inn>
+  );
+}
+
+export function Button({ title, onPress, disabled, loading, color = C.plum, textColor = '#fff', style, fontSize = 17 }) {
+  // Hvit knapp er alltid den rolige varianten: tynn kant, mørk tekst.
+  const hvit = color === '#fff';
+  // Fargen ligger som et lag over den grå flaten, så knappen toner fram når
+  // den blir klar til bruk i stedet for å skifte brått.
+  const klar = useRef(new Animated.Value(disabled ? 0 : 1)).current;
+  useEffect(() => {
+    Animated.timing(klar, { toValue: disabled ? 0 : 1, duration: TID.vanlig, useNativeDriver: true }).start();
+  }, [disabled, klar]);
+  return (
+    <Trykk
+      onPress={onPress}
+      disabled={!!(disabled || loading)}
+      accessibilityRole="button"
+      accessibilityLabel={title}
+      accessibilityState={{ disabled: !!disabled, busy: !!loading }}
       style={[
         styles.btn,
-        { backgroundColor: color },
-        // Hvit knapp er alltid den rolige varianten: tynn kant, mørk tekst.
-        color === '#fff' && { borderWidth: 1, borderColor: C.line2 },
-        disabled && { backgroundColor: C.tint, borderWidth: 0 },
+        hvit && !disabled && { backgroundColor: '#fff', borderWidth: 1, borderColor: C.line2 },
         style,
       ]}
     >
+      {hvit ? null : (
+        <Animated.View style={[StyleSheet.absoluteFill, { borderRadius: 8, backgroundColor: color, opacity: klar }]} />
+      )}
       {loading ? (
-        <ActivityIndicator color={textColor} />
+        <Inn><Noter farge={disabled ? C.muted2 : textColor} size={10} /></Inn>
       ) : (
         <Text
           numberOfLines={1}
@@ -122,7 +247,7 @@ export function Button({ title, onPress, disabled, loading, color = C.plum, text
           {title}
         </Text>
       )}
-    </Pressable>
+    </Trykk>
   );
 }
 
@@ -143,7 +268,7 @@ export function Pill({ text, tone = 'grey' }) {
 
 export function Card({ children, style, onPress }) {
   const inner = <View style={[styles.card, style]}>{children}</View>;
-  return onPress ? <Pressable onPress={onPress}>{inner}</Pressable> : inner;
+  return onPress ? <Trykk onPress={onPress} ned={0.98} accessibilityRole="button">{inner}</Trykk> : inner;
 }
 
 export function Banner({ text, tone = 'grey' }) {
@@ -166,7 +291,7 @@ export function Banner({ text, tone = 'grey' }) {
 // aldri som et endelig grønt/rødt: det kan rette seg når den ferske fiksen
 // lander, og da skal banneret ikke ha lovet noe det tar tilbake.
 export function campusBanner(status) {
-  if (!status) return { tone: 'grey', text: 'Sjekker posisjon…' };
+  if (!status) return { tone: 'grey', puls: true, text: 'Sjekker posisjon…' };
   if (status.error) return { tone: 'red', text: status.error };
   // Gammelt punkt, brukt fordi telefonen ikke klarte å hente et ferskt. Vi
   // viser hva det sier, men aldri som et bekreftet «GPS OK».
@@ -181,6 +306,7 @@ export function campusBanner(status) {
   if (status.provisional) {
     return {
       tone: 'grey',
+      puls: true,
       text: status.ok
         ? 'Du ser ut til å være ved skolen · bekrefter…'
         : `Du ser ut til å være ${status.distance} m unna skolen · bekrefter…`,
@@ -196,6 +322,7 @@ export function campusBanner(status) {
 const styles = StyleSheet.create({
   btn: {
     height: 54, borderRadius: 8, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 18,
+    backgroundColor: C.tint,
   },
   btnText: { fontSize: 17, fontWeight: '500' },
   pill: { alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6 },
@@ -214,8 +341,11 @@ const styles = StyleSheet.create({
   // Fem faner må få plass på de smaleste telefonene: hver fane deler bredden
   // likt, og etiketten klippes framfor å presse naboene ut.
   tab: { flex: 1, alignItems: 'center', gap: 3, paddingHorizontal: 2, paddingTop: 13, paddingBottom: 2 },
-  tabNote: { position: 'absolute', top: 2, width: 10, height: 7 },
-  tabLabel: { fontSize: 12, color: C.muted2 },
+  tabNote: { position: 'absolute', left: 0, top: 6, width: 10, height: 7 },
+  tabLabel: { fontSize: 12, fontWeight: '500', color: C.muted2 },
+  sideTittel: { fontSize: 28, fontWeight: '600', color: C.ink, letterSpacing: -0.5, lineHeight: 34 },
+  sideUnder: { fontSize: 15, color: C.muted, lineHeight: 22, marginTop: 2 },
+  tegn: { alignSelf: 'flex-start', marginLeft: -5, marginBottom: 16 },
   badge: {
     position: 'absolute', top: -5, right: -11, minWidth: 18, height: 18, borderRadius: 9,
     backgroundColor: C.red, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5,

@@ -3,7 +3,8 @@ import { View, Text, ScrollView, StyleSheet, RefreshControl, Alert } from 'react
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { api } from '../../api';
 import { C, formatTime, formatDateLong, shiftDate } from '../../theme';
-import { Button, Card, Pill } from '../../ui';
+import { Button, Card, Status, Sidetopp } from '../../ui';
+import { Skjelett } from '../../bevegelse';
 import Versjon from '../../Versjon';
 
 // Vakten. Å være logget inn er ikke nok til å få brannlisten på telefonen –
@@ -110,21 +111,26 @@ export default function VaktScreen({ user, onChanged, onLogout }) {
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: C.surface }}
-      contentContainerStyle={{ padding: 22, paddingBottom: 40 }}
+      contentContainerStyle={{ padding: 18, paddingBottom: 40 }}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
     >
-      <Text style={styles.h1}>Vakt</Text>
-      <Text style={styles.date}>{natt ? `Natt til ${natt}` : 'Henter…'}</Text>
+      <Sidetopp tittel="Vakt" under={natt ? `Natt til ${natt}` : ' '} />
 
-      <View style={{ height: 18 }} />
-
-      {status?.bypass ? (
+      {/* Før svaret er her, vet vi ikke om vakten er tatt – og skal ikke si at
+          den ikke er det. */}
+      {!status && !feil ? (
+        <Card>
+          <Skjelett width="35%" />
+          <Skjelett width="70%" height={20} style={{ marginTop: 16 }} />
+          <Skjelett width="92%" style={{ marginTop: 14 }} />
+        </Card>
+      ) : status?.bypass ? (
         // App/Play Store-reviewer-kontoen. Vakt-QR-en henger på adminsiden på
         // skolen, så en reviewer kan ikke skanne seg til vakten – serveren gir
         // den i stedet. Sagt rett ut her, framfor en grønn «du har vakten» som
         // ikke stemmer med noen rad i vaktlista under.
         <Card style={{ borderColor: C.greenLine, backgroundColor: C.greenBg }}>
-          <Pill tone="green" text="App Review" />
+          <Status tone="green" text="App Review" />
           <Text style={styles.kortTittel}>Vakten er gitt uten skanning</Text>
           <Text style={styles.kortTekst}>
             Denne testkontoen får brannlisten uten å skanne vakt-koden, siden koden
@@ -135,7 +141,7 @@ export default function VaktScreen({ user, onChanged, onLogout }) {
         </Card>
       ) : status?.active ? (
         <Card style={{ borderColor: C.greenLine, backgroundColor: C.greenBg }}>
-          <Pill tone="green" text={meg ? `Vakt fra kl. ${formatTime(meg.registeredAt)}` : 'Vakt i natt'} />
+          <Status tone="green" text={meg ? `Vakt fra kl. ${formatTime(meg.registeredAt)}` : 'Vakt i natt'} />
           <Text style={styles.kortTittel}>Du har vakten i natt</Text>
           <Text style={styles.kortTekst}>
             Du ser brannlisten og kan kjøre opprop. Etter at innsjekken stenger får du
@@ -148,7 +154,7 @@ export default function VaktScreen({ user, onChanged, onLogout }) {
         </Card>
       ) : (
         <Card>
-          <Pill tone="amber" text="Ingen vakt" />
+          <Status tone="amber" text="Ingen vakt" />
           <Text style={styles.kortTittel}>Du har ikke tatt vakten</Text>
           <Text style={styles.kortTekst}>
             Skann vakt-koden på adminsiden under Brannliste for å ta kveldens vakt.
@@ -197,7 +203,6 @@ const FR = { position: 'absolute', width: 34, height: 34, borderColor: '#fff' };
 const styles = StyleSheet.create({
   wrap: { flex: 1, padding: 22, backgroundColor: C.surface },
   h1: { fontSize: 26, fontWeight: '600', color: C.ink, letterSpacing: -0.6 },
-  date: { fontSize: 14, color: C.muted, marginTop: 5 },
   p: { fontSize: 14, color: C.muted, marginTop: 8, marginBottom: 12 },
   scanBox: { flex: 1, backgroundColor: C.plumDark, borderRadius: 10, overflow: 'hidden', marginBottom: 16, position: 'relative' },
   frameTL: { ...FR, top: 20, left: 20, borderTopWidth: 4, borderLeftWidth: 4, borderTopLeftRadius: 10 },

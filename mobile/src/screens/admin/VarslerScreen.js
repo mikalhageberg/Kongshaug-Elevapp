@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { View, Text, ScrollView, Pressable, StyleSheet, RefreshControl } from 'react-native';
 import { api } from '../../api';
+import { Sidetopp } from '../../ui';
+import { Noter, Utvid } from '../../bevegelse';
 import { C, formatTime, formatNight } from '../../theme';
 
 // Varslingssenteret: varslene fra vakten du står i nå.
@@ -43,7 +45,7 @@ export default function VarslerScreen({ onLest }) {
   const onRefresh = async () => { setRefreshing(true); await last(); setRefreshing(false); };
 
   if (!d) {
-    return <View style={styles.midt}><Text style={{ color: C.muted }}>{feil || 'Laster varsler…'}</Text></View>;
+    return <View style={styles.midt}>{feil ? <Text style={{ color: C.muted }}>{feil}</Text> : <Noter />}</View>;
   }
 
   const harVakt = !!d.watchStartedAt;
@@ -54,10 +56,8 @@ export default function VarslerScreen({ onLest }) {
       contentContainerStyle={{ padding: 18, paddingBottom: 40 }}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
     >
-      <Text style={styles.h1}>Varsler</Text>
-      <Text style={styles.date}>
-        {harVakt ? `Vakten din, fra kl. ${formatTime(d.watchStartedAt)}` : 'Du har ikke tatt vakten'}
-      </Text>
+      <Sidetopp tittel="Varsler"
+        under={harVakt ? `Vakten din, fra kl. ${formatTime(d.watchStartedAt)}` : 'Du har ikke tatt vakten'} />
 
       {feil ? <Text style={styles.feil}>{feil}</Text> : null}
 
@@ -74,12 +74,12 @@ export default function VarslerScreen({ onLest }) {
             <Text style={styles.pil}>{visTidligere ? '▲' : '▼'}</Text>
           </Pressable>
 
-          {visTidligere ? grupperPåNatt(d.earlier).map((g) => (
+          <Utvid åpen={visTidligere}>{grupperPåNatt(d.earlier).map((g) => (
             <View key={g.nightDate} style={{ marginTop: 18 }}>
               <Text style={styles.seksjon}>{storForbokstav(formatNight(g.nightDate)).toUpperCase()}</Text>
               {g.varsler.map((v) => <VarselKort key={v.id} v={v} dempet />)}
             </View>
-          )) : null}
+          ))}</Utvid>
         </View>
       ) : null}
     </ScrollView>
@@ -129,8 +129,6 @@ function Tomt({ harVakt }) {
 
 const styles = StyleSheet.create({
   midt: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 34, backgroundColor: C.surface },
-  h1: { fontSize: 26, fontWeight: '600', color: C.ink, letterSpacing: -0.6 },
-  date: { fontSize: 14, color: C.muted, marginTop: 5, marginBottom: 18 },
   feil: { color: C.redInk, fontSize: 14, fontWeight: '500', marginBottom: 14 },
   seksjon: { fontSize: 16, fontWeight: '600', color: C.ink, marginBottom: 9 },
   kort: {

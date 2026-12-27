@@ -8,8 +8,9 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { Modal, View, Text, Pressable, KeyboardAvoidingView, StyleSheet, Alert, RefreshControl, ScrollView } from 'react-native';
 import { api } from './api';
 import { C, formatDateLong, formatTime } from './theme';
-import { Button, useSheetInsets, Icon } from './ui';
+import { Button, useSheetInsets, useSheetTastatur, Icon } from './ui';
 import { KeyboardScrollView, TextField } from './keyboard';
+import { Inn, Overgang, Utvid, Noter } from './bevegelse';
 
 // 1,5 – ikke 1.5. «1 prikk», ellers «prikker».
 export const prikkTall = (n) => String(Math.round(n * 2) / 2).replace('.', ',');
@@ -31,6 +32,7 @@ function lokalDato(iso) {
 // nederst i en lang liste. Hver hendelse blir sin egen tildeling.
 export function TildelPrikkerModal({ elev, onClose, onLagret }) {
   const sheetInsets = useSheetInsets();
+  const tastatur = useSheetTastatur();
   const [kategorier, setKategorier] = useState(null);
   // kategori-nøkkel → antall (tekst). Tom tekst for dem uten tallfelt.
   const [valgt, setValgt] = useState({});
@@ -96,7 +98,7 @@ export function TildelPrikkerModal({ elev, onClose, onLagret }) {
 
   return (
     <Modal visible={!!elev} animationType="slide" onRequestClose={steg === 2 ? () => setSteg(1) : onClose} presentationStyle="pageSheet">
-      <KeyboardAvoidingView behavior="padding" style={[styles.wrap, sheetInsets]}>
+      <KeyboardAvoidingView behavior="padding" keyboardVerticalOffset={tastatur} style={[styles.wrap, sheetInsets]}>
         <View style={styles.head}>
           <View style={{ flex: 1, minWidth: 0 }}>
             <Text style={styles.title}>Tildel prikker</Text>
@@ -104,12 +106,13 @@ export function TildelPrikkerModal({ elev, onClose, onLagret }) {
               {steg === 1 ? 'Steg 1 av 2: Velg hendelser' : 'Steg 2 av 2: Begrunnelse'} · {elev?.fullName}
             </Text>
           </View>
-          <Pressable onPress={onClose} hitSlop={12}><Icon name="x" size={26} color={C.slate} /></Pressable>
+          <Pressable onPress={onClose} hitSlop={12} accessibilityRole="button" accessibilityLabel="Lukk"><Icon name="x" size={26} color={C.slate} /></Pressable>
         </View>
 
+        <Overgang indeks={steg} avstand={36} style={{ flex: 1 }}>
         {steg === 1 ? (
           <KeyboardScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 16, paddingTop: 4 }} keyboardShouldPersistTaps="handled">
-            {!kategorier && !feil ? <Text style={styles.tom}>Laster kategorier …</Text> : null}
+            {!kategorier && !feil ? <Noter style={{ marginTop: 28 }} /> : null}
             {kategorier ? <Text style={styles.hint}>Du kan velge flere.</Text> : null}
             {(kategorier || []).map((c) => {
               const på = c.key in valgt;
@@ -117,7 +120,7 @@ export function TildelPrikkerModal({ elev, onClose, onLagret }) {
                 <View key={c.key} style={[styles.kat, på && styles.katPå]}>
                   <Pressable onPress={() => veksle(c)} style={styles.katRad}
                     accessibilityRole="checkbox" accessibilityState={{ checked: på }}>
-                    <View style={[styles.boks, på && styles.boksPå]}>{på ? <Text style={styles.boksTegn}>✓</Text> : null}</View>
+                    <View style={[styles.boks, på && styles.boksPå]}>{på ? <Inn skala={0.3} tid={160}><Text style={styles.boksTegn}>✓</Text></Inn> : null}</View>
                     <View style={{ flex: 1, minWidth: 0 }}>
                       <Text style={styles.katTekst}>{c.label}</Text>
                       {c.note ? <Text style={styles.katNote}>{c.note}</Text> : null}
@@ -128,7 +131,7 @@ export function TildelPrikkerModal({ elev, onClose, onLagret }) {
                       </Text>
                     </View>
                   </Pressable>
-                  {på && medTall(c) ? (
+                  <Utvid åpen={på && medTall(c)}>{på && medTall(c) ? (
                     <View style={styles.antallRad}>
                       <Text style={styles.antallLabel}>Antall prikker</Text>
                       <TextField
@@ -141,7 +144,7 @@ export function TildelPrikkerModal({ elev, onClose, onLagret }) {
                         style={[styles.input, { height: 44, width: 110 }]}
                       />
                     </View>
-                  ) : null}
+                  ) : null}</Utvid>
                 </View>
               );
             })}
@@ -169,6 +172,7 @@ export function TildelPrikkerModal({ elev, onClose, onLagret }) {
             />
           </KeyboardScrollView>
         )}
+        </Overgang>
 
         <View style={styles.footer}>
           {feil ? <View style={styles.errorBox}><Text style={styles.errorText}>{feil}</Text></View> : null}
@@ -205,15 +209,15 @@ export function MinePrikkerModal({ visible, onClose }) {
       <View style={[styles.wrap, sheetInsets]}>
         <View style={styles.head}>
           <Text style={styles.title}>Mine prikker</Text>
-          <Pressable onPress={onClose} hitSlop={12}><Icon name="x" size={26} color={C.slate} /></Pressable>
+          <Pressable onPress={onClose} hitSlop={12} accessibilityRole="button" accessibilityLabel="Lukk"><Icon name="x" size={26} color={C.slate} /></Pressable>
         </View>
         <ScrollView
           style={{ flex: 1 }}
           contentContainerStyle={{ padding: 16, paddingBottom: 40 }}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await last(); setRefreshing(false); }} />}
         >
-          {!d ? <Text style={styles.tom}>{feil || 'Laster …'}</Text> : (
-            <>
+          {!d ? (feil ? <Text style={styles.tom}>{feil}</Text> : <Noter style={{ marginTop: 40 }} />) : (
+            <Inn y={8}>
               <View style={styles.sum}>
                 <Text style={[styles.sumTall, d.total > 0 && { color: C.amberInk }]}>{prikkTall(d.total)}</Text>
                 <Text style={styles.sumUnder}>{d.total === 1 ? 'prikk' : 'prikker'} totalt</Text>
@@ -238,7 +242,7 @@ export function MinePrikkerModal({ visible, onClose }) {
               ) : (
                 <Text style={styles.tom}>Du har ingen prikker.</Text>
               )}
-            </>
+            </Inn>
           )}
         </ScrollView>
       </View>

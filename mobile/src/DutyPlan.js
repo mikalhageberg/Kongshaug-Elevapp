@@ -4,11 +4,13 @@
 // oppfører seg likt, og bare tekstene og API-stien skiller dem –
 // serveren deler koden på samme måte (se server/src/duty.js).
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { api } from './api';
 import { C, formatWeekRange } from './theme';
 import { Banner, Button, Card, Pill } from './ui';
+import { Inn, Utvid, Skjelett } from './bevegelse';
+import { hentHusket, husk, nåværendeRunde } from './minne';
 import OppgaveModal from './OppgaveModal';
 
 export const DUTY_KINDS = {
@@ -36,19 +38,35 @@ export const DUTY_KINDS = {
 
 export default function DutyPlan({ kind, user, style, showHeading = true }) {
   const cfg = DUTY_KINDS[kind];
-  const [weeks, setWeeks] = useState(null);
+  const [weeks, setWeeks] = useState(() => hentHusket(`plan-${kind}`) || undefined); // undefined = ikke hentet ennå
+  const huskes = useRef(!!weeks).current; // sto her alt da siden åpnet
   const [planOpen, setPlanOpen] = useState(false);
   // { duty, week, kanSignere } – oppgavevinduet åpnes både fra denne uken og
   // fra planen, så uken må følge med raden.
   const [åpenOppgave, setÅpenOppgave] = useState(null);
 
   const load = useCallback(async () => {
+    const runde = nåværendeRunde();
     const d = await api(`${cfg.base}?weeks=12`).catch(() => null);
-    setWeeks(d?.weeks?.length ? d.weeks : null);
-  }, [cfg.base]);
+    const uker = d?.weeks?.length ? d.weeks : null;
+    setWeeks(uker);
+    husk(`plan-${kind}`, uker, runde);
+  }, [cfg.base, kind]);
 
   useEffect(() => { load(); }, [load]);
 
+  if (weeks === undefined) {
+    return (
+      <Inn forsinkelse={150} style={style}>
+        {showHeading ? <Text style={styles.h1}>{cfg.navn}</Text> : null}
+        <Skjelett width="45%" height={12} style={{ marginTop: 5 }} />
+        <Card style={{ marginTop: 10 }}>
+          <Skjelett width="58%" />
+          <Skjelett width="48%" style={{ marginTop: 22 }} />
+        </Card>
+      </Inn>
+    );
+  }
   if (!weeks) return null;
 
   const now = weeks[0];
@@ -61,7 +79,7 @@ export default function DutyPlan({ kind, user, style, showHeading = true }) {
   const minesNå = now.students.filter((s) => s.id === user?.id);
 
   return (
-    <View style={style}>
+    <Inn key="plan" av={huskes} style={style}>
       {showHeading ? <Text style={styles.h1}>{cfg.navn}</Text> : null}
       <Text style={styles.date}>Uke {now.isoWeek} · {formatWeekRange(now.weekStart, now.weekEnd)}</Text>
       <Card style={{ marginTop: 10, padding: 0, paddingVertical: 6 }}>
@@ -133,7 +151,7 @@ export default function DutyPlan({ kind, user, style, showHeading = true }) {
             onPress={() => setPlanOpen((o) => !o)}
             style={{ height: 46, marginTop: 10, borderWidth: 1, borderColor: C.line2 }}
           />
-          {planOpen ? upcoming.map((w) => {
+          <Utvid åpen={planOpen}>{upcoming.map((w) => {
             const isMine = w.students.some((s) => s.id === user?.id);
             return (
               <Card key={w.weekStart} style={[styles.planCard, isMine && { backgroundColor: C.amberBg, borderColor: C.amberLine }]}>
@@ -172,7 +190,7 @@ export default function DutyPlan({ kind, user, style, showHeading = true }) {
                 )}
               </Card>
             );
-          }) : null}
+          })}</Utvid>
         </>
       ) : null}
 
@@ -188,7 +206,7 @@ export default function DutyPlan({ kind, user, style, showHeading = true }) {
           onSigned={load}
         />
       ) : null}
-    </View>
+    </Inn>
   );
 }
 

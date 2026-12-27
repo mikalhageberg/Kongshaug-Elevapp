@@ -3,6 +3,7 @@ import { Modal, View, Text, Pressable, ScrollView, StyleSheet, Switch } from 're
 import { api } from '../api';
 import { C, ymd, todayStr, formatNight, formatNightRange, countNights } from '../theme';
 import { Button, useSheetInsets, Icon } from '../ui';
+import { Overgang, Inn, Utvid } from '../bevegelse';
 
 const MONTHS = ['januar', 'februar', 'mars', 'april', 'mai', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'desember'];
 const WD = ['ma', 'ti', 'on', 'to', 'fr', 'lø', 'sø'];
@@ -107,7 +108,7 @@ export default function PlanleggModal({ visible, onClose }) {
       <View style={[styles.wrap, sheetInsets]}>
         <View style={styles.head}>
           <Text style={styles.title}>Planlagt fravær</Text>
-          <Pressable onPress={onClose} hitSlop={12}><Icon name="x" size={26} color={C.slate} /></Pressable>
+          <Pressable onPress={onClose} hitSlop={12} accessibilityRole="button" accessibilityLabel="Lukk"><Icon name="x" size={26} color={C.slate} /></Pressable>
         </View>
         <Text style={styles.hint}>Trykk kvelden du reiser, deretter den siste kvelden du er borte. Én natt = trykk samme dag to ganger.</Text>
         <View style={styles.nightNote}>
@@ -129,6 +130,8 @@ export default function PlanleggModal({ visible, onClose }) {
             {WD.map((w) => <Text key={w} style={styles.wd} maxFontSizeMultiplier={1.4}>{w}</Text>)}
           </View>
 
+          {/* Neste måned kommer fra høyre, forrige fra venstre. */}
+          <Overgang indeks={view.y * 12 + view.m} avstand={28}>
           {weeks.map((week, w) => (
             <View key={w} style={styles.grid}>
               {week.map((d, i) => {
@@ -136,7 +139,8 @@ export default function PlanleggModal({ visible, onClose }) {
                 const edge = d && (d === start || d === end);
                 return (
                   <Pressable key={i} disabled={disabled} onPress={() => tapDay(d)} style={styles.cell}>
-                    <View style={[styles.cellInner, cellBg(d)]}>
+                    <View style={styles.cellInner}>
+                      {cellBg(d) ? <Inn key={edge ? 'ende' : 'mellom'} skala={0.7} tid={180} style={[StyleSheet.absoluteFill, { borderRadius: 10 }, cellBg(d)]} /> : null}
                       {d ? <Text style={[styles.cellText, disabled && { color: C.line2 }, edge && { color: '#fff' }]} maxFontSizeMultiplier={1.4}>{Number(d.slice(8))}</Text> : null}
                     </View>
                   </Pressable>
@@ -144,6 +148,7 @@ export default function PlanleggModal({ visible, onClose }) {
               })}
             </View>
           ))}
+          </Overgang>
 
           {periods.length > 0 && (
             <>
@@ -165,7 +170,7 @@ export default function PlanleggModal({ visible, onClose }) {
         </ScrollView>
 
         <View style={styles.footer}>
-          {confirmation ? (
+          <Utvid åpen={!!confirmation}>{confirmation ? (
             <View style={styles.confirm}>
               <Text style={styles.confirmTitle}>Fraværet er lagret</Text>
               <Text style={styles.confirmBody}>
@@ -173,7 +178,7 @@ export default function PlanleggModal({ visible, onClose }) {
                 {confirmation.noDinner ? ' Du får ikke middag i perioden.' : ' Du får middag som vanlig.'}
               </Text>
             </View>
-          ) : null}
+          ) : null}</Utvid>
           {error ? (
             <View style={styles.errorBox}><Text style={styles.errorText}>{error}</Text></View>
           ) : null}

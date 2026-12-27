@@ -3,9 +3,9 @@
 // Her ligger også «Se mine prikker» (prikkesystemet, se Prikker.js).
 
 import React, { useState } from 'react';
-import { ScrollView, Text, StyleSheet } from 'react-native';
+import { ScrollView } from 'react-native';
 import { C, formatDateLong, todayStr } from '../theme';
-import { Button } from '../ui';
+import { Button, Sidetopp } from '../ui';
 import DutyPlan from '../DutyPlan';
 import { MinePrikkerModal } from '../Prikker';
 
@@ -13,8 +13,7 @@ export default function InternatScreen({ user }) {
   const [prikker, setPrikker] = useState(false);
   return (
     <ScrollView style={{ flex: 1, backgroundColor: C.surface }} contentContainerStyle={{ padding: 22, paddingBottom: 40 }}>
-      <Text style={styles.h1}>Internat</Text>
-      <Text style={styles.date}>{formatDateLong(todayStr())}</Text>
+      <Sidetopp tittel="Internat" under={formatDateLong(todayStr())} style={{ marginBottom: 0 }} />
       <Button
         title="Se mine prikker"
         onPress={() => setPrikker(true)}
@@ -28,8 +27,3 @@ export default function InternatScreen({ user }) {
     </ScrollView>
   );
 }
-
-const styles = StyleSheet.create({
-  h1: { fontSize: 24, fontWeight: '600', color: C.ink, letterSpacing: -0.5 },
-  date: { fontSize: 13, fontWeight: '400', color: C.muted2, marginTop: 2 },
-});

@@ -6,7 +6,8 @@ import { api, loadToken, setToken, refreshCampus } from './src/api';
 import { loadCachedCampus } from './src/campus';
 import { registerForPushNotifications, unregisterPushToken } from './src/push';
 import { C } from './src/theme';
-import { TabBar } from './src/ui';
+import { TabBar, Logo } from './src/ui';
+import { Inn, Overgang, Noter } from './src/bevegelse';
 import LockScreen from './src/screens/LockScreen';
 import LoginScreen from './src/screens/LoginScreen';
 import ChangePasswordScreen from './src/screens/ChangePasswordScreen';
@@ -117,7 +118,9 @@ function AppInner() {
   if (booting) {
     return (
       <View style={[styles.center, { backgroundColor: C.surface }]}>
-        <ActivityIndicator color={C.plum} size="large" />
+        <Logo width={230} />
+        {/* Kommer først når oppstarten faktisk tar tid. */}
+        <Inn forsinkelse={500} style={{ marginTop: 34 }}><Noter /></Inn>
       </View>
     );
   }
@@ -130,7 +133,7 @@ function AppInner() {
     return (
       <View style={[styles.safe, screenPad]}>
         <ExpoStatusBar style="dark" />
-        <LoginScreen onLoggedIn={setUser} />
+        <Inn key="login" style={{ flex: 1 }}><LoginScreen onLoggedIn={setUser} /></Inn>
       </View>
     );
   }
@@ -150,7 +153,9 @@ function AppInner() {
     return (
       <View style={[styles.safe, screenPad]}>
         <ExpoStatusBar style="dark" />
-        <ChangePasswordScreen onDone={() => setUser({ ...user, mustChangePassword: false })} />
+        <Inn key="passord" style={{ flex: 1 }}>
+          <ChangePasswordScreen onDone={() => setUser({ ...user, mustChangePassword: false })} />
+        </Inn>
       </View>
     );
   }
@@ -166,7 +171,7 @@ function AppInner() {
       <View style={[styles.safe, { paddingTop: insets.top }]}>
         <ExpoStatusBar style="dark" />
         {modusvelger}
-        <AdminApp user={user} onLogout={logout} insets={insets} />
+        <Inn key="vakt" style={{ flex: 1 }}><AdminApp user={user} onLogout={logout} insets={insets} /></Inn>
       </View>
     );
   }
@@ -177,15 +182,17 @@ function AppInner() {
     <View style={[styles.safe, { paddingTop: insets.top }]}>
       <ExpoStatusBar style="dark" />
       {modusvelger}
-      <View style={{ flex: 1 }}>
+      <Inn key="elev" style={{ flex: 1 }}>
+      <Overgang indeks={TABS.findIndex((t) => t.key === tab)} style={{ flex: 1 }}>
         {tab === 'home' && <DashboardScreen user={user} onLogout={logout} goTo={setTab} />}
         {tab === 'brann' && <BrannlisteScreen user={user} />}
-        {tab === 'andakt' && <AndaktScreen user={user} />}
+        {tab === 'andakt' && <AndaktScreen user={user} goTo={setTab} />}
         {tab === 'middag' && <MiddagScreen user={user} />}
         {tab === 'internat' && <InternatScreen user={user} />}
-      </View>
+      </Overgang>
 
       <TabBar tabs={TABS} active={tab} onSelect={setTab} bottom={insets.bottom} />
+      </Inn>
     </View>
   );
 }

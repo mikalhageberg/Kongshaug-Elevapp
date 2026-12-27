@@ -3,6 +3,7 @@ import * as Location from 'expo-location';
 import * as Network from 'expo-network';
 import Constants from 'expo-constants';
 import { getCampus, setCampus, isOnCampus, isCampusLoaded } from './campus';
+import { glemAlt } from './minne';
 
 // ── Finn adressen til backend ────────────────────────────────
 // 1) Hvis extra.apiUrl er satt i app.json, brukes den (f.eks. i drift).
@@ -41,6 +42,7 @@ export async function loadToken() {
   return token;
 }
 export async function setToken(t) {
+  glemAlt(); // ny bruker eller rolle skal aldri se forrige brukers tall
   token = t || null;
   if (t) await SecureStore.setItemAsync('kongshaug_token', t);
   else await SecureStore.deleteItemAsync('kongshaug_token');
@@ -152,7 +154,15 @@ export async function uploadBase64(path, base64) {
 }
 
 // ── Fetch-hjelper ────────────────────────────────────────────
-export async function api(path, { method = 'GET', body } = {}) {
+export async function api(path, valg = {}) {
+  if ((valg.method || 'GET') === 'GET') return sendKall(path, valg);
+  // En endring gjør det fanene husker, foreldet – både det som ble hentet før
+  // den, og det som ble hentet mens den var underveis.
+  glemAlt();
+  try { return await sendKall(path, valg); } finally { glemAlt(); }
+}
+
+async function sendKall(path, { method = 'GET', body } = {}) {
   const res = await hent(BASE_URL + path, {
     method,
     headers: {

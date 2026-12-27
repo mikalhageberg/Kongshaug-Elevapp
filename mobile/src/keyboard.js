@@ -10,8 +10,13 @@
 // skjer (Android med edge-to-edge).
 import React, { createContext, useCallback, useContext, useEffect, useRef } from 'react';
 import { Keyboard, Platform, ScrollView, TextInput } from 'react-native';
+import { TID } from './bevegelse';
 
 const MARGIN = 24;
+// Autofokus venter til innholdet er tonet inn. Kommer tastaturet midt i
+// toningen, kjører KeyboardAvoidingView en LayoutAnimation som skriver
+// startverdien tilbake, og alt rundt feltet blir stående usynlig.
+const FOKUS_ETTER = TID.vanlig + 80;
 const ScrollCtx = createContext(null);
 
 function measure(node) {
@@ -98,7 +103,7 @@ export function KeyboardScrollView({ ref, onScroll, onLayout, onContentSizeChang
   );
 }
 
-export function TextField({ ref, onFocus, onBlur, ...props }) {
+export function TextField({ ref, onFocus, onBlur, autoFocus = false, ...props }) {
   const ctx = useContext(ScrollCtx);
   const input = useRef(null);
   const setRef = useCallback((node) => {
@@ -106,6 +111,13 @@ export function TextField({ ref, onFocus, onBlur, ...props }) {
     if (typeof ref === 'function') ref(node);
     else if (ref) ref.current = node;
   }, [ref]);
+  useEffect(() => {
+    if (!autoFocus) return undefined;
+    const t = setTimeout(() => input.current?.focus(), FOKUS_ETTER);
+    return () => clearTimeout(t);
+    // Som autoFocus ellers: bare når feltet monteres.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   return (
     <TextInput
       ref={setRef}
