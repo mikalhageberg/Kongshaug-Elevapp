@@ -6,8 +6,9 @@ import { api, loadToken, setToken, refreshCampus } from './src/api';
 import { loadCachedCampus } from './src/campus';
 import { registerForPushNotifications, unregisterPushToken } from './src/push';
 import { C } from './src/theme';
-import { TabBar, Logo } from './src/ui';
+import { TabBar, Logo, Button, Tilstand } from './src/ui';
 import { Inn, Overgang, Noter } from './src/bevegelse';
+import { useTilbake } from './src/tilbake';
 import LockScreen from './src/screens/LockScreen';
 import LoginScreen from './src/screens/LoginScreen';
 import ChangePasswordScreen from './src/screens/ChangePasswordScreen';
@@ -47,16 +48,21 @@ function AppInner() {
   // navigasjonslinjen. Gjelder både gest-navigasjon og de tre knappene.
   const insets = useSafeAreaInsets();
   const [booting, setBooting] = useState(true);
+  // Innlogget, men serveren svarte ikke ved oppstart: { nett, melding } | null
+  const [utenSvar, setUtenSvar] = useState(null);
   const [user, setUser] = useState(null);
   const [tab, setTab] = useState('home');
   const [locked, setLocked] = useState(false);
   const [byttBusy, setByttBusy] = useState(false);
   const leftAt = useRef(null);
 
-  useEffect(() => {
-    (async () => {
-      await loadToken();
-      await loadCachedCampus(); // skolens område fra forrige økt – før noe vises
+  async function startOpp() {
+    setBooting(true);
+    setUtenSvar(null);
+    // Kan ikke tokenet leses, er det innloggingen som gjelder.
+    const token = await loadToken().catch(() => null);
+    await loadCachedCampus(); // skolens område fra forrige økt – før noe vises
+    if (token) {
       try {
         const d = await api('/api/auth/me');
         // Både elever og administratorer bruker appen nå. Låsen gjelder begge:
@@ -65,10 +71,22 @@ function AppInner() {
         setUser(d.user);
         setLocked(true);
         registerForPushNotifications();
-      } catch { /* ikke innlogget */ }
-      setBooting(false);
-    })();
-  }, []);
+      } catch (ex) {
+        // Bare 401 betyr at økten er over. Alt annet – uten nett, eller en
+        // server som er nede – sier ingenting om innloggingen, og da skal ikke
+        // eleven bes om passordet.
+        if (ex.status !== 401) setUtenSvar({ nett: ex.code === 'network', melding: ex.message });
+      }
+    }
+    setBooting(false);
+  }
+
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { startOpp(); }, []);
+
+  // Tilbake går til Hjem før den forlater appen. Vaktappen har sin egen.
+  useTilbake(!!user && user.role !== 'admin' && !locked && !user.mustChangePassword && tab !== 'home',
+    () => setTab('home'));
 
   // Skolens område hentes én gang per innlogging og caches lokalt, slik at
   // posisjonssjekken kan regnes ut på telefonen (se src/campus.js).
@@ -128,6 +146,24 @@ function AppInner() {
   // Skjermer uten tab-bar: hold innholdet klar av både statuslinje og
   // navigasjonslinje.
   const screenPad = { paddingTop: insets.top, paddingBottom: insets.bottom };
+
+  if (utenSvar) {
+    return (
+      <View style={[styles.safe, screenPad]}>
+        <ExpoStatusBar style="dark" />
+        <View style={[styles.center, { padding: 22 }]}>
+          <Tilstand icon="signal" color={C.red}
+            title={utenSvar.nett ? 'Fikk ikke kontakt med serveren' : 'Noe gikk galt på serveren'}>
+            <Text style={styles.utenSvar}>
+              {utenSvar.nett ? utenSvar.melding : 'Vent litt, og prøv igjen.'} Du er fortsatt logget inn.
+            </Text>
+          </Tilstand>
+          <View style={{ height: 24 }} />
+          <Button title="Prøv igjen" onPress={startOpp} style={{ alignSelf: 'stretch' }} />
+        </View>
+      </View>
+    );
+  }
 
   if (!user) {
     return (
@@ -233,6 +269,7 @@ const styles = StyleSheet.create({
     backgroundColor: C.surface,
   },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  utenSvar: { fontSize: 16, color: C.muted, lineHeight: 24, marginTop: 10 },
   reviewBar: {
     flexDirection: 'row', alignItems: 'center', gap: 8,
     backgroundColor: C.plumDark, paddingHorizontal: 14, paddingVertical: 8,

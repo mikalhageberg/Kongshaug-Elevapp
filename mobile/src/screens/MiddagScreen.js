@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { ScrollView, View, Text, Pressable, StyleSheet, Linking } from 'react-native';
-import { api, fileUrl } from '../api';
+import { ScrollView, View, Text, Pressable, StyleSheet, Linking, Alert } from 'react-native';
+import { api, menyUrl } from '../api';
 import { C, formatDateLong, todayStr } from '../theme';
 import { Button, Card, Sidetopp } from '../ui';
 import { Inn, Bytt, Utvid, Skjelett } from '../bevegelse';
@@ -46,6 +46,11 @@ export default function MiddagScreen({ user }) {
     setBusy(true);
     try { await api('/api/dinner/optout', { method: dinner.optedOut ? 'DELETE' : 'POST' }); await loadDinner(); }
     catch { /* ignorer */ } finally { setBusy(false); }
+  }
+
+  async function åpnePdf(id) {
+    try { await Linking.openURL(await menyUrl(id)); }
+    catch (ex) { Alert.alert('Kunne ikke åpne menyen', ex.message); }
   }
 
   return (
@@ -111,7 +116,7 @@ export default function MiddagScreen({ user }) {
                 {m.parseStatus === 'pending' ? <Text style={{ fontSize: 12.5, color: C.muted2, marginTop: 2 }}>Tolker meny…</Text> : null}
               </View>
               {m.hasFile ? (
-                <Pressable onPress={() => Linking.openURL(fileUrl(`/api/menus/${m.id}/file`))} style={styles.pdfBtn}>
+                <Pressable onPress={() => åpnePdf(m.id)} style={styles.pdfBtn}>
                   <Text style={{ color: C.slate, fontWeight: '500', fontSize: 13 }}>Åpne PDF</Text>
                 </Pressable>
               ) : null}

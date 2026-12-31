@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { View, Text, ScrollView, StyleSheet, RefreshControl, Alert } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
+import { useTilbake } from '../../tilbake';
 import { api } from '../../api';
 import { C, formatTime, formatDateLong, shiftDate } from '../../theme';
 import { Button, Card, Status, Sidetopp } from '../../ui';
@@ -22,6 +23,7 @@ export default function VaktScreen({ user, onChanged, onLogout }) {
   const [refreshing, setRefreshing] = useState(false);
   // Kameraet fyrer av flere ganger på samme kode mens den er i bildet.
   const skannetRef = useRef(false);
+  useTilbake(scanner, () => setScanner(false));
 
   const last = useCallback(async () => {
     try { setStatus(await api('/api/firelist/watch/status')); }

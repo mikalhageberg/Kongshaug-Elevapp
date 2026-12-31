@@ -6,7 +6,7 @@
 // der den var når skjermen åpnes på nytt.
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { Modal, View, Text, Image, Pressable, ScrollView, StyleSheet } from 'react-native';
+import { Modal, View, Text, Image, Platform, Pressable, ScrollView, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { CameraView, useCameraPermissions } from 'expo-camera';
@@ -445,7 +445,7 @@ const styles = StyleSheet.create({
   bildeboks: { width: '100%', aspectRatio: 3 / 4 },
   stempel: {
     position: 'absolute', right: 14, bottom: 12,
-    fontFamily: 'Courier', fontWeight: '500', fontSize: 16, color: '#ffa22b',
+    fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace', fontWeight: '500', fontSize: 16, color: '#ffa22b',
     letterSpacing: 1.2, textShadowColor: 'rgba(255,120,0,0.7)', textShadowRadius: 6,
   },
   øktRad: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 8, paddingVertical: 14 },

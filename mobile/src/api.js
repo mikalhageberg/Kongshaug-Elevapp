@@ -182,11 +182,12 @@ async function sendKall(path, { method = 'GET', body } = {}) {
   return data;
 }
 
-// Full URL til en fil-endepunkt med token som query (så den kan åpnes direkte
-// i nettleseren/PDF-visningen på telefonen).
-export function fileUrl(path) {
-  const sep = path.includes('?') ? '&' : '?';
-  return `${BASE_URL}${path}${token ? `${sep}token=${encodeURIComponent(token)}` : ''}`;
+// Adresse til en meny-PDF som kan åpnes i telefonens nettleser. Serveren gir en
+// signert lenke som varer i noen minutter. Sesjonstokenet skal aldri stå i en
+// adresse: det blir liggende i nettleserhistorikken, og kan vare i ett år.
+export async function menyUrl(id) {
+  const { path } = await api(`/api/menus/${id}/link`);
+  return BASE_URL + path;
 }
 
 // ── Posisjon ─────────────────────────────────────────────────
@@ -254,11 +255,28 @@ function withTimeout(promise, ms, message = 'Fikk ikke posisjon. Prøv igjen.') 
 
 // Be om tilgang bare når vi faktisk mangler den – å spørre systemet på nytt
 // hver gang koster tid selv når svaret er ja for lengst.
-async function ensurePermission() {
-  const current = await Location.getForegroundPermissionsAsync();
-  if (current.status === 'granted') return;
-  const asked = await Location.requestForegroundPermissionsAsync();
-  if (asked.status !== 'granted') throw new Error('Du må gi appen tilgang til posisjon');
+//
+// Android lar eleven gi bare «omtrentlig» posisjon. Den bommer gjerne med et par
+// kilometer, så eleven ville fått «ikke på skolens område» midt på skolen. Vi
+// sier heller hva som mangler. Banneret nøyer seg med det; først ved
+// registrering (spørOmNøyaktig) ber vi telefonen spørre på nytt.
+async function ensurePermission({ spørOmNøyaktig = false } = {}) {
+  let p = await Location.getForegroundPermissionsAsync();
+  if (p.status !== 'granted' || (spørOmNøyaktig && erOmtrentlig(p))) {
+    p = await Location.requestForegroundPermissionsAsync();
+  }
+  if (p.status !== 'granted') throw tilgangsfeil('Du må gi appen tilgang til posisjon');
+  if (erOmtrentlig(p)) {
+    throw tilgangsfeil('Appen har bare omtrentlig posisjon. Slå på nøyaktig posisjon for appen i telefonens innstillinger.');
+  }
+}
+
+const erOmtrentlig = (p) => p.android?.accuracy === 'coarse';
+
+function tilgangsfeil(melding) {
+  const err = new Error(melding);
+  err.code = 'tilgang';
+  return err;
 }
 
 // Er svaret så nær grensen at usikkerheten i fiksen alene kan avgjøre det?
@@ -307,9 +325,9 @@ async function freshFix(maxAlderMs) {
 // unavailable...»). Eleven skal se noe forståelig, mens den rå teksten blir
 // med som detalj så du kan se hva som faktisk skjedde.
 function posisjonsfeil(ex) {
-  const rå = ex?.message || '';
   // Vår egen tekst om manglende tillatelse skal stå som den er.
-  if (/tilgang/i.test(rå)) return ex;
+  if (ex?.code === 'tilgang') return ex;
+  const rå = ex?.message || '';
   const err = new Error('Fikk ikke posisjon fra telefonen. Sjekk at stedstjenester er på, og prøv igjen.');
   err.code = 'nogps';
   err.detail = rå;
@@ -356,6 +374,9 @@ export function resolveCampusStatus(onUpdate) {
       if (quick) emit(statusOf(quick, true));
       emit(statusOf(await freshFix(VISNING_MAX_ALDER_MS), false));
     } catch (ex) {
+      // Mangler tilgangen, hjelper ikke et gammelt punkt: det kan være like
+      // upresist, og eleven må uansett få vite hva som må slås på.
+      if (ex?.code === 'tilgang') { emit({ error: ex.message, code: ex.code, provisional: false }); return; }
       // Fikk vi ikke noe ferskt, er et gammelt punkt bedre enn en feilmelding
       // i banneret – men det merkes som gammelt, og blir aldri et grønt «GPS
       // OK». Har vi ingenting i det hele tatt, sier vi fra.
@@ -370,7 +391,7 @@ export function resolveCampusStatus(onUpdate) {
 // Fersk posisjon til REGISTRERING. Går alltid utenom cachen.
 export async function getFreshPosition() {
   await campusReady();
-  await ensurePermission();
+  await ensurePermission({ spørOmNøyaktig: true });
   try {
     return (await freshFix(INNSJEKK_MAX_ALDER_MS)).coords;
   } catch (ex) {

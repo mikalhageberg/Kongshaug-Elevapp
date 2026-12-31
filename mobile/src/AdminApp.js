@@ -5,6 +5,7 @@ import { api } from './api';
 import { C } from './theme';
 import { TabBar } from './ui';
 import { Overgang } from './bevegelse';
+import { useTilbake } from './tilbake';
 import BrannlisteAdminScreen from './screens/admin/BrannlisteAdminScreen';
 import VarslerScreen from './screens/admin/VarslerScreen';
 import VaktScreen from './screens/admin/VaktScreen';
@@ -68,6 +69,8 @@ export default function AdminApp({ user, onLogout, insets }) {
     forrigeTab.current = ny;
     setTab(ny);
   }
+
+  useTilbake(tab !== 'brann', () => bytt('brann'));
 
   return (
     <View style={{ flex: 1 }}>

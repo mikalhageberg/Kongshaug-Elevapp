@@ -79,7 +79,9 @@ export default function BrannlisteScreen({ user }) {
     cancelGeo.current?.();
     cancelGeo.current = resolveCampusStatus((s) => {
       setGeo(s);
-      if (s.error) { setState('blocked'); setMsg(s.error); return; }
+      // Mangler tilgangen, holdes knappen åpen: det er trykket som får telefonen
+      // til å spørre på nytt. Uten godkjenning stopper innsjekken der.
+      if (s.error) { setState(s.code === 'tilgang' ? 'ready' : 'blocked'); setMsg(s.error); return; }
       if (s.ok) {
         setState('ready');
         setMsg(klar);
