@@ -7,11 +7,33 @@ import { requireAuth, requireAdmin } from '../auth.js';
 import { paths, config } from '../config.js';
 import { parseMenuPdf, normalizeMenu } from '../menuParser.js';
 import { getTodayMenu } from '../todayMenu.js';
+import { menuFilePath, verifyMenuLink } from '../menuLink.js';
 
 const menusDir = path.join(paths.data, 'menus');
 fs.mkdirSync(menusDir, { recursive: true });
 
 const router = Router();
+
+// ── Vis en meny-PDF (inline i nettleser/PDF-visning) ─────────
+// Åpnes enten med en signert lenke (appen) eller med vanlig innlogging
+// (nettleseren). Må stå FØR router.use(requireAuth), ellers avvises lenken.
+// Appversjoner fra før /:id/link fantes, sender fortsatt ?token= hit.
+function requireLinkOrAuth(req, res, next) {
+  if (verifyMenuLink(Number(req.params.id), req.query.exp, req.query.sig)) return next();
+  return requireAuth(req, res, next);
+}
+
+router.get('/:id/file', requireLinkOrAuth, (req, res) => {
+  const m = db.prepare('SELECT * FROM menus WHERE id = ?').get(Number(req.params.id));
+  if (!m) return res.status(404).json({ error: 'Fant ikke menyen' });
+  if (!m.filename) return res.status(404).json({ error: 'Denne oppføringen har ingen PDF – lagt til manuelt.' });
+  const fp = path.join(menusDir, m.filename);
+  if (!fs.existsSync(fp)) return res.status(404).json({ error: 'Filen mangler' });
+  res.setHeader('Content-Type', 'application/pdf');
+  res.setHeader('Content-Disposition', `inline; filename="meny-${m.id}.pdf"`);
+  fs.createReadStream(fp).pipe(res);
+});
+
 router.use(requireAuth);
 
 // Leser meny-PDF-en fra disk og tolker den via OpenAI, og lagrer resultatet
@@ -50,6 +72,13 @@ router.get('/today', (req, res) => {
   res.json(getTodayMenu());
 });
 
+// ── Kortlevd lenke til PDF-en, som appen åpner i nettleseren ─
+router.get('/:id/link', (req, res) => {
+  const m = db.prepare('SELECT id, filename FROM menus WHERE id = ?').get(Number(req.params.id));
+  if (!m?.filename) return res.status(404).json({ error: 'Fant ikke menyen' });
+  res.json({ path: menuFilePath(m.id) });
+});
+
 // ── Hent tolket meny som strukturert JSON ────────────────────
 router.get('/:id/parsed', (req, res) => {
   const m = db.prepare('SELECT parse_status, parsed_json, parse_error, parsed_at FROM menus WHERE id = ?').get(Number(req.params.id));
@@ -83,18 +112,6 @@ router.post('/manual', requireAdmin, (req, res) => {
     "INSERT INTO menus (title, filename, size, parse_status, parsed_json, parsed_at) VALUES (?, '', 0, 'ok', ?, datetime('now'))"
   ).run(title, JSON.stringify(emptyMenu));
   res.status(201).json({ id: info.lastInsertRowid, title, hasFile: false, parseStatus: 'ok', menu: emptyMenu });
-});
-
-// ── Vis en meny-PDF (inline i nettleser/PDF-visning) ─────────
-router.get('/:id/file', (req, res) => {
-  const m = db.prepare('SELECT * FROM menus WHERE id = ?').get(Number(req.params.id));
-  if (!m) return res.status(404).json({ error: 'Fant ikke menyen' });
-  if (!m.filename) return res.status(404).json({ error: 'Denne oppføringen har ingen PDF – lagt til manuelt.' });
-  const fp = path.join(menusDir, m.filename);
-  if (!fs.existsSync(fp)) return res.status(404).json({ error: 'Filen mangler' });
-  res.setHeader('Content-Type', 'application/pdf');
-  res.setHeader('Content-Disposition', `inline; filename="meny-${m.id}.pdf"`);
-  fs.createReadStream(fp).pipe(res);
 });
 
 // ── Last opp en ny meny (admin) – rå PDF-body ────────────────

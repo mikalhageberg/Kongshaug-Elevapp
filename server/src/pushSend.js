@@ -7,7 +7,9 @@ const expo = new Expo();
 // som Expo rapporterer som avinstallert (DeviceNotRegistered).
 export async function sendExpoPush(tokens, { title, body }) {
   if (!tokens.length) return { sent: 0, failed: 0 };
-  const messages = tokens.map((token) => ({ to: token, title, body, sound: 'default' }));
+  // Uten «high» sender Expo med normal prioritet til Android, og en telefon i
+  // dvale kan da holde varselet tilbake til den våkner av seg selv.
+  const messages = tokens.map((token) => ({ to: token, title, body, sound: 'default', priority: 'high' }));
   const chunks = expo.chunkPushNotifications(messages);
   const badTokens = [];
   let sent = 0;
