@@ -6,8 +6,9 @@ import { api, loadToken, setToken, refreshCampus } from './src/api';
 import { loadCachedCampus } from './src/campus';
 import { registerForPushNotifications, unregisterPushToken } from './src/push';
 import { C } from './src/theme';
-import { TabBar, Logo, Button, Tilstand } from './src/ui';
-import { Inn, Overgang, Noter } from './src/bevegelse';
+import { TabBar, Button, Tilstand } from './src/ui';
+import { Inn, Overgang } from './src/bevegelse';
+import Oppstart from './src/Oppstart';
 import { useTilbake } from './src/tilbake';
 import LockScreen from './src/screens/LockScreen';
 import LoginScreen from './src/screens/LoginScreen';
@@ -48,6 +49,8 @@ function AppInner() {
   // navigasjonslinjen. Gjelder både gest-navigasjon og de tre knappene.
   const insets = useSafeAreaInsets();
   const [booting, setBooting] = useState(true);
+  // Oppstartsanimasjonen spilles én gang, når appen åpnes fra bunnen av.
+  const [intro, setIntro] = useState(true);
   // Innlogget, men serveren svarte ikke ved oppstart: { nett, melding } | null
   const [utenSvar, setUtenSvar] = useState(null);
   const [user, setUser] = useState(null);
@@ -55,6 +58,8 @@ function AppInner() {
   const [locked, setLocked] = useState(false);
   const [byttBusy, setByttBusy] = useState(false);
   const leftAt = useRef(null);
+  // Første låseskjerm overtar logoen fra oppstarten. Senere låsinger gjør ikke det.
+  const fraOppstart = useRef(true);
 
   async function startOpp() {
     setBooting(true);
@@ -128,19 +133,14 @@ function AppInner() {
   async function logout() {
     await unregisterPushToken();
     await setToken(null);
+    fraOppstart.current = false;
     setUser(null);
     setLocked(false);
     setTab('home');
   }
 
-  if (booting) {
-    return (
-      <View style={[styles.center, { backgroundColor: C.surface }]}>
-        <Logo width={230} />
-        {/* Kommer først når oppstarten faktisk tar tid. */}
-        <Inn forsinkelse={500} style={{ marginTop: 34 }}><Noter /></Inn>
-      </View>
-    );
+  if (booting || intro) {
+    return <Oppstart spill={intro} klar={!booting} tonUt={!user} onFerdig={() => setIntro(false)} />;
   }
 
   // Skjermer uten tab-bar: hold innholdet klar av både statuslinje og
@@ -169,7 +169,7 @@ function AppInner() {
     return (
       <View style={[styles.safe, screenPad]}>
         <ExpoStatusBar style="dark" />
-        <Inn key="login" style={{ flex: 1 }}><LoginScreen onLoggedIn={setUser} /></Inn>
+        <Inn key="login" style={{ flex: 1 }}><LoginScreen onLoggedIn={(u) => { fraOppstart.current = false; setUser(u); }} /></Inn>
       </View>
     );
   }
@@ -180,7 +180,11 @@ function AppInner() {
     return (
       <View style={[styles.safe, screenPad]}>
         <ExpoStatusBar style="dark" />
-        <LockScreen onUnlocked={() => setLocked(false)} onLogout={logout} />
+        <LockScreen
+          fraOppstart={fraOppstart.current ? insets : null}
+          onUnlocked={() => { fraOppstart.current = false; setLocked(false); }}
+          onLogout={logout}
+        />
       </View>
     );
   }

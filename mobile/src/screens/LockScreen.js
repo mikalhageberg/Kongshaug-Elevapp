@@ -1,8 +1,10 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import { View, Text, Platform, StyleSheet } from 'react-native';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { Animated, View, Text, Platform, StyleSheet } from 'react-native';
 import * as LocalAuthentication from 'expo-local-authentication';
 import { C } from '../theme';
 import { Button, Logo } from '../ui';
+import { Inn, TID, UT, erRedusert } from '../bevegelse';
+import { OPPSTART_BREDDE } from '../Oppstart';
 
 // Slipper eleven inn med Face ID / fingeravtrykk, med telefonens egen kode som
 // reservevalg. For eleven er dette innloggingen – kontoen er allerede pålogget,
@@ -48,7 +50,37 @@ export async function authenticate({ prompt = 'Logg inn i Kongshaug Elevapp' } =
   }
 }
 
-export default function LockScreen({ onUnlocked, onLogout }) {
+// Rett etter oppstarten står logoen midt på skjermen. Her glir den derfra opp
+// til plassen sin, i stedet for å hoppe. `kant` er sikkerhetsmargene rundt
+// låseskjermen, eller null når den ikke kommer fra oppstarten.
+function useLogoFraMidten(kant) {
+  const start = useRef(kant).current;
+  const v = useRef(new Animated.Value(start ? 0 : 1)).current;
+  const [avstand, setAvstand] = useState(start ? null : 0);
+  const mål = useRef({}).current;
+  const målt = (navn) => (e) => {
+    mål[navn] = e.nativeEvent.layout;
+    if (avstand !== null || !mål.flate || !mål.logo) return;
+    const midt = (start.top + mål.flate.height + start.bottom) / 2 - start.top;
+    setAvstand(midt - (mål.logo.y + mål.logo.height / 2));
+  };
+  useEffect(() => {
+    if (!start || avstand === null) return;
+    Animated.timing(v, {
+      toValue: 1, duration: erRedusert() ? 0 : TID.rolig, easing: UT, useNativeDriver: true,
+    }).start();
+  }, [start, avstand, v]);
+  return {
+    målt,
+    stil: {
+      opacity: avstand === null ? 0 : 1,
+      transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [avstand || 0, 0] }) }],
+    },
+  };
+}
+
+export default function LockScreen({ onUnlocked, onLogout, fraOppstart = null }) {
+  const logo = useLogoFraMidten(fraOppstart);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const [biometri, setBiometri] = useState(Platform.OS === 'ios' ? 'Face ID' : 'fingeravtrykk');
@@ -67,8 +99,11 @@ export default function LockScreen({ onUnlocked, onLogout }) {
   useEffect(() => { tryUnlock(); }, [tryUnlock]);
 
   return (
-    <View style={styles.wrap}>
-      <Logo width={230} style={{ marginBottom: 20 }} />
+    <View style={styles.wrap} onLayout={logo.målt('flate')}>
+      <Animated.View onLayout={logo.målt('logo')} style={[{ marginBottom: 20 }, logo.stil]}>
+        <Logo width={OPPSTART_BREDDE} />
+      </Animated.View>
+      <Inn av={!fraOppstart} forsinkelse={120} style={{ alignSelf: 'stretch' }}>
       <Text style={styles.sub}>
         {failed
           ? 'Innloggingen ble avbrutt. Prøv igjen for å fortsette.'
@@ -79,6 +114,7 @@ export default function LockScreen({ onUnlocked, onLogout }) {
       <View style={{ height: 10 }} />
       <Button title="Logg ut" color="#fff" textColor={C.slate} fontSize={15} onPress={onLogout}
         style={{ alignSelf: 'stretch', height: 46, borderWidth: 1, borderColor: C.line2 }} />
+      </Inn>
     </View>
   );
 }
